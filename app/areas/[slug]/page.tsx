@@ -7,7 +7,6 @@ import {
   Clock,
   ShieldCheck,
   Truck,
-  CheckCircle2,
   ArrowRight,
   MessageCircle,
   PhoneCall,
@@ -16,12 +15,18 @@ import {
   Check,
 } from 'lucide-react';
 import { DELIVERY_AREAS, getAreaBySlug } from '@/lib/seo/deliveryAreas';
-import { BreadcrumbsJsonLd } from '@/components/seo/BreadcrumbsJsonLd';
+import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
+import { getCategoriesCached } from '@/lib/supabase/cached';
+import { categoryHref } from '@/lib/marketplace';
+import { absoluteUrl, clampText, fitTitle, humanList } from '@/lib/seo/site';
+import { cityHref, getCityForArea } from '@/lib/seo/locations';
 import { FaqSection } from '@/components/home/FaqSection';
-import { SOCIAL_LINKS } from '@/lib/constants';
 
 export const dynamic = 'force-static';
-export const revalidate = 86400; // 24 hours ISR cache
+export const revalidate = 3600; // hourly ISR so category changes appear without a redeploy
+// Only the listed areas exist; any other slug is a real 404 instead of an on-demand render.
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return DELIVERY_AREAS.map((area) => ({
@@ -35,114 +40,67 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const area = getAreaBySlug(params.slug);
-  if (!area) return { title: 'Area Not Found | Farm Fresh Dairy' };
+  if (!area) notFound();
 
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
-  const areaUrl = `${siteUrl}/areas/${area.slug}`;
-  const title = `Fresh Pure Cow Milk Delivery in ${area.name}, ${area.city} | Farm Fresh Dairy`;
-  const description = `Get 100% pure, unadulterated fresh cow milk delivered chilled to your doorstep in ${area.shortName}, ${area.city}. ${area.deliveryFee}. Morning routes (${area.deliveryTimeMorning}). Rs. 250/Litre.`;
+  const areaUrl = absoluteUrl(`/areas/${area.slug}`);
+  const title = fitTitle(
+    `Farm Products & Milk Delivery in ${area.shortName}, ${area.city}`,
+    `Farm Products Delivery in ${area.shortName}, ${area.city}`,
+    `Farm Products Delivery in ${area.shortName}`,
+    `Delivery in ${area.shortName}`
+  );
+  const description = clampText(
+    `Fresh milk, dairy and farm products delivered to your door in ${area.shortName}, ${area.city}. ${area.deliveryFee}. Morning (${area.deliveryTimeMorning}) and evening slots, cash on delivery.`
+  );
 
   return {
     title,
     description,
-    keywords: [
-      `cow milk delivery in ${area.shortName.toLowerCase()}`,
-      `fresh milk in ${area.shortName.toLowerCase()}`,
-      `milk home delivery ${area.shortName.toLowerCase()} ${area.city.toLowerCase()}`,
-      `pure milk ${area.city.toLowerCase()}`,
-      `desi ghee ${area.shortName.toLowerCase()}`,
-      'raw cow milk islamabad',
-    ],
-    alternates: {
-      canonical: areaUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: areaUrl,
-      type: 'website',
-      images: [
-        {
-          url: `${siteUrl}/images/logo.png`,
-          width: 800,
-          height: 600,
-          alt: `Farm Fresh Dairy Milk Delivery in ${area.name}`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [`${siteUrl}/images/logo.png`],
-    },
+    alternates: { canonical: areaUrl },
+    openGraph: { title: title.absolute, description, url: areaUrl, type: 'website', images: [{ url: absoluteUrl('/images/farm-cow.jpg'), width: 1024, height: 768 }] },
+    twitter: { card: 'summary_large_image', title: title.absolute, description, images: [absoluteUrl('/images/farm-cow.jpg')] },
   };
 }
 
-export default function AreaDeliveryPage({ params }: { params: { slug: string } }) {
+export default async function AreaDeliveryPage({ params }: { params: { slug: string } }) {
   const area = getAreaBySlug(params.slug);
   if (!area) notFound();
 
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
-  const areaUrl = `${siteUrl}/areas/${area.slug}`;
+  const categories = await getCategoriesCached();
+  const city = getCityForArea(area);
+  const areaUrl = absoluteUrl(`/areas/${area.slug}`);
 
-  // Structured Data Schema for Local Delivery Service
+  // Valid schema.org Service describing delivery to this area, linked to the business entity.
   const serviceSchema = {
     '@context': 'https://schema.org',
-    '@type': 'DeliveryService',
-    name: `Fresh Cow Milk Delivery in ${area.name}`,
-    provider: {
-      '@type': 'LocalBusiness',
-      name: 'Farm Fresh Dairy Products Islamabad',
-      url: siteUrl,
-      telephone: '+923109361932',
-      image: `${siteUrl}/images/logo.png`,
-    },
-    areaServed: {
-      '@type': 'Place',
-      name: `${area.name}, ${area.city}`,
-    },
-    serviceType: 'Fresh Cow Milk & Dairy Doorstep Delivery',
-    termsOfService: `${area.deliveryFee} for ${area.name}`,
-    offers: {
-      '@type': 'Offer',
-      price: '250',
-      priceCurrency: 'PKR',
-      availability: 'https://schema.org/InStock',
-    },
+    '@type': 'Service',
+    '@id': `${areaUrl}#service`,
+    name: `Farm products & fresh milk delivery in ${area.shortName}, ${area.city}`,
+    serviceType: 'Farm products home delivery',
+    url: areaUrl,
+    provider: { '@id': absoluteUrl('/#organization') },
+    areaServed: { '@type': 'Place', name: `${area.name}, ${area.city}` },
   };
-
-  const breadcrumbs = [
-    { name: 'Home', item: siteUrl },
-    { name: 'Delivery Coverage', item: `${siteUrl}/delivery` },
-    { name: area.shortName, item: areaUrl },
-  ];
 
   const otherAreas = DELIVERY_AREAS.filter((a) => a.slug !== area.slug);
 
   return (
     <div className="pt-32 pb-24 bg-cream-100 min-h-screen">
       {/* Schema.org Breadcrumb & Service Schemas */}
-      <BreadcrumbsJsonLd items={breadcrumbs} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
+      <JsonLdScript data={serviceSchema} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb Trail */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-mono text-earth-600 mb-8 flex-wrap">
-          <Link href="/" className="hover:text-farm-800 transition-colors">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-earth-500" />
-          <Link href="/delivery" className="hover:text-farm-800 transition-colors">
-            Delivery Areas
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-earth-500" />
-          <span className="text-farm-900 font-bold">{area.shortName}</span>
-        </nav>
+        <Breadcrumbs
+          className="mb-8"
+          items={[
+            { name: 'Home', href: '/' },
+            { name: 'Delivery', href: '/delivery' },
+            { name: city.name, href: cityHref(city.slug) },
+            { name: area.shortName, href: `/areas/${area.slug}` },
+          ]}
+        />
 
         {/* Hero Section for Hyper-Local Area */}
         <div className="p-8 sm:p-12 md:p-16 rounded-3xl bg-gradient-to-br from-farm-950 via-farm-900 to-farm-800 text-white shadow-float mb-16 relative overflow-hidden">
@@ -163,17 +121,18 @@ export default function AreaDeliveryPage({ params }: { params: { slug: string } 
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-              Fresh Cow Milk Delivery in <span className="text-brand-yellow">{area.name}</span>
+              Farm Products &amp; Fresh Milk Delivery in <span className="text-brand-yellow">{area.name}</span>
             </h1>
 
             <p className="text-sky-100 text-base sm:text-lg leading-relaxed max-w-2xl">
-              {area.description} Chilled to 4°C within 15 minutes of milking and delivered direct to your door every morning and evening.
+              {area.description}{' '}
+              {categories.length > 0 && <>We also deliver {humanList(categories.map((c) => c.name.toLowerCase()))} to {area.shortName}, every morning and evening.</>}
             </p>
 
             {/* Quick CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-4">
               <a
-                href={`https://wa.me/923109361932?text=${encodeURIComponent(`Hello Farm Fresh Dairy! I want to order pure cow milk delivery in ${area.name}.`)}`}
+                href={`https://wa.me/923109361932?text=${encodeURIComponent(`Hello Farm Fresh! I would like to place an order for delivery in ${area.name}.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md transform hover:-translate-y-0.5"
@@ -279,43 +238,45 @@ export default function AreaDeliveryPage({ params }: { params: { slug: string } 
 
         </div>
 
-        {/* Popular Dairy Products for this Zone */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft mb-16 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-bold">
-                FARM DIRECT IN {area.shortName.toUpperCase()}
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-earth-900 mt-1">
-                Popular Dairy Selections
-              </h2>
+        {/* Live product categories available in this zone */}
+        {categories.length > 0 && (
+          <div className="p-8 sm:p-12 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft mb-16 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-bold">
+                  DELIVERED IN {area.shortName.toUpperCase()}
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-earth-900 mt-1">
+                  Farm Products Available in {area.shortName}
+                </h2>
+              </div>
+
+              <Link
+                href={cityHref(city.slug)}
+                className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-farm-800 hover:text-farm-900 transition-colors"
+              >
+                All farm products in {city.name}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
 
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-farm-800 hover:text-farm-900 transition-colors"
-            >
-              Explore All Products
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={categoryHref(cat)}
+                    className="p-5 rounded-2xl bg-white border border-earth-200 shadow-xs hover:border-farm-400 transition-colors flex items-center gap-3"
+                  >
+                    <span className="w-8 h-8 rounded-full bg-farm-800 text-white flex items-center justify-center shrink-0 font-bold text-xs" aria-hidden="true">
+                      ✓
+                    </span>
+                    <span className="text-sm font-bold text-earth-900">{cat.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {area.popularProducts.map((prod, idx) => (
-              <div
-                key={idx}
-                className="p-5 rounded-2xl bg-white border border-earth-200 shadow-xs flex items-center gap-3"
-              >
-                <div className="w-8 h-8 rounded-full bg-farm-800 text-white flex items-center justify-center shrink-0 font-bold text-xs">
-                  ✓
-                </div>
-                <div className="text-xs font-bold text-earth-900">
-                  {prod}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        )}
 
         {/* FAQ Section */}
         <div className="mb-16">

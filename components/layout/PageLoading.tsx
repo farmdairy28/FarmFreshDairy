@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Loading() {
+export function PageLoading() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center bg-cream-100 px-4">
       <div className="flex flex-col items-center gap-4">

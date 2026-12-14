@@ -1,121 +1,54 @@
 import React from 'react';
-import { Product, Testimonial } from '@/lib/types';
+import { Product } from '@/lib/types';
+import { absoluteUrl, SITE_URL, TARGET_CITIES } from '@/lib/seo/site';
+import { JsonLdScript } from './JsonLdScript';
 
-export function ProductJsonLd({
-  product,
-  testimonials,
-}: {
-  product: Product;
-  testimonials?: Testimonial[];
-}) {
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
-  const productUrl = `${siteUrl}/products/${product.slug}`;
-  const imageList: string[] = [];
-  if (product.primary_image) {
-    imageList.push(product.primary_image.startsWith('http') ? product.primary_image : `${siteUrl}${product.primary_image}`);
-  }
-  if (product.images && product.images.length > 0) {
-    product.images.forEach((img) => {
-      const url = img.image_url || img.url;
-      if (url) {
-        const fullUrl = url.startsWith('http') ? url : `${siteUrl}${url}`;
-        if (!imageList.includes(fullUrl)) imageList.push(fullUrl);
-      }
-    });
-  }
-  if (imageList.length === 0) {
-    imageList.push(`${siteUrl}/images/farm-cow.jpg`, `${siteUrl}/images/logo.png`);
-  }
+/**
+ * Product + Offer structured data generated from the live product record.
+ *
+ * Intentionally omitted until real data exists for them:
+ * - aggregateRating / review: site reviews are store-wide, not about this product
+ *   (Google requires product-specific reviews).
+ * - shipping and return policies: not published on the site.
+ */
+export function ProductJsonLd({ product }: { product: Product }) {
+  const url = absoluteUrl(`/products/${product.slug}`);
 
-  const activeReviews = (testimonials || []).filter((t) => t.is_active && t.rating);
-  const hasReviews = activeReviews.length > 0;
-  const avgRating = hasReviews
-    ? (activeReviews.reduce((sum, t) => sum + Number(t.rating), 0) / activeReviews.length).toFixed(1)
-    : null;
+  const images = Array.from(
+    new Set(
+      [product.primary_image, ...(product.images || []).map((img) => img.image_url || img.url)]
+        .filter((src): src is string => Boolean(src))
+        .map((src) => absoluteUrl(src))
+    )
+  );
 
-  const schemaData: Record<string, any> = {
+  const price = Number(product.price);
+  const inStock = (product.stock === undefined || product.stock > 0) && product.availability !== false;
+
+  const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
+    '@id': `${url}#product`,
     name: product.name,
-    image: imageList,
-    description: product.short_description || product.full_description || `${product.name} fresh from farm in Islamabad`,
-    sku: product.sku || `FFD-${product.slug.toUpperCase()}`,
-    mpn: product.sku || `FFD-${product.id ? product.id.slice(0, 8) : '00000000'}`,
-    brand: {
-      '@type': 'Brand',
-      name: 'Farm Fresh Dairy Products',
-    },
-    offers: {
-      '@type': 'Offer',
-      url: product.slug ? `${siteUrl}/products/${product.slug}` : siteUrl,
-      priceCurrency: 'PKR',
-      price: product.price && !isNaN(Number(product.price)) ? Number(product.price) : 250,
-      priceValidUntil: '2027-12-31',
-      itemCondition: 'https://schema.org/NewCondition',
-      availability: (product.stock === undefined || product.stock > 0) && (product.availability === undefined || product.availability) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'Farm Fresh Dairy Products Islamabad',
-      },
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'PK',
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 1,
-        returnMethod: 'https://schema.org/ReturnInStore',
-        returnFees: 'https://schema.org/FreeReturn',
-      },
-      shippingDetails: {
-        '@type': 'OfferShippingDetails',
-        shippingRate: {
-          '@type': 'MonetaryAmount',
-          value: '0',
-          currency: 'PKR',
-        },
-        shippingDestination: {
-          '@type': 'DefinedRegion',
-          addressCountry: 'PK',
-        },
-        deliveryTime: {
-          '@type': 'ShippingDeliveryTime',
-          transitTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 0,
-            maxValue: 1,
-            unitCode: 'd',
-          },
-        },
-      },
-    },
+    url,
+    description: product.full_description || product.short_description || undefined,
+    image: images.length > 0 ? images : undefined,
+    sku: product.sku || undefined,
+    category: product.category?.name || undefined,
   };
 
-  if (hasReviews && avgRating) {
-    schemaData.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: avgRating,
-      reviewCount: activeReviews.length.toString(),
-      bestRating: '5',
-      worstRating: '1',
+  if (Number.isFinite(price) && price > 0) {
+    schema.offers = {
+      '@type': 'Offer',
+      url,
+      priceCurrency: 'PKR',
+      price,
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@id': `${SITE_URL}/#organization` },
+      areaServed: TARGET_CITIES.map((name) => ({ '@type': 'City', name })),
     };
-    schemaData.review = activeReviews.slice(0, 5).map((t) => ({
-      '@type': 'Review',
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: t.rating.toString(),
-        bestRating: '5',
-      },
-      author: {
-        '@type': 'Person',
-        name: t.customer_name || 'Verified Customer',
-      },
-      reviewBody: t.review,
-    }));
   }
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-    />
-  );
+  return <JsonLdScript data={schema} />;
 }

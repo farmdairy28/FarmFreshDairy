@@ -7,7 +7,8 @@ import { ShoppingBag } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { useCart } from '@/lib/context/cart-context';
 
-export function ProductCard({ product }: { product: Product }) {
+/** `priority` = above-the-fold card (first in a listing): preloads the image instead of lazy-loading it, for a faster LCP. */
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const { addToCart } = useCart();
 
   const formattedPrice = `Rs. ${product.price}`;
@@ -28,8 +29,9 @@ export function ProductCard({ product }: { product: Product }) {
         >
           <Image
             src={product.primary_image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80'}
-            alt={`${product.name} - 100% Pure Dairy Products Islamabad`}
+            alt={`${product.name}${product.category?.name ? ` - ${product.category.name}` : ''} | Farm Fresh Islamabad`}
             fill
+            priority={priority}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
@@ -63,7 +65,7 @@ export function ProductCard({ product }: { product: Product }) {
           </Link>
 
           <p className="text-earth-600 text-xs sm:text-sm line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] leading-relaxed">
-            {product.short_description || product.description || '100% pure organic farm dairy, certified fresh and unadulterated.'}
+            {product.short_description || product.description || 'Fresh from the farm, honest and unadulterated.'}
           </p>
         </div>
       </div>

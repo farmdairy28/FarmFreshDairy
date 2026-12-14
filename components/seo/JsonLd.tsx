@@ -1,152 +1,82 @@
 import React from 'react';
-import { SOCIAL_LINKS } from '@/lib/constants';
+import { getCategoriesCached } from '@/lib/supabase/cached';
+import { categoryHref } from '@/lib/marketplace';
+import { BUSINESS, SITE_URL, absoluteUrl, TARGET_CITIES } from '@/lib/seo/site';
+import { DELIVERY_AREAS } from '@/lib/seo/deliveryAreas';
+import { JsonLdScript } from './JsonLdScript';
 
-export function JsonLd() {
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
+/**
+ * Site-wide entity graph: the business (LocalBusiness subtype) and the website.
+ * Only facts that are also visible on the site are included. Opening hours,
+ * postcode and ratings are deliberately omitted until verified (see docs/SEO_PLAYBOOK.md).
+ */
+export async function JsonLd() {
+  const categories = await getCategoriesCached().catch(() => []);
+  const orgId = `${SITE_URL}/#organization`;
 
-  const organizationData = {
-    '@type': ['DairyStore', 'LocalBusiness', 'FoodEstablishment'],
-    '@id': `${siteUrl}/#organization`,
-    name: 'Farm Fresh Dairy Products Islamabad',
-    alternateName: 'Farm Fresh Dairy',
-    url: `${siteUrl}/`,
-    logo: `${siteUrl}/images/logo.png`,
-    image: `${siteUrl}/images/farm-cow.jpg`,
-    description: 'Farm Fresh Dairy Products delivers 100% pure, unadulterated raw cow milk, organic desi ghee, and pure dairy products across Islamabad and Rawalpindi. Free delivery in Shahzad Town, I-8, and I-9.',
-    telephone: '+923109361932',
-    email: 'farmfreshdairy28@gmail.com',
-    priceRange: 'PKR 250 - PKR 3000',
+  const business: Record<string, unknown> = {
+    '@type': 'GroceryStore',
+    '@id': orgId,
+    name: BUSINESS.name,
+    alternateName: BUSINESS.alternateNames,
+    url: `${SITE_URL}/`,
+    logo: absoluteUrl('/images/logo.png'),
+    image: absoluteUrl('/images/farm-cow.jpg'),
+    description:
+      'Farm Fresh Dairy Products is an online farm products marketplace in Islamabad, Pakistan, selling fresh milk, dairy and other farm products with home delivery across Islamabad and Rawalpindi. Free delivery in Shahzad Town, I-8 and I-9.',
+    telephone: BUSINESS.telephoneE164,
+    email: BUSINESS.email,
     currenciesAccepted: 'PKR',
-    paymentAccepted: 'Cash on Delivery, Bank Transfer',
+    paymentAccepted: BUSINESS.paymentAccepted,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Park Road, Chak Shahzad / Shahzad Town',
-      addressLocality: 'Islamabad',
-      addressRegion: 'Islamabad Capital Territory',
-      postalCode: '44000',
-      addressCountry: 'PK',
+      streetAddress: BUSINESS.streetAddress,
+      addressLocality: BUSINESS.locality,
+      addressRegion: BUSINESS.region,
+      addressCountry: BUSINESS.country,
     },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 33.66913,
-      longitude: 73.13563,
-    },
+    geo: { '@type': 'GeoCoordinates', ...BUSINESS.geo },
+    hasMap: BUSINESS.googleMapsUrl,
     areaServed: [
-      {
-        '@type': 'AdministrativeArea',
-        name: 'Islamabad',
-      },
-      {
-        '@type': 'AdministrativeArea',
-        name: 'Rawalpindi',
-      },
-      {
-        '@type': 'Place',
-        name: 'Shahzad Town, Islamabad',
-      },
-      {
-        '@type': 'Place',
-        name: 'Chak Shahzad, Islamabad',
-      },
-      {
-        '@type': 'Place',
-        name: 'Sector I-8, Islamabad',
-      },
-      {
-        '@type': 'Place',
-        name: 'Sector I-9, Islamabad',
-      },
-      {
-        '@type': 'Place',
-        name: 'Bahria Town Islamabad/Rawalpindi',
-      },
-      {
-        '@type': 'Place',
-        name: 'DHA Islamabad',
-      },
+      ...TARGET_CITIES.map((city) => ({ '@type': 'City', name: city, containedInPlace: { '@type': 'Country', name: 'Pakistan' } })),
+      ...DELIVERY_AREAS.map((a) => ({ '@type': 'Place', name: `${a.shortName}, ${a.city}` })),
     ],
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: [
-          'Monday',
-          'Tuesday',
-          'Wednesday',
-          'Thursday',
-          'Friday',
-          'Saturday',
-          'Sunday',
-        ],
-        opens: '06:00',
-        closes: '21:00',
-      },
-    ],
-    sameAs: [
-      SOCIAL_LINKS.facebook,
-      SOCIAL_LINKS.instagram,
-      SOCIAL_LINKS.googleMaps,
-      SOCIAL_LINKS.openStreetMap,
-    ],
-    contactPoint: [
-      {
-        '@type': 'ContactPoint',
-        telephone: '+923109361932',
-        contactType: 'customer service',
-        areaServed: 'PK',
-        availableLanguage: ['en', 'ur'],
-        contactOption: 'TollFree',
-      },
-      {
-        '@type': 'ContactPoint',
-        telephone: '+923109361932',
-        contactType: 'orders',
-        areaServed: ['Islamabad', 'Rawalpindi'],
-        availableLanguage: ['en', 'ur'],
-      },
-    ],
+    sameAs: BUSINESS.sameAs,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: BUSINESS.telephoneE164,
+      contactType: 'customer service',
+      areaServed: [...TARGET_CITIES],
+      availableLanguage: ['en', 'ur'],
+    },
   };
 
-  const websiteData = {
+  if (categories.length > 0) {
+    business.hasOfferCatalog = {
+      '@type': 'OfferCatalog',
+      name: 'Farm products',
+      itemListElement: categories.map((c) => ({
+        '@type': 'OfferCatalog',
+        name: c.name,
+        url: absoluteUrl(categoryHref(c)),
+      })),
+    };
+  }
+
+  const website = {
     '@type': 'WebSite',
-    '@id': `${siteUrl}/#website`,
-    url: `${siteUrl}/`,
-    name: 'Farm Fresh Dairy Products Islamabad',
-    description: '100% Pure Raw Cow Milk & Organic Dairy Delivery in Islamabad & Rawalpindi',
-    publisher: {
-      '@id': `${siteUrl}/#organization`,
-    },
+    '@id': `${SITE_URL}/#website`,
+    url: `${SITE_URL}/`,
+    name: BUSINESS.name,
+    description: 'Online farm products marketplace with home delivery in Islamabad and Rawalpindi.',
+    inLanguage: 'en-PK',
+    publisher: { '@id': orgId },
     potentialAction: {
       '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteUrl}/products?search={search_term_string}`,
-      },
+      target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/products?search={search_term_string}` },
       'query-input': 'required name=search_term_string',
     },
   };
 
-  const breadcrumbData = {
-    '@type': 'BreadcrumbList',
-    '@id': `${siteUrl}/#breadcrumb`,
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: `${siteUrl}/`,
-      },
-    ],
-  };
-
-  const schemaGraph = {
-    '@context': 'https://schema.org',
-    '@graph': [organizationData, websiteData, breadcrumbData],
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }}
-    />
-  );
+  return <JsonLdScript data={{ '@context': 'https://schema.org', '@graph': [business, website] }} />;
 }

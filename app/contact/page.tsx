@@ -7,8 +7,8 @@ import { LazyMapEmbed } from '@/components/ui/LazyMapEmbed';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Contact & Milk Order Helpline (0310-9361932) | Farm Fresh Dairy Islamabad',
-  description: 'Order pure cow milk and dairy products directly in Islamabad. WhatsApp & phone helpline: 0310-9361932. Farm hub located at Park Road, Shahzad Town, Islamabad.',
+  title: 'Contact Us – Order Helpline 0310-9361932',
+  description: 'Order fresh milk, dairy and farm products in Islamabad & Rawalpindi. WhatsApp & phone helpline: 0310-9361932. Farm hub at Park Road, Shahzad Town, Islamabad.',
   keywords: [
     'cow milk contact number islamabad',
     'milk home delivery helpline islamabad',
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: 'https://www.farmfreshdairyproducts.com/images/logo.png',
-        width: 1200,
-        height: 630,
+        width: 1024,
+        height: 768,
         alt: 'Farm Fresh Dairy Contact & Helpline Desk Islamabad',
       },
     ],

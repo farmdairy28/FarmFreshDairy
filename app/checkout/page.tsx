@@ -3,8 +3,8 @@ import { getDeliveryRegions } from '@/lib/supabase/api';
 import { CheckoutClient } from './checkout-client';
 
 export const metadata = {
-  title: 'Checkout — Farm Fresh Dairy',
-  description: 'Complete your fresh doorstep milk delivery order.',
+  title: 'Checkout',
+  description: 'Complete your farm products delivery order.',
   robots: {
     index: false,
     follow: false,

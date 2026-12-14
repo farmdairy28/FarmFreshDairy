@@ -8,7 +8,7 @@ import { FarmValues } from '@/components/home/FarmValues';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'About Our Pasture Dairy Farm in Islamabad | Farm Fresh Dairy',
+  title: 'About Our Farm in Chak Shahzad, Islamabad',
   description: 'Learn how Farm Fresh Dairy provides 100% pure, unadulterated cow milk in Islamabad. Ethical cattle care, natural green forage, and certified zero chemicals.',
   keywords: [
     'pure dairy farm islamabad',
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: 'https://www.farmfreshdairyproducts.com/images/dairy-cow-care.jpg',
-        width: 1200,
-        height: 630,
+        width: 1024,
+        height: 768,
         alt: 'About Farm Fresh Dairy - Ethical Pasture Farm in Islamabad',
       },
     ],

@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { FloatingContactWidget } from '@/components/layout/FloatingContactWidget';
+import { BRAND, DEFAULT_OG_IMAGE, TITLE_BRAND } from '@/lib/seo/site';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -26,31 +27,26 @@ const playfair = Playfair_Display({
 const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
 const gaId = process.env.NEXT_PUBLIC_GA_ID || 'G-V4E4TE403Y';
 
+const DEFAULT_TITLE = 'Fresh Farm Products in Islamabad & Rawalpindi | Farm Fresh Dairy';
+const DEFAULT_DESCRIPTION =
+  'Online farm products marketplace in Islamabad: fresh milk, dairy and more farm products delivered across Islamabad & Rawalpindi. Free delivery in Shahzad Town, I-8 & I-9.';
+
+// Search Console / Bing verification: set these env vars with the tokens from each tool.
+const verification: Metadata['verification'] = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION && { google: process.env.GOOGLE_SITE_VERIFICATION }),
+  ...(process.env.BING_SITE_VERIFICATION && { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }),
+};
+
 export const metadata: Metadata = {
   title: {
-    template: '%s | Farm Fresh Dairy Products Islamabad',
-    default: 'Farm Fresh Dairy Products Islamabad | 100% Pure Cow Milk Delivery',
+    template: `%s | ${TITLE_BRAND}`,
+    default: DEFAULT_TITLE,
   },
-  description: 'Get 100% pure, unadulterated fresh cow milk delivered daily in Islamabad & Rawalpindi. Free delivery in Shahzad Town, I-8 & I-9. Certified chemical-free, Rs. 250/Litre.',
-  keywords: [
-    'cow milk in islamabad',
-    'fresh milk delivery islamabad',
-    'pure cow milk rawalpindi',
-    'organic dairy products islamabad',
-    'best milk shop islamabad',
-    'desi ghee rawalpindi islamabad',
-    'raw milk home delivery islamabad',
-    'pure milk shahzad town',
-    'fresh cow milk chak shahzad',
-    'unpasteurized pure milk islamabad',
-    'farm fresh dairy products',
-    'milk delivery bahria town islamabad',
-    'milk delivery dha islamabad',
-  ],
+  description: DEFAULT_DESCRIPTION,
+  applicationName: BRAND,
   metadataBase: new URL(siteUrl),
-  alternates: {
-    canonical: '/',
-  },
+  // No site-wide canonical: each indexable page declares its own. A root canonical
+  // would be inherited by every page and point them all at the homepage.
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -64,27 +60,20 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico',
   },
   openGraph: {
-    title: 'Farm Fresh Dairy Products Islamabad | 100% Pure Cow Milk Delivery',
-    description: 'Fresh & pure cow milk straight from pasture cows to your doorstep in Islamabad & Rawalpindi. Free delivery in Shahzad Town, I-8 & I-9.',
-    url: siteUrl,
-    siteName: 'Farm Fresh Dairy Products Islamabad',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    siteName: BRAND,
     locale: 'en_PK',
     type: 'website',
-    images: [
-      {
-        url: `${siteUrl}/images/logo.png`,
-        width: 1200,
-        height: 630,
-        alt: 'Farm Fresh Dairy Products Islamabad - 100% Pure Cow Milk Delivery',
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Farm Fresh Dairy Products Islamabad | 100% Pure Cow Milk Delivery',
-    description: '100% pure cow milk delivered to your door in Islamabad. Free delivery in Shahzad Town, I-8 & I-9. Rs. 250/L.',
-    images: [`${siteUrl}/images/logo.png`],
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
   },
+  ...(Object.keys(verification).length > 0 && { verification }),
   robots: {
     index: true,
     follow: true,
@@ -104,7 +93,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`scroll-smooth ${inter.variable} ${playfair.variable}`}>
+    <html lang="en-PK" className={`scroll-smooth ${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen flex flex-col antialiased font-sans bg-cream-100 text-earth-900 selection:bg-farm-600 selection:text-white">
         <CartProvider>
           <JsonLd />

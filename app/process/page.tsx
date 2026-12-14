@@ -7,7 +7,7 @@ import { getProcessSteps } from '@/lib/supabase/api';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Hygienic Cow Milk Process — Pasture to Doorstep | Farm Fresh Dairy Islamabad',
+  title: 'Our Milk Process – Pasture to Doorstep',
   description: 'Explore our 6-step cold-chain process: open pasture grazing, touchless milking, 4°C rapid chilling, and morning delivery across Islamabad & Rawalpindi.',
   keywords: [
     'pure milk milking process',
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: 'https://www.farmfreshdairyproducts.com/images/dairy-cow-care.jpg',
-        width: 1200,
-        height: 630,
+        width: 1024,
+        height: 768,
         alt: 'Hygienic Cow Milk Milking & Cold Chain Process Islamabad',
       },
     ],

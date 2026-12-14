@@ -2,8 +2,8 @@ import React, { Suspense } from 'react';
 import { OrderSuccessClient } from './success-client';
 
 export const metadata = {
-  title: 'Order Confirmed — Farm Fresh Dairy',
-  description: 'Your morning doorstep milk delivery order has been successfully placed.',
+  title: 'Order Confirmed',
+  description: 'Your farm products delivery order has been placed.',
   robots: {
     index: false,
     follow: false,

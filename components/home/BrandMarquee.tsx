@@ -4,14 +4,14 @@ import React from 'react';
 
 export function BrandMarquee() {
   const items = [
-    "Naturally Pure",
     "Farm Fresh",
-    "Raised With Care",
+    "Naturally Pure",
+    "Every Category, One Cart",
+    "Trusted Farmers",
     "Honest Farming",
-    "Rich & Wholesome",
-    "Zero Chemicals",
-    "Chilled Morning Delivery",
-    "Grass-Fed Herds"
+    "Zero Adulteration",
+    "Cash on Delivery",
+    "Doorstep Delivery"
   ];
 
   return (

@@ -6,7 +6,17 @@ import { MapPin, Clock, ArrowRight, Check } from 'lucide-react';
 import { DeliveryRegion } from '@/lib/types';
 import { isFreeDeliveryArea } from '@/lib/constants';
 
-export function DeliverySection({ regions }: { regions: DeliveryRegion[] }) {
+const DEFAULT_DESCRIPTION =
+  'We deliver temperature-controlled, chilled milk across Islamabad daily. Doorstep delivery is 100% FREE in Shahzad Town, I-8, and I-9 Sectors; all other sectors and areas across Islamabad are delivered via rider (charges as per rider).';
+
+export function DeliverySection({
+  regions,
+  description = DEFAULT_DESCRIPTION,
+}: {
+  regions: DeliveryRegion[];
+  /** Intro copy under the heading; defaults to the original delivery-page text. */
+  description?: string;
+}) {
   const [selectedRegionId, setSelectedRegionId] = useState<string>(
     regions[0]?.id || ''
   );
@@ -29,7 +39,7 @@ export function DeliverySection({ regions }: { regions: DeliveryRegion[] }) {
           </h2>
 
           <p className="text-earth-600 text-base sm:text-lg">
-            We deliver temperature-controlled, chilled milk across Islamabad daily. Doorstep delivery is 100% FREE in Shahzad Town, I-8, and I-9 Sectors; all other sectors and areas across Islamabad are delivered via rider (charges as per rider).
+            {description}
           </p>
         </div>
 

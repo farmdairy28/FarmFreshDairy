@@ -2,102 +2,81 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShieldCheck, Truck, Clock, ArrowLeft } from 'lucide-react';
-import { getProductBySlug, getProducts, getTestimonials } from '@/lib/supabase/api';
+import { Metadata } from 'next';
+import { ShieldCheck, Truck, Clock, ArrowRight } from 'lucide-react';
+import { getProducts, getTestimonials } from '@/lib/supabase/api';
+import { getProductBySlugCached as loadProduct } from '@/lib/supabase/cached';
 import { ProductCard } from '@/components/products/ProductCard';
 import { ProductDetailClient } from './product-detail-client';
 import { CustomerReviews } from '@/components/reviews/CustomerReviews';
 import { ProductJsonLd } from '@/components/seo/ProductJsonLd';
-import { BreadcrumbsJsonLd } from '@/components/seo/BreadcrumbsJsonLd';
+import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { absoluteUrl, BUSINESS, clampText, fitTitle } from '@/lib/seo/site';
+import { categoryHref } from '@/lib/marketplace';
+import { CITY_LOCATIONS, CITY_SLUGS, cityHref } from '@/lib/seo/locations';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const product = await getProductBySlug(params.slug);
-  if (!product) {
-    return {
-      title: 'Product Not Found | Farm Fresh Dairy Islamabad',
-      robots: { index: false, follow: false },
-    };
-  }
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const product = await loadProduct(params.slug);
+  if (!product) notFound(); // normally already handled by layout.tsx (real 404 status)
 
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
-  const productUrl = `${siteUrl}/products/${product.slug}`;
-  const title = `${product.name} (Rs. ${product.price}/${product.unit}) — Pure Dairy Islamabad`;
-  const description = product.short_description || `Order 100% pure ${product.name} online in Islamabad & Rawalpindi. Rs. ${product.price}/${product.unit}. Free delivery in Shahzad Town, I-8 & I-9.`;
-  const primaryImg = product.primary_image || `${siteUrl}/images/logo.png`;
+  const productUrl = absoluteUrl(`/products/${product.slug}`);
+  const title = fitTitle(
+    `${product.name} – Home Delivery in Islamabad`,
+    `${product.name} in Islamabad`,
+    product.name
+  );
+  const unit = product.unit ? `/${product.unit}` : '';
+  const description = clampText(
+    `${product.short_description || product.full_description || product.name} Rs. ${product.price}${unit}. Order online for home delivery in Islamabad & Rawalpindi, cash on delivery.`
+  );
+  const image = absoluteUrl(product.primary_image || '/images/logo.png');
 
   return {
     title,
     description,
-    keywords: [
-      product.name.toLowerCase(),
-      `${product.name.toLowerCase()} islamabad`,
-      `${product.name.toLowerCase()} rawalpindi`,
-      'pure cow milk islamabad',
-      'fresh dairy products islamabad',
-    ],
-    alternates: {
-      canonical: productUrl,
-    },
+    alternates: { canonical: productUrl },
     openGraph: {
-      title,
+      title: title.absolute,
       description,
       url: productUrl,
-      type: 'article',
-      images: [
-        {
-          url: primaryImg,
-          width: 800,
-          height: 600,
-          alt: `${product.name} - Farm Fresh Dairy Products Islamabad`,
-        },
-      ],
+      type: 'website',
+      images: [{ url: image, alt: product.name }],
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [primaryImg],
-    },
+    twitter: { card: 'summary_large_image', title: title.absolute, description, images: [image] },
   };
 }
 
 export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
-  const product = await getProductBySlug(params.slug);
+  const product = await loadProduct(params.slug);
   if (!product) notFound();
 
   const [allProducts, testimonials] = await Promise.all([
     getProducts(),
     getTestimonials(),
   ]);
-  const relatedProducts = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
-  const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
+  // Related products: same category first, then the rest of the marketplace.
+  const others = allProducts.filter((p) => p.id !== product.id);
+  const sameCategory = product.category_id ? others.filter((p) => p.category_id === product.category_id) : [];
+  const relatedProducts = [...sameCategory, ...others.filter((p) => !sameCategory.includes(p))].slice(0, 3);
+  const category = product.category && product.category.slug ? product.category : null;
   const breadcrumbs = [
-    { name: 'Home', item: siteUrl },
-    { name: 'Products', item: `${siteUrl}/products` },
-    { name: product.name, item: `${siteUrl}/products/${product.slug}` },
+    { name: 'Home', href: '/' },
+    { name: 'Products', href: '/products' },
+    ...(category ? [{ name: category.name, href: categoryHref(category) }] : []),
+    { name: product.name, href: `/products/${product.slug}` },
   ];
 
   return (
     <div className="pt-32 pb-24 bg-cream-100 min-h-screen">
       {/* Schema.org Product & Breadcrumb Structured Data */}
-      <ProductJsonLd product={product} testimonials={testimonials} />
-      <BreadcrumbsJsonLd items={breadcrumbs} />
+      <ProductJsonLd product={product} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Back Link */}
-        <div className="mb-8">
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase text-earth-600 hover:text-farm-800 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Collection
-          </Link>
-        </div>
+        <Breadcrumbs items={breadcrumbs} className="mb-8" />
 
         {/* Product Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-24">
@@ -107,7 +86,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border-2 border-earth-200 shadow-float bg-earth-200">
               <Image
                 src={product.primary_image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=80'}
-                alt={`${product.name} - 100% Pure Fresh Dairy Islamabad`}
+                alt={`${product.name}${category ? ` – ${category.name}` : ''}`}
                 fill
                 priority
                 className="object-cover"
@@ -124,7 +103,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
               <div className="grid grid-cols-4 gap-4">
                 {product.images.map((img, i) => (
                   <div key={img.id} className="relative aspect-square rounded-2xl overflow-hidden border border-earth-300">
-                    <Image src={img.image_url || img.url || ''} alt={`${product.name} packaging view ${i + 1} - Farm Fresh Dairy`} fill className="object-cover" />
+                    <Image src={img.image_url || img.url || ''} alt={img.alt_text && img.alt_text !== product.name ? img.alt_text : `${product.name} – photo ${i + 1}`} fill className="object-cover" sizes="(max-width: 1024px) 25vw, 12vw" />
                   </div>
                 ))}
               </div>
@@ -167,6 +146,19 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             {/* Client Add to Cart Component */}
             <ProductDetailClient product={product} />
 
+            <p className="text-sm text-earth-700 leading-relaxed">
+              Delivered to your door in{' '}
+              {CITY_SLUGS.map((slug, i) => (
+                <React.Fragment key={slug}>
+                  {i > 0 && ' and '}
+                  <Link href={cityHref(slug)} className="font-semibold text-farm-800 underline underline-offset-2 hover:text-farm-900">
+                    {CITY_LOCATIONS[slug].name}
+                  </Link>
+                </React.Fragment>
+              ))}
+              . Free delivery in {BUSINESS.freeDeliveryZones.join(', ')}; cash on delivery.
+            </p>
+
             {/* Value Guarantees */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
               <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3">
@@ -202,18 +194,26 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         <div className="mb-20">
           <CustomerReviews
             initialReviews={testimonials}
-            title={`Customer Reviews for ${product.name}`}
-            subtitle={`Read authentic feedback and verified ratings from families who ordered ${product.name}.`}
-            eyebrow="VERIFIED PRODUCT REVIEWS"
+            title="What Our Customers Say"
+            subtitle="Reviews from customers across Islamabad and Rawalpindi about shopping with Farm Fresh Dairy Products."
+            eyebrow="CUSTOMER REVIEWS"
           />
         </div>
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className="space-y-8 pt-12 border-t border-earth-200">
-            <h2 className="font-serif text-3xl font-bold text-earth-900">
-              You May Also Like
-            </h2>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-serif text-3xl font-bold text-earth-900">
+                You May Also Like
+              </h2>
+              {category && (
+                <Link href={categoryHref(category)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-farm-800 hover:text-farm-900">
+                  More {category.name}
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />

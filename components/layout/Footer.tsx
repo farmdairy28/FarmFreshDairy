@@ -3,13 +3,15 @@ import Link from 'next/link';
 import { Phone, Mail, MapPin, MessageCircle, ShieldCheck, Facebook, Instagram, Star } from 'lucide-react';
 import { FarmFreshLogo } from './FarmFreshLogo';
 import { SOCIAL_LINKS } from '@/lib/constants';
-import { getProducts } from '@/lib/supabase/api';
+import { getCategoriesCached } from '@/lib/supabase/cached';
+import { categoryHref } from '@/lib/marketplace';
+import { CITY_LOCATIONS, CITY_SLUGS, cityHref } from '@/lib/seo/locations';
 import { DELIVERY_AREAS } from '@/lib/seo/deliveryAreas';
 import { LazyMapEmbed } from '@/components/ui/LazyMapEmbed';
 
 export async function Footer() {
-  const products = await getProducts();
-  const displayProducts = products.filter(p => p.is_active !== false).slice(0, 6);
+  // Category hub links on every page (internal linking for all categories).
+  const categories = await getCategoriesCached();
 
   return (
     <footer className="bg-farm-900 text-cream-200 pt-20 pb-12 border-t border-farm-800">
@@ -104,6 +106,13 @@ export async function Footer() {
                   Delivery Coverage
                 </Link>
               </li>
+              {CITY_SLUGS.map((slug) => (
+                <li key={slug}>
+                  <Link href={cityHref(slug)} className="hover:text-white transition-colors">
+                    Farm Products in {CITY_LOCATIONS[slug].name}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
                   Contact & Orders
@@ -112,17 +121,17 @@ export async function Footer() {
             </ul>
           </div>
 
-          {/* Dynamic Fresh Products */}
+          {/* Dynamic category links */}
           <div className="space-y-4">
             <h3 className="text-xs font-mono uppercase tracking-widest text-sky-400 font-semibold">
-              Fresh Products
+              Shop by Category
             </h3>
             <ul className="space-y-2.5 text-sm text-sky-200/90">
-              {displayProducts.length > 0 ? (
-                displayProducts.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/products/${p.slug}`} className="hover:text-white transition-colors block truncate">
-                      {p.name}
+              {categories.length > 0 ? (
+                categories.map((c) => (
+                  <li key={c.id}>
+                    <Link href={categoryHref(c)} className="hover:text-white transition-colors block truncate">
+                      {c.name}
                     </Link>
                   </li>
                 ))

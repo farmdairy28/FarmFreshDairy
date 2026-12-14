@@ -10,7 +10,6 @@ export interface DeliveryAreaSEO {
   description: string;
   landmarks: string[];
   postalCode?: string;
-  popularProducts: string[];
 }
 
 export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
@@ -26,7 +25,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Direct farm doorstep delivery in Shahzad Town and Chak Shahzad. Chilled fresh cow milk delivered within minutes of milking at our Park Road farm hub.',
     landmarks: ['Park Road', 'Chak Shahzad Farm Houses', 'NARC', 'COMSATS Road'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Fresh Desi Makhan', 'Bilona Desi Ghee', 'Probiotic Dahi'],
   },
   {
     slug: 'sector-i-8',
@@ -40,7 +38,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: '100% Free daily fresh cow milk delivery across all sub-sectors of I-8 (I-8/1, I-8/2, I-8/3, I-8/4) and I-8 Markaz. Zero delivery charges.',
     landmarks: ['I-8 Markaz', 'Kachnar Park', 'Habib Bank Road', 'I-8/3 Park'],
     postalCode: '44080',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Organic Dahi', 'Pure Desi Ghee', 'Fresh Paneer'],
   },
   {
     slug: 'sector-i-9',
@@ -54,7 +51,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: '100% Free doorstep delivery of pure pasture cow milk in Sector I-9 residential and commercial areas. Lab certified chemical-free.',
     landmarks: ['I-9 Markaz', 'I-9/4 Residential', 'Potohar Road', 'Industrial Area'],
     postalCode: '44090',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Bilona Cow Ghee', 'Fresh Dahi', 'Pure Makhan'],
   },
   {
     slug: 'bahria-town-islamabad',
@@ -68,7 +64,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Chilled, temperature-controlled morning cow milk delivery to all phases of Bahria Town Islamabad & Rawalpindi (Phases 1-8, Safari Valley, Executive Lodges).',
     landmarks: ['Civic Center', 'Phase 4 River View', 'Phase 7 Commercial', 'Phase 8 Hub', 'Safari Villas'],
     postalCode: '46220',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Bilona Desi Ghee', 'Fresh Country Butter', 'Natural Dahi'],
   },
   {
     slug: 'dha-islamabad',
@@ -82,7 +77,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Daily fresh organic cow milk delivery across DHA Islamabad Phases 1, 2, 3, 5 and DHA Valley. Guaranteed unpasteurized pure farm freshness.',
     landmarks: ['DHA Phase 2 Central Park', 'World Trade Center Giga Mall Area', 'DHA Phase 1 Commercial', 'Sector F DHA 2'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Bilona Cow Desi Ghee', 'Probiotic Dahi', 'Fresh Cream'],
   },
   {
     slug: 'sector-f-6-f-7-f-8',
@@ -96,7 +90,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Premium fresh cow milk delivery for residents of F-6, F-7 (Jinnah Super), and F-8 (Ayub Market). Delivered chilled in food-grade sealed bottles.',
     landmarks: ['Super Market F-6', 'Jinnah Super Market F-7', 'Ayub Market F-8', 'Kohsar Market'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'A2 Cow Milk Selection', 'Bilona Desi Ghee', 'Artisan Paneer'],
   },
   {
     slug: 'sector-f-10-f-11',
@@ -110,7 +103,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Fresh milk morning delivery routes servicing all streets of Sector F-10 and Sector F-11. 100% free of preservatives and water dilution.',
     landmarks: ['F-10 Markaz', 'F-11 Markaz', 'Silver Oaks Area', 'Margalla Road Avenue'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Slow-Churned Desi Ghee', 'Thick Organic Dahi'],
   },
   {
     slug: 'sector-g-10-g-11-g-13',
@@ -124,7 +116,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Doorstep cow milk delivery servicing G-10, G-11, and G-13 Markaz and residential streets. Fresh morning delivery directly from the farm.',
     landmarks: ['G-10 Markaz', 'G-11 Markaz', 'G-13 Markaz', 'Kashmir Highway Link'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Fresh Dahi', 'Bilona Ghee', 'Pure Butter'],
   },
   {
     slug: 'sector-e-7-e-11',
@@ -138,7 +129,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Chilled delivery of pure pasture cow milk across Sector E-7 and E-11 (Northern Strip, MPCHS, Golra Road). Lab tested and unadulterated.',
     landmarks: ['Margalla Avenue', 'E-11/2 & E-11/3 Markaz', 'Shaheen Chowk', 'E-7 Embassy Road'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Bilona Desi Ghee', 'Organic Dahi', 'Fresh Makhan'],
   },
   {
     slug: 'gulberg-greens-islamabad',
@@ -152,7 +142,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Express morning milk delivery throughout Gulberg Greens Farmhouses (Executive, Coral, Spring) and Gulberg Residencia blocks.',
     landmarks: ['Gulberg Greens Main Boulevard', 'Civic Center Gulberg', 'Korang River Avenue'],
     postalCode: '44000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Bilona Desi Ghee', 'Fresh Cream', 'Natural Dahi'],
   },
   {
     slug: 'rawalpindi-saddar-cantt',
@@ -166,7 +155,6 @@ export const DELIVERY_AREAS: DeliveryAreaSEO[] = [
     description: 'Daily morning fresh cow milk delivery for Rawalpindi Saddar, Cantt, Chaklala Scheme 3, and Westridge families. Pure and adulterant-free.',
     landmarks: ['Saddar Rawalpindi', 'Peshawar Road', 'Chaklala Scheme 3', 'Westridge 1 & 2'],
     postalCode: '46000',
-    popularProducts: ['Pure Cow Milk (Rs. 250/L)', 'Pure Desi Ghee (Bilona)', 'Probiotic Dahi', 'Natural Butter'],
   },
 ];
 

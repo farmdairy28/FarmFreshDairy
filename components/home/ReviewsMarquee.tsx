@@ -31,7 +31,7 @@ export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
               Loved by Families Across Islamabad.
             </h2>
             <p className="text-earth-600 text-sm sm:text-base leading-relaxed">
-              Real feedback from households, physicians, and chefs enjoying fresh, unadulterated pure cow milk every morning.
+              Real feedback from households, physicians, and chefs who rely on us for fresh, unadulterated farm products.
             </p>
           </div>
 

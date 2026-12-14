@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Shopping Cart | Farm Fresh Dairy Islamabad',
+  title: 'Shopping Cart',
   robots: {
     index: false,
     follow: false,

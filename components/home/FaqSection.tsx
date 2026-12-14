@@ -1,43 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { ChevronDown, HelpCircle, PhoneCall, MessageCircle } from 'lucide-react';
-import { SOCIAL_LINKS } from '@/lib/constants';
+import { DAIRY_FAQS, type FAQItem } from '@/lib/seo/faqs-dairy';
+import { serializeJsonLd } from '@/lib/seo/site';
 
-interface FAQItem {
-  question: string;
-  answer: string;
-}
-
-const faqs: FAQItem[] = [
-  {
-    question: 'Where does Farm Fresh Dairy deliver in Islamabad and Rawalpindi?',
-    answer: 'Farm Fresh Dairy delivers 100% pure, unadulterated fresh cow milk across Islamabad and Rawalpindi. Doorstep delivery is completely FREE in Shahzad Town, Sector I-8, and Sector I-9. For all other sectors across Islamabad (including F-6, F-7, F-8, F-10, F-11, G-6 through G-13, E-7, E-11, DHA Islamabad, and Bahria Town), daily deliveries are dispatched promptly by our dedicated cold-chain riders.',
-  },
-  {
-    question: 'What is the price of Farm Fresh Dairy cow milk and what are the delivery timings?',
-    answer: 'Our 100% pure fresh cow milk is priced at Rs. 250 per litre. Deliveries are dispatched daily in two convenient time slots: Morning delivery (6:00 AM – 9:00 AM) and Evening delivery (4:30 PM – 7:30 PM), ensuring you receive chilled, farm-fresh milk directly at your doorstep.',
-  },
-  {
-    question: 'How does Farm Fresh Dairy guarantee the milk is 100% pure and unadulterated?',
-    answer: 'Our milk comes exclusively from healthy, well-nourished dairy cows fed on natural green fodder and clean deep-well water. We use hygienic, touchless milking parlors and immediately chill the milk to 4°C within 15 minutes. Our milk is certified 100% free from added water, urea, formalin, chemical thickeners, preservatives, or synthetic hormones. You can inspect our official Lab Quality Test Report on our website.',
-  },
-  {
-    question: 'Is Farm Fresh Dairy milk raw (fresh) and does it produce thick malai?',
-    answer: 'Yes! Our milk is 100% pure, raw, whole cow milk delivered directly from the farm without water dilution or cream extraction. Boiling our fresh whole milk yields a thick, golden layer of natural malai and an authentic rich dairy aroma.',
-  },
-  {
-    question: 'How can I place an order or set up a daily milk delivery schedule?',
-    answer: 'You can order directly online through our website cart & checkout, or message / call our Farm Fresh Dairy dispatch team on WhatsApp at 0310-9361932. Simply provide your delivery address, daily litre quantity, and preferred time slot (Morning or Evening).',
-  },
-  {
-    question: 'What other fresh dairy products does Farm Fresh Dairy offer?',
-    answer: 'In addition to fresh whole cow milk, we handcraft traditional Bilona Desi Ghee, probiotic rich Farm Dahi (yogurt), pure Makhan (butter), and fresh Paneer—all made from 100% pure farm milk with zero artificial preservatives or additives.',
-  },
-];
-
-export function FaqSection({ includeSchema = true }: { includeSchema?: boolean } = {}) {
+export function FaqSection({
+  includeSchema = true,
+  faqs = DAIRY_FAQS,
+  title = 'Frequently Asked Questions',
+  description = 'Everything you need to know about fresh cow milk home delivery, purity guarantees, and service sectors in Islamabad & Rawalpindi.',
+  id,
+}: {
+  /** Emit FAQPage JSON-LD. Only one FAQ block per page should set this. */
+  includeSchema?: boolean;
+  faqs?: FAQItem[];
+  title?: string;
+  description?: string;
+  id?: string;
+} = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const panelPrefix = useId().replace(/:/g, '');
 
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -57,12 +40,12 @@ export function FaqSection({ includeSchema = true }: { includeSchema?: boolean }
   };
 
   return (
-    <section className="py-20 bg-cream-100 border-t border-earth-200/80">
+    <section id={id} className="py-20 bg-cream-100 border-t border-earth-200/80 scroll-mt-28">
       {/* Schema.org FAQPage Structured Data */}
       {includeSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
         />
       )}
 
@@ -75,10 +58,10 @@ export function FaqSection({ includeSchema = true }: { includeSchema?: boolean }
             Hyper-Local FAQs &amp; Delivery Guide
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-earth-900">
-            Frequently Asked Questions
+            {title}
           </h2>
           <p className="text-earth-600 text-sm sm:text-base max-w-2xl mx-auto">
-            Everything you need to know about fresh cow milk home delivery, purity guarantees, and service sectors in Islamabad &amp; Rawalpindi.
+            {description}
           </p>
         </div>
 
@@ -95,11 +78,14 @@ export function FaqSection({ includeSchema = true }: { includeSchema?: boolean }
                     : 'bg-cream-50/70 border-earth-200 hover:border-earth-300'
                 }`}
               >
+                <h3 className="m-0">
                 <button
                   type="button"
+                  id={`${panelPrefix}-q-${idx}`}
                   onClick={() => toggle(idx)}
                   className="w-full py-5 px-6 text-left flex items-center justify-between gap-4 focus:outline-hidden"
                   aria-expanded={isOpen}
+                  aria-controls={`${panelPrefix}-a-${idx}`}
                 >
                   <span className="font-serif font-bold text-base sm:text-lg text-earth-900 pr-2">
                     {faq.question}
@@ -112,12 +98,18 @@ export function FaqSection({ includeSchema = true }: { includeSchema?: boolean }
                     <ChevronDown className="w-4 h-4" />
                   </div>
                 </button>
+                </h3>
 
-                {isOpen && (
-                  <div className="px-6 pb-6 pt-1 text-earth-700 text-sm sm:text-base leading-relaxed border-t border-earth-100">
-                    {faq.answer}
-                  </div>
-                )}
+                {/* Always in the HTML so search and answer engines can read every answer. */}
+                <div
+                  id={`${panelPrefix}-a-${idx}`}
+                  role="region"
+                  aria-labelledby={`${panelPrefix}-q-${idx}`}
+                  hidden={!isOpen}
+                  className="px-6 pb-6 pt-1 text-earth-700 text-sm sm:text-base leading-relaxed border-t border-earth-100"
+                >
+                  {faq.answer}
+                </div>
               </div>
             );
           })}

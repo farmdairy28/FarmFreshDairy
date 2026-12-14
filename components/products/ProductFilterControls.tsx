@@ -46,7 +46,8 @@ export function ProductFilterControls({ categories }: { categories: Category[] }
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search milk, ghee, dahi, paneer..."
+            placeholder="Search farm products..."
+            aria-label="Search products"
             className="w-full pl-11 pr-4 py-3 rounded-full bg-cream-100 border border-earth-300 text-earth-900 text-xs focus:outline-none focus:ring-2 focus:ring-farm-600"
           />
         </div>

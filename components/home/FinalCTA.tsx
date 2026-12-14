@@ -12,7 +12,7 @@ export function FinalCTA() {
       <div className="absolute inset-0 z-0">
         <Image
           src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1800&q=80"
-          alt="Open green dairy farm pastures producing fresh cow milk in Islamabad"
+          alt="Open green farm pastures supplying the Farm Fresh marketplace in Islamabad"
           fill
           className="object-cover object-center opacity-25 scale-105 transition-transform duration-1000"
           priority={false}
@@ -30,20 +30,20 @@ export function FinalCTA() {
           
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-farm-800/90 text-brand-yellow text-xs font-mono uppercase tracking-wider font-bold border border-farm-700/80 shadow-md backdrop-blur-sm">
             <Sparkles className="w-3.5 h-3.5 fill-current" />
-            PURE · FRESH · HEALTHY · RS. 250/LITRE
+            PURE · FRESH · STRAIGHT FROM THE FARM
           </div>
 
           <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight">
-            Bring Pure Farm Milk Home Every Morning &amp; Evening.
+            Bring the Whole Farm Home.
           </h2>
 
           <p className="text-farm-100/90 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            100% pure cow milk delivered with temperature-controlled chilled care straight to your doorstep across Islamabad every morning and evening. Lab-certified adulterant-free.
+            Fill one basket with fresh, honest products from every category on the farm, delivered to your doorstep across Islamabad &amp; Rawalpindi in morning and evening slots.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <a
-              href="https://wa.me/923109361932?text=Hello%20Farm%20Fresh%20Dairy%2C%20I%20would%20like%20to%20order%20pure%20cow%20milk."
+              href="https://wa.me/923109361932?text=Hello%20Farm%20Fresh%2C%20I%20would%20like%20to%20place%20an%20order."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm uppercase tracking-wider transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
@@ -56,7 +56,7 @@ export function FinalCTA() {
               href="/products"
               className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-farm-800 hover:bg-farm-700 text-white font-semibold text-sm transition-all shadow-md border border-farm-700"
             >
-              Order Online (Rs. 250/L)
+              Shop All Products
               <ArrowRight className="w-4 h-4 text-brand-yellow" />
             </Link>
 
@@ -71,7 +71,7 @@ export function FinalCTA() {
 
           <div className="flex flex-wrap justify-center items-center gap-4 text-xs font-mono text-farm-200/90 pt-4">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-brand-yellow" /> Lab Certified 100% Pure
+              <ShieldCheck className="w-4 h-4 text-brand-yellow" /> Zero Adulteration
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5">
@@ -79,7 +79,7 @@ export function FinalCTA() {
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-sky-400" /> Morning &amp; Evening Delivery Routes
+              <Clock className="w-4 h-4 text-sky-400" /> Cash on Delivery · Morning &amp; Evening Slots
             </span>
           </div>
 
