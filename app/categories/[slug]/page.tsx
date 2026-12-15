@@ -11,6 +11,7 @@ import { CITY_SLUGS, CITY_LOCATIONS, cityHref } from '@/lib/seo/locations';
 import { ProductCard } from '@/components/products/ProductCard';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -103,8 +104,8 @@ export default async function CategoryPage({ params }: { params: { slug: string 
             <span className="eyebrow-line" aria-hidden="true"></span>
             {count > 0 ? `${count} ${count === 1 ? 'product' : 'products'}` : 'Coming soon'} · Home delivery
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
-            {category.name} in Islamabad &amp; Rawalpindi
+          <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+            <SplitWords text={`${category.name} in Islamabad & Rawalpindi`} />
           </h1>
           {category.description && <p style={{ '--hero-delay': '120ms' } as React.CSSProperties} className="hero-rise text-earth-700 text-base sm:text-lg leading-relaxed">{category.description}</p>}
           <p className="hero-rise text-earth-600 text-sm sm:text-base leading-relaxed" style={{ '--hero-delay': '200ms' } as React.CSSProperties}>

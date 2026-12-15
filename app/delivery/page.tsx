@@ -6,6 +6,7 @@ import { FaqSection } from '@/components/home/FaqSection';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { CITY_LOCATIONS, CITY_SLUGS, cityHref } from '@/lib/seo/locations';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const metadata: Metadata = {
   title: 'Home Delivery Areas – Islamabad & Rawalpindi',
@@ -58,8 +59,8 @@ export default async function DeliveryPage() {
             <span className="eyebrow-line shrink-0" aria-hidden="true"></span>
             FREE IN SHAHZAD TOWN, I-8 &amp; I-9 · ALL ISLAMABAD SECTORS VIA RIDER
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
-            Farm Products &amp; Fresh Milk Delivery in Islamabad &amp; Rawalpindi
+          <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+            <SplitWords text="Farm Products & Fresh Milk Delivery in Islamabad & Rawalpindi" />
           </h1>
           <p className="hero-rise text-earth-600 text-base sm:text-lg" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
             We deliver fresh milk, dairy and farm products directly to your door with morning and evening routes daily. Doorstep delivery is completely FREE in Shahzad Town, I-8 Sector, and I-9 Sector. For all other sectors across Islamabad (including F-6 to F-11, G-6 to G-13, E-7 to E-11, DHA, and Bahria Town), delivery is dispatched via dedicated riders.

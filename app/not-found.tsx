@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const metadata: Metadata = {
   title: 'Page Not Found',
@@ -22,7 +23,9 @@ export default function NotFound() {
           404
         </p>
         <p className="hero-rise text-xs font-mono uppercase tracking-widest text-farm-600 font-semibold">Page not found</p>
-        <h1 className="hero-title font-serif text-4xl font-bold text-earth-900">We couldn&rsquo;t find that page</h1>
+        <h1 className="words-in font-serif text-4xl font-bold text-earth-900">
+          <SplitWords text="We couldn’t find that page" />
+        </h1>
         <p className="hero-rise text-earth-600" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
           The product or page may have been removed or renamed. You can browse everything we currently sell below.
         </p>

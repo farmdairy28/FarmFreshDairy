@@ -5,6 +5,7 @@ import { SOCIAL_LINKS } from '@/lib/constants';
 import { LazyMapEmbed } from '@/components/ui/LazyMapEmbed';
 
 import { Metadata } from 'next';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const metadata: Metadata = {
   title: 'Contact Us – Order Helpline 0310-9361932',
@@ -53,8 +54,8 @@ export default function ContactPage() {
             <span className="eyebrow-line" aria-hidden="true"></span>
             GET IN TOUCH & ORDER NOW
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
-            Contact & Fresh Delivery Desk
+          <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+            <SplitWords text="Contact & Fresh Delivery Desk" />
           </h1>
           <p className="hero-rise text-earth-600 text-base sm:text-lg" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
             Ready for 100% pure, unadulterated cow milk? Contact our farm desk, send a message on WhatsApp, or schedule daily morning doorstep delivery.

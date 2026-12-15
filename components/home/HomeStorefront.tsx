@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown, LayoutGrid } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { ProductCard } from '@/components/products/ProductCard';
 import { adaptiveGridStyle } from '@/lib/ui/adaptive-grid';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export interface StorefrontCategory {
   id: string;
@@ -91,8 +92,10 @@ export function HomeStorefront({
         {/* Title row */}
         <div className="flex items-end justify-between gap-4 mb-3">
           <div className="min-w-0">
-            <h2 id="shop-heading" className="font-serif text-lg min-[380px]:text-xl sm:text-2xl font-bold text-earth-900 tracking-tight flex items-center gap-2.5 whitespace-nowrap">
-              Shop Fresh Farm Products
+            <h2 id="shop-heading" className="font-serif text-lg min-[380px]:text-xl sm:text-2xl font-bold text-earth-900 tracking-tight flex items-center gap-2.5 whitespace-nowrap words-in" style={{ '--words-delay': '150ms' } as React.CSSProperties}>
+              <span>
+                <SplitWords text="Shop Fresh Farm Products" />
+              </span>
               <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-farm-200 text-[10px] font-mono font-bold uppercase tracking-wider text-farm-800">
                 <span className="live-dot" aria-hidden="true"></span>
                 Updated live
@@ -126,15 +129,16 @@ export function HomeStorefront({
                 aria-hidden="true"
               ></span>
             )}
-            <FilterChip id="all" sliding={Boolean(indicator)} active={active === 'all'} onClick={() => selectCategory('all')} label="All" count={products.length}>
+            <FilterChip id="all" index={0} sliding={Boolean(indicator)} active={active === 'all'} onClick={() => selectCategory('all')} label="All" count={products.length}>
               <span className="w-6 h-6 rounded-full bg-farm-100 text-farm-800 flex items-center justify-center" aria-hidden="true">
                 <LayoutGrid className="w-3.5 h-3.5" />
               </span>
             </FilterChip>
-            {visibleCategories.map((category) => (
+            {visibleCategories.map((category, i) => (
               <FilterChip
                 key={category.id}
                 id={category.id}
+                index={i + 1}
                 sliding={Boolean(indicator)}
                 active={active === category.id}
                 onClick={() => selectCategory(category.id)}
@@ -172,8 +176,15 @@ export function HomeStorefront({
               {shown.map((product, i) => (
                 <li
                   key={product.id}
+                  // First screen: cards rise in a 3D wave; rows further down zoom in as they scroll into view
+                  data-reveal="zoom"
                   className={hasInteracted || i >= PAGE_SIZE ? 'card-in' : 'card-rise'}
-                  style={{ '--rise-delay': `${Math.min(i % PAGE_SIZE, 11) * 40}ms` } as React.CSSProperties}
+                  style={
+                    {
+                      '--rise-delay': `${hasInteracted ? Math.min(i, 11) * 45 : 250 + Math.min(i, 11) * 80}ms`,
+                      '--reveal-i': i % 6,
+                    } as React.CSSProperties
+                  }
                 >
                   <ProductCard product={product} compact isNew={newSet.has(product.id)} priority={i < 4} />
                 </li>
@@ -208,6 +219,7 @@ export function HomeStorefront({
 
 function FilterChip({
   id,
+  index,
   sliding,
   active,
   onClick,
@@ -216,6 +228,8 @@ function FilterChip({
   children,
 }: {
   id: string;
+  /** Position in the row, for the pop-in stagger. */
+  index: number;
   /** The sliding highlight is drawn behind the chips, so the active chip stays see-through. */
   sliding: boolean;
   active: boolean;
@@ -230,7 +244,8 @@ function FilterChip({
       data-chip-id={id}
       aria-pressed={active}
       onClick={onClick}
-      className={`relative z-[1] shrink-0 inline-flex items-center gap-2 pl-1.5 pr-3.5 h-9 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-300 active:scale-95 ${
+      style={{ '--chip-delay': `${200 + index * 70}ms` } as React.CSSProperties}
+      className={`chip-pop relative z-[1] shrink-0 inline-flex items-center gap-2 pl-1.5 pr-3.5 h-9 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-300 active:scale-95 ${
         active
           ? sliding
             ? 'bg-transparent border-transparent text-white'

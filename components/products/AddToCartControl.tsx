@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Minus, Plus, ShoppingBag } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { useCart } from '@/lib/context/cart-context';
-import { flyToCart, spawnRipple } from '@/lib/motion/effects';
+import { burstConfetti, flyToCart, spawnRipple } from '@/lib/motion/effects';
 
 /**
  * One-tap add to cart, the way grocery / e-commerce stores do it:
@@ -44,6 +44,8 @@ export function AddToCartControl({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          const r = e.currentTarget.getBoundingClientRect();
+          burstConfetti(r.left + r.width / 2, r.top + r.height / 2);
           flyToCart(e.currentTarget);
           addToCart(product, 1, { openDrawer: false });
         }}

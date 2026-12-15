@@ -24,7 +24,7 @@ export function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-full sm:w-96 md:w-[28rem] bg-white shadow-2xl flex flex-col border-l border-farm-200">
+        <div className="drawer-in w-full sm:w-96 md:w-[28rem] bg-white shadow-2xl flex flex-col border-l border-farm-200">
           
           {/* Header */}
           <div className="p-6 border-b border-farm-200 flex items-center justify-between bg-farm-50/70">
@@ -65,10 +65,11 @@ export function CartDrawer() {
                 </button>
               </div>
             ) : (
-              items.map(({ product, quantity }) => (
+              items.map(({ product, quantity }, i) => (
                 <div
                   key={product.id}
-                  className="flex gap-4 p-4 rounded-2xl bg-farm-50/40 border border-farm-200/80 shadow-soft"
+                  className="drawer-item-in flex gap-4 p-4 rounded-2xl bg-farm-50/40 border border-farm-200/80 shadow-soft"
+                  style={{ '--item-i': Math.min(i, 8) } as React.CSSProperties}
                 >
                   {/* Image */}
                   <div className="relative w-20 h-20 rounded-xl bg-earth-200 overflow-hidden shrink-0">

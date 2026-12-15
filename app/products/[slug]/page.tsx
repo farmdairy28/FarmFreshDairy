@@ -14,6 +14,7 @@ import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { absoluteUrl, BUSINESS, clampText, fitTitle } from '@/lib/seo/site';
 import { categoryHref } from '@/lib/marketplace';
 import { CITY_LOCATIONS, CITY_SLUGS, cityHref } from '@/lib/seo/locations';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -126,8 +127,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                 <span className="text-xs font-mono text-earth-500">SKU: {product.sku}</span>
               </div>
 
-              <h1 className="hero-title font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
-                {product.name}
+              <h1 className="words-in font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
+                <SplitWords text={product.name} />
               </h1>
 
               <div className="hero-rise flex items-baseline gap-4 pt-2" style={{ '--hero-delay': '100ms' } as React.CSSProperties}>

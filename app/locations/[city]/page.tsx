@@ -14,6 +14,7 @@ import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { CategoryShowcase } from '@/components/home/CategoryShowcase';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
 import { FaqSection } from '@/components/home/FaqSection';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -110,8 +111,8 @@ export default async function CityPage({ params }: { params: { city: string } })
                 <MapPin className="animate-float w-3.5 h-3.5 text-brand-yellow" aria-hidden="true" />
                 {city.name}, Pakistan
               </span>
-              <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
-                Fresh Farm Products in {city.name}
+              <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
+                <SplitWords text={`Fresh Farm Products in ${city.name}`} />
               </h1>
               <p className="hero-rise text-earth-700 text-base sm:text-lg leading-relaxed" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
                 {BUSINESS.name} delivers {categoryNames.length > 0 ? humanList(categoryNames) : 'fresh farm products'} to homes in {city.name}.{' '}

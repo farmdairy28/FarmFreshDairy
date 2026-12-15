@@ -39,13 +39,15 @@ export function WhyChooseUs() {
 
           <div data-reveal="left" className="lg:col-span-5 relative">
             <div className="relative aspect-[4/5] sm:aspect-[16/11] lg:aspect-[4/5] rounded-3xl overflow-hidden shadow-float border-4 border-cream-200 bg-farm-100">
-              <Image
-                src={TRUSTED_FARMERS_IMAGE}
-                alt="Farmers harvesting fresh produce in the field"
-                fill
-                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-              />
+              <div data-parallax="0.08" className="absolute inset-0">
+                <Image
+                  src={TRUSTED_FARMERS_IMAGE}
+                  alt="Farmers harvesting fresh produce in the field"
+                  fill
+                  className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
+              </div>
             </div>
             <div className="animate-float-slow absolute -bottom-6 right-4 sm:right-8 p-4 rounded-2xl bg-farm-900 text-cream-100 shadow-xl border border-farm-700 max-w-[15rem]">
               <div className="text-xs font-mono uppercase tracking-widest text-farm-300 mb-1">From farm to family</div>

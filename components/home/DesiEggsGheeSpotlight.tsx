@@ -85,13 +85,15 @@ export function DesiEggsGheeSpotlight({ categoryGroups }: { categoryGroups: Cate
                 {/* Image */}
                 <div data-reveal={reversed ? 'right' : 'left'} className={`relative ${reversed ? 'lg:order-2' : ''}`}>
                   <div className="group relative aspect-[4/3] rounded-3xl overflow-hidden shadow-float border-4 border-white bg-gold-100">
-                    <Image
-                      src={item.image}
-                      alt={item.alt}
-                      fill
-                      className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                    />
+                    <div data-parallax="0.09" className="absolute inset-0">
+                      <Image
+                        src={item.image}
+                        alt={item.alt}
+                        fill
+                        className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                      />
+                    </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-farm-950/40 via-transparent to-transparent" aria-hidden="true"></div>
                   </div>
                   <div

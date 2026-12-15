@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Copy, Check, MessageCircle, Phone, ArrowRight, Truck, Clock, Star, Sparkles, Send, AlertCircle } from 'lucide-react';
@@ -8,6 +8,7 @@ import { Order } from '@/lib/types';
 import { getOrderByNumberAction } from '@/app/actions/orders';
 import { submitReviewAction } from '@/app/actions/reviews';
 import { isFreeDeliveryArea } from '@/lib/constants';
+import { celebrate } from '@/lib/motion/effects';
 
 const WHATSAPP_NUMBER = '923109361932';
 const WHATSAPP_DISPLAY = '0310-9361932';
@@ -26,6 +27,17 @@ export function OrderSuccessClient() {
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState(false);
   const [reviewError, setReviewError] = useState('');
+
+  // Confetti shower once the order confirmation is on screen
+  const celebrated = useRef(false);
+  useEffect(() => {
+    if (!order || celebrated.current) return;
+    const t = setTimeout(() => {
+      celebrated.current = true;
+      celebrate();
+    }, 350);
+    return () => clearTimeout(t);
+  }, [order]);
 
   useEffect(() => {
     // Scroll window instantly to the top so receipt starts at top of viewport

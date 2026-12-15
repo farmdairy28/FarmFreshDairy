@@ -10,13 +10,15 @@ export function FinalCTA() {
     <section className="relative py-28 md:py-32 bg-farm-950 text-white overflow-hidden border-t border-farm-800">
       {/* Background Hero Image with Deep Gradient Overlay */}
       <div className="absolute inset-0 z-0">
-        <Image
-          src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1800&q=80"
-          alt="Open green farm pastures supplying the Farm Fresh marketplace in Islamabad"
-          fill
-          className="object-cover object-center opacity-25 scale-105 transition-transform duration-1000"
-          priority={false}
-        />
+        <div data-parallax="0.09" className="absolute inset-0">
+          <Image
+            src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1800&q=80"
+            alt="Open green farm pastures supplying the Farm Fresh marketplace in Islamabad"
+            fill
+            className="object-cover object-center opacity-25 scale-105 transition-transform duration-1000"
+            priority={false}
+          />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-farm-950 via-farm-900/90 to-farm-950"></div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-farm-800/40 via-transparent to-farm-950/80"></div>
       </div>

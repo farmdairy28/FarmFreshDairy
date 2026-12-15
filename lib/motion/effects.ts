@@ -126,3 +126,70 @@ export function spawnRipple(event: ReactPointerEvent<HTMLElement>) {
     })
     .finished.finally(() => ripple.remove());
 }
+
+const CONFETTI_COLORS = ['#FFD200', '#22C55E', '#15803D', '#FFFFFF', '#F59E0B', '#86EFAC'];
+
+/** Launch one confetti piece (a small rotated rectangle or dot) along a physics-like arc. */
+function launchPiece(x: number, y: number, vx: number, vy: number, duration: number, delay = 0) {
+  const piece = document.createElement('span');
+  piece.setAttribute('aria-hidden', 'true');
+  const w = 5 + Math.random() * 5;
+  const round = Math.random() < 0.3;
+  Object.assign(piece.style, {
+    position: 'fixed',
+    left: `${x - w / 2}px`,
+    top: `${y - w / 2}px`,
+    width: `${w}px`,
+    height: `${round ? w : w * 0.45}px`,
+    borderRadius: round ? '9999px' : '1px',
+    background: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+    boxShadow: '0 0 0 0.5px rgba(0,0,0,0.06)',
+    zIndex: '70',
+    pointerEvents: 'none',
+    willChange: 'transform, opacity',
+  } satisfies Partial<CSSStyleDeclaration>);
+  document.body.appendChild(piece);
+  const spin = (Math.random() - 0.5) * 1080;
+  const gravity = 520; // px per (duration) squared, enough to arc back down
+  const frames: Keyframe[] = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    const px = vx * t;
+    const py = vy * t + gravity * t * t;
+    frames.push({
+      transform: `translate3d(${px}px, ${py}px, 0) rotate(${spin * t}deg) rotateY(${t * 720}deg)`,
+      opacity: t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25,
+    });
+  }
+  piece
+    .animate(frames, { duration, delay, easing: 'linear', fill: 'backwards' })
+    .finished.finally(() => piece.remove());
+}
+
+/** A small celebratory burst of confetti from a point (e.g. the first time a product is added). */
+export function burstConfetti(x: number, y: number, count = 22) {
+  if (typeof document === 'undefined' || prefersReducedMotion()) return;
+  for (let i = 0; i < count; i++) {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1; // mostly upwards
+    const speed = 110 + Math.random() * 150;
+    launchPiece(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed * 1.4, 900 + Math.random() * 500);
+  }
+}
+
+/** Full-screen confetti shower (order placed). */
+export function celebrate() {
+  if (typeof document === 'undefined' || prefersReducedMotion()) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  // Two cannons from the bottom corners...
+  for (let i = 0; i < 46; i++) {
+    const left = i % 2 === 0;
+    const angle = -Math.PI / 2 + (left ? 0.35 : -0.35) + (Math.random() - 0.5) * 0.7;
+    const speed = h * (0.75 + Math.random() * 0.45);
+    launchPiece(left ? 0 : w, h, Math.cos(angle) * speed, Math.sin(angle) * speed, 1900 + Math.random() * 900, Math.random() * 250);
+  }
+  // ...then a gentle rain from the top.
+  for (let i = 0; i < 40; i++) {
+    launchPiece(Math.random() * w, -12, (Math.random() - 0.5) * 120, h * 0.55, 2600 + Math.random() * 1400, 400 + Math.random() * 1400);
+  }
+}

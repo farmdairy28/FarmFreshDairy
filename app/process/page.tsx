@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { getProcessSteps } from '@/lib/supabase/api';
 
 import { Metadata } from 'next';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const metadata: Metadata = {
   title: 'Our Milk Process – Pasture to Doorstep',
@@ -56,8 +57,8 @@ export default async function ProcessPage() {
             <span className="eyebrow-line" aria-hidden="true"></span>
             THE UNTOUCHED JOURNEY
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-earth-900">
-            From Pasture to Pour.
+          <h1 className="words-in font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-earth-900">
+            <SplitWords text="From Pasture to Pour." />
           </h1>
           <p className="hero-rise text-earth-600 text-base sm:text-lg leading-relaxed" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
             Six meticulous steps designed to preserve natural enzymes, rich cream layer, and authentic farm freshness.
@@ -83,13 +84,15 @@ export default async function ProcessPage() {
                 <span className="absolute top-4 left-4 z-[2] w-11 h-11 rounded-2xl bg-farm-800 text-brand-yellow font-serif font-bold text-lg flex items-center justify-center shadow-lg" aria-hidden="true">
                   {step.step_number}
                 </span>
-                <Image
-                  src={step.image_url}
-                  alt={step.title}
-                  fill
-                  className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
+                <div data-parallax="0.09" className="absolute inset-0">
+                  <Image
+                    src={step.image_url}
+                    alt={step.title}
+                    fill
+                    className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                </div>
               </div>
             </div>
 

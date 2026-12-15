@@ -1,6 +1,7 @@
 import React from 'react';
 import { getDeliveryRegions } from '@/lib/supabase/api';
 import { CheckoutClient } from './checkout-client';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const metadata = {
   title: 'Checkout',
@@ -24,8 +25,8 @@ export default async function CheckoutPage() {
             <span className="eyebrow-line" aria-hidden="true"></span>
             FINAL STEP
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
-            Delivery Details &amp; Checkout
+          <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+            <SplitWords text="Delivery Details & Checkout" />
           </h1>
           <p className="hero-rise text-earth-600 text-base" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
             Please provide your delivery address, preferred delivery slot, and contact details. Payment is Cash on Delivery.

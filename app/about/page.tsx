@@ -6,6 +6,7 @@ import { getFarmValues } from '@/lib/supabase/api';
 import { FarmValues } from '@/components/home/FarmValues';
 
 import { Metadata } from 'next';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const metadata: Metadata = {
   title: 'About Our Farm in Chak Shahzad, Islamabad',
@@ -57,9 +58,9 @@ export default async function AboutPage() {
             <span className="eyebrow-line" aria-hidden="true"></span>
             OUR HERITAGE & PHILOSOPHY
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-earth-900 leading-tight">
-            RAISED WITH CARE. <br />
-            MADE WITH PURPOSE.
+          <h1 className="words-in font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-earth-900 leading-tight">
+            <SplitWords text="RAISED WITH CARE." /> <br />
+            <SplitWords text="MADE WITH PURPOSE." start={3} />
           </h1>
           <p className="hero-rise text-earth-600 text-base sm:text-lg leading-relaxed" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
             Since 1998, we have nurtured a sanctuary where cattle graze freely, land is respected, and milk reaches families without synthetic additives or thermal over-processing.
@@ -71,31 +72,37 @@ export default async function AboutPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div data-reveal="clip" style={{ '--reveal-i': 0 } as React.CSSProperties} className="group relative aspect-[4/3] rounded-3xl overflow-hidden shadow-soft border border-earth-200 hover:shadow-float transition-shadow duration-500">
-            <Image
-              src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=800&q=80"
-              alt="Pasture cows grazing freely in open sunshine - Farm Fresh Dairy Islamabad"
-              fill
-              className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, 33vw"
-            />
+            <div data-parallax="0.08" className="absolute inset-0">
+              <Image
+                src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=800&q=80"
+                alt="Pasture cows grazing freely in open sunshine - Farm Fresh Dairy Islamabad"
+                fill
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
+            </div>
           </div>
           <div data-reveal="clip" style={{ '--reveal-i': 1 } as React.CSSProperties} className="group relative aspect-[4/3] rounded-3xl overflow-hidden shadow-soft border border-earth-200 hover:shadow-float transition-shadow duration-500">
-            <Image
-              src="/images/farm-cow.jpg"
-              alt="Farm Fresh pure healthy cow providing unadulterated milk in Islamabad"
-              fill
-              className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, 33vw"
-            />
+            <div data-parallax="0.08" className="absolute inset-0">
+              <Image
+                src="/images/farm-cow.jpg"
+                alt="Farm Fresh pure healthy cow providing unadulterated milk in Islamabad"
+                fill
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
+            </div>
           </div>
           <div data-reveal="clip" style={{ '--reveal-i': 2 } as React.CSSProperties} className="group relative aspect-[4/3] rounded-3xl overflow-hidden shadow-soft border border-earth-200 hover:shadow-float transition-shadow duration-500">
-            <Image
-              src="https://images.unsplash.com/photo-1527153857715-3908f2bae5e8?auto=format&fit=crop&w=800&q=80"
-              alt="Pure raw cow milk glass bottle delivered fresh in Islamabad"
-              fill
-              className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, 33vw"
-            />
+            <div data-parallax="0.08" className="absolute inset-0">
+              <Image
+                src="https://images.unsplash.com/photo-1527153857715-3908f2bae5e8?auto=format&fit=crop&w=800&q=80"
+                alt="Pure raw cow milk glass bottle delivered fresh in Islamabad"
+                fill
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
+            </div>
           </div>
         </div>
       </div>

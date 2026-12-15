@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { absoluteUrl, clampText, DEFAULT_OG_IMAGE, humanList } from '@/lib/seo/site';
 import { categoryHref, findCategoryBySlug } from '@/lib/marketplace';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -112,8 +113,8 @@ export default async function ProductsPage({
             <span className="eyebrow-line" aria-hidden="true"></span>
             Home delivery · Islamabad &amp; Rawalpindi
           </span>
-          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
-            Fresh Farm Products
+          <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+            <SplitWords text="Fresh Farm Products" />
           </h1>
           <p className="hero-rise text-earth-600 text-base sm:text-lg" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
             Every product on the farm in one place, delivered to your home across Islamabad and Rawalpindi in morning or evening slots. Free delivery in Shahzad Town, I-8 &amp; I-9; cash on delivery.

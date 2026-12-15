@@ -11,6 +11,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { FloatingContactWidget } from '@/components/layout/FloatingContactWidget';
 import { BRAND, DEFAULT_OG_IMAGE, TITLE_BRAND } from '@/lib/seo/site';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
+import { ScrollEffects } from '@/components/motion/ScrollEffects';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -110,6 +111,7 @@ export default function RootLayout({
           <CartToast />
           <FloatingContactWidget />
           <ScrollReveal />
+          <ScrollEffects />
         </CartProvider>
         <GoogleAnalytics gaId={gaId} />
       </body>

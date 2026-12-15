@@ -207,7 +207,6 @@
   from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
-.card-rise { animation: title-rise 0.7s var(--ease-out-expo) backwards; animation-delay: var(--rise-delay, 0ms); }
 .card-in { animation: card-in 0.45s var(--ease-out-expo) backwards; animation-delay: var(--rise-delay, 0ms); }
 
 /* Added-to-cart toast */
@@ -356,3 +355,108 @@
 }
 /* Track spans the route minus the truck's width; transform-only, so no CLS */
 .delivery-route { width: calc(100% - 2rem); animation: drive-route 9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+/* ==========================================================================
+   Delight layer: animations visitors notice and enjoy while browsing.
+   Transform/opacity only; everything is switched off for prefers-reduced-motion.
+   ========================================================================== */
+
+/* Word-by-word headline reveal (SplitWords component): each word rises out of its own mask */
+.word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.word > span { display: inline-block; transform-origin: 0% 100%; }
+@keyframes word-up {
+  from { transform: translate3d(0, 108%, 0) rotate(5deg); }
+  to { transform: none; }
+}
+.words-in .word > span { animation: word-up 0.85s var(--ease-out-expo) both; animation-delay: calc(var(--wi, 0) * 55ms + var(--words-delay, 0ms)); }
+/* Scroll-triggered version, inside a [data-reveal] block (e.g. section headings) */
+.reveal-pending .word > span { transform: translate3d(0, 108%, 0) rotate(5deg); }
+.is-revealed .word > span { transition: transform 1s var(--ease-out-expo); transition-delay: calc(var(--wi, 0) * 65ms + 120ms); }
+
+/* A wave of light that travels across words (used on the hero's yellow line) */
+@keyframes text-shine {
+  0% { background-position: 120% 0; }
+  45%, 100% { background-position: -60% 0; }
+}
+.shine-words .word > span {
+  background-image: linear-gradient(105deg, #FFD200 0%, #FFD200 38%, #FFF7C8 50%, #FFD200 62%, #FFD200 100%);
+  background-size: 260% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation-name: word-up, text-shine;
+  animation-duration: 0.85s, 5.5s;
+  animation-timing-function: var(--ease-out-expo), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+  animation-delay: calc(var(--wi, 0) * 55ms + var(--words-delay, 0ms)), calc(1.4s + var(--wi, 0) * 110ms);
+}
+
+/* Milk bubbles drifting up through the hero banner */
+@keyframes bubble-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.5); opacity: 0; }
+  12% { opacity: var(--bubble-o, 0.55); }
+  50% { transform: translate3d(var(--bubble-x, 14px), -150px, 0) scale(1); }
+  88% { opacity: var(--bubble-o, 0.55); }
+  100% { transform: translate3d(calc(var(--bubble-x, 14px) * -0.6), -300px, 0) scale(1.08); opacity: 0; }
+}
+.bubble {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  animation: bubble-rise var(--bubble-d, 9s) ease-in-out var(--bubble-delay, 0s) infinite both;
+}
+
+/* Slow "Ken Burns" drift on hero photography */
+@keyframes ken-burns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-2.5%, -2%, 0); }
+}
+.ken-burns { animation: ken-burns 16s ease-in-out infinite alternate; }
+
+/* Storefront cards: a 3D wave as the grid appears (no fade, so the first paint stays fast) */
+@keyframes card-rise-3d {
+  from { transform: perspective(1000px) translate3d(0, 46px, 0) rotateX(20deg) scale(0.94); }
+  to { transform: none; }
+}
+.card-rise { animation: card-rise-3d 1s var(--ease-out-expo) backwards; animation-delay: var(--rise-delay, 0ms); }
+
+/* Filter chips pop in one after another */
+@keyframes chip-pop {
+  from { transform: scale(0.7) translate3d(0, 10px, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.chip-pop { animation: chip-pop 0.6s var(--ease-spring) backwards; animation-delay: var(--chip-delay, 0ms); }
+
+/* Page-to-page transition (client navigations only; see app/template.tsx) */
+@keyframes page-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: page-enter 0.6s var(--ease-out-expo) backwards; }
+
+/* Cart drawer: the panel springs in, items slide in one by one */
+@keyframes drawer-in {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: none; }
+}
+@keyframes drawer-item-in {
+  from { transform: translate3d(40px, 0, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.drawer-in { animation: drawer-in 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+.drawer-item-in { animation: drawer-item-in 0.55s var(--ease-out-expo) backwards; animation-delay: calc(180ms + var(--item-i, 0) * 70ms); }
+
+/* Scroll progress bar */
+.scroll-progress { transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .scroll-progress { display: none; }
+  .word > span, .shine-words .word > span { transform: none !important; animation: none !important; }
+  .shine-words .word > span { color: #FFD200; background: none; }
+  [data-parallax] { transform: none !important; }
+}

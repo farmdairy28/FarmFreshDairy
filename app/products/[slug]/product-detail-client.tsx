@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { useCart } from '@/lib/context/cart-context';
+import { burstConfetti } from '@/lib/motion/effects';
 
 export function ProductDetailClient({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
@@ -38,7 +39,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
         {/* Add to Cart CTA */}
         <button
-          onClick={() => {
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 30);
             addToCart(product, quantity);
             setJustAdded(true);
             clearTimeout(addedTimer.current);

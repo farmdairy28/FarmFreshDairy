@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { SplitWords } from '@/components/motion/SplitWords';
 
 /** Shared heading row for the homepage marketplace sections (scroll-revealed). */
 export function SectionHeading({
@@ -30,7 +31,7 @@ export function SectionHeading({
           {badge}
         </div>
         <h2 id={id} className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-earth-900">
-          {title}
+          <SplitWords text={title} />
         </h2>
         {description && <p className="text-earth-600 text-sm sm:text-base leading-relaxed">{description}</p>}
       </div>
