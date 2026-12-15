@@ -9,7 +9,14 @@ import { SectionHeading } from './SectionHeading';
 const PRODUCTS_PER_CATEGORY = 4;
 
 /** "Shop by Category": products grouped under each category, with a View All link per group. */
-export function ShopByCategory({ categoryGroups }: { categoryGroups: CategoryGroup[] }) {
+export function ShopByCategory({
+  categoryGroups,
+  newIds,
+}: {
+  categoryGroups: CategoryGroup[];
+  /** Products added recently (badged "New" on their cards). */
+  newIds?: Set<string>;
+}) {
   const rows = categoryGroups
     .map((group) => ({ ...group, shown: group.products.filter(isHomepageEligible).slice(0, PRODUCTS_PER_CATEGORY) }))
     .filter((row) => row.shown.length > 0);
@@ -28,9 +35,10 @@ export function ShopByCategory({ categoryGroups }: { categoryGroups: CategoryGro
         <div className="space-y-14 md:space-y-16">
           {rows.map(({ category, products, shown, image, href }) => (
             <section key={category.id} aria-labelledby={`cat-row-${category.id}`}>
-              <div className="flex items-center justify-between gap-4 pb-4 mb-6 border-b border-earth-200">
+              <div data-reveal="left" className="relative flex items-center justify-between gap-4 pb-4 mb-6 border-b border-earth-200">
+                <span className="eyebrow-line absolute -bottom-px left-0 !w-24 !h-0.5" aria-hidden="true"></span>
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="relative w-11 h-11 rounded-2xl overflow-hidden bg-farm-100 border border-farm-200 shrink-0">
+                  <span className="relative w-11 h-11 rounded-2xl overflow-hidden bg-farm-100 border border-farm-200 shrink-0 ring-4 ring-farm-100/60">
                     <Image src={image} alt="" fill className="object-cover" sizes="44px" />
                   </span>
                   <div className="min-w-0">
@@ -52,10 +60,15 @@ export function ShopByCategory({ categoryGroups }: { categoryGroups: CategoryGro
                 </Link>
               </div>
 
-              <ul className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-3 sm:pb-0 scrollbar-none">
-                {shown.map((product) => (
-                  <li key={product.id} className="snap-start shrink-0 w-[80%] sm:w-auto">
-                    <ProductCard product={product} />
+              <ul className="reveal-row flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pt-2 pb-3 sm:pb-0 scrollbar-none">
+                {shown.map((product, i) => (
+                  <li
+                    key={product.id}
+                    data-reveal
+                    style={{ '--reveal-i': i } as React.CSSProperties}
+                    className="snap-start shrink-0 w-[80%] sm:w-auto"
+                  >
+                    <ProductCard product={product} isNew={newIds?.has(product.id)} />
                   </li>
                 ))}
               </ul>

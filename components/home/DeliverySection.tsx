@@ -28,7 +28,7 @@ export function DeliverySection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Title */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+        <div data-reveal="blur" className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-farm-100 text-farm-800 text-xs font-mono font-semibold uppercase border border-farm-200">
             <MapPin className="w-3.5 h-3.5 text-emerald-600" />
             FREE IN SHAHZAD TOWN, I-8 &amp; I-9 · OTHER AREAS VIA RIDER
@@ -44,7 +44,7 @@ export function DeliverySection({
         </div>
 
         {/* Region Selector Tabs */}
-        <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-10">
+        <div data-reveal className="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-10">
           {regions.map((reg) => {
             const isSelected = reg.id === selectedRegionId;
             return (

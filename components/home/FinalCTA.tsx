@@ -22,31 +22,31 @@ export function FinalCTA() {
       </div>
 
       {/* Decorative Glow Elements */}
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none animate-drift" aria-hidden="true"></div>
+      <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none animate-drift-slow" aria-hidden="true"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-3xl mx-auto text-center space-y-7">
           
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-farm-800/90 text-brand-yellow text-xs font-mono uppercase tracking-wider font-bold border border-farm-700/80 shadow-md backdrop-blur-sm">
+          <div data-reveal="zoom" className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-farm-800/90 text-brand-yellow text-xs font-mono uppercase tracking-wider font-bold border border-farm-700/80 shadow-md backdrop-blur-sm">
             <Sparkles className="w-3.5 h-3.5 fill-current" />
             PURE · FRESH · STRAIGHT FROM THE FARM
           </div>
 
-          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight">
+          <h2 data-reveal="blur" style={{ '--reveal-i': 1 } as React.CSSProperties} className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight">
             Bring the Whole Farm Home.
           </h2>
 
-          <p className="text-farm-100/90 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+          <p data-reveal style={{ '--reveal-i': 2 } as React.CSSProperties} className="text-farm-100/90 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
             Fill one basket with fresh, honest products from every category on the farm, delivered to your doorstep across Islamabad &amp; Rawalpindi in morning and evening slots.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+          <div data-reveal style={{ '--reveal-i': 3 } as React.CSSProperties} className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <a
               href="https://wa.me/923109361932?text=Hello%20Farm%20Fresh%2C%20I%20would%20like%20to%20place%20an%20order."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm uppercase tracking-wider transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className="sheen inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm uppercase tracking-wider transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
             >
               <MessageCircle className="w-5 h-5 fill-current" />
               Order on WhatsApp (0310-9361932)
@@ -69,7 +69,7 @@ export function FinalCTA() {
             </a>
           </div>
 
-          <div className="flex flex-wrap justify-center items-center gap-4 text-xs font-mono text-farm-200/90 pt-4">
+          <div data-reveal="fade" style={{ '--reveal-i': 4 } as React.CSSProperties} className="flex flex-wrap justify-center items-center gap-4 text-xs font-mono text-farm-200/90 pt-4">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-brand-yellow" /> Zero Adulteration
             </span>

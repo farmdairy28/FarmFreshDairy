@@ -52,7 +52,7 @@ export function FaqSection({
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center space-y-3 mb-12">
+        <div data-reveal="blur" className="text-center space-y-3 mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-farm-100 text-farm-800 text-xs font-mono font-bold tracking-wider uppercase border border-farm-200">
             <HelpCircle className="w-3.5 h-3.5 text-farm-700" />
             Hyper-Local FAQs &amp; Delivery Guide

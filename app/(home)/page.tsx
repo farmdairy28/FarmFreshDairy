@@ -7,12 +7,16 @@ import {
   groupProductsByCategory,
   isHomepageEligible,
   rankBestSellers,
+  recentlyAddedIds,
   selectFeaturedProducts,
+  selectNewArrivals,
 } from '@/lib/marketplace';
+import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { HeroSection } from '@/components/home/HeroSection';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
-import { CategoryShowcase } from '@/components/home/CategoryShowcase';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
+import { FreeDeliveryAreas } from '@/components/home/FreeDeliveryAreas';
+import { DesiEggsGheeSpotlight } from '@/components/home/DesiEggsGheeSpotlight';
 import { ShopByCategory } from '@/components/home/ShopByCategory';
 import { WhyChooseUs } from '@/components/home/WhyChooseUs';
 import { DeliverySection } from '@/components/home/DeliverySection';
@@ -74,55 +78,82 @@ export default async function HomePage() {
   ]);
 
   const categoryGroups = groupProductsByCategory(products, categories);
-  const featuredProducts = selectFeaturedProducts(products, categories, 8);
+  const homepageProducts = products.filter(isHomepageEligible);
 
-  // Best sellers come from real order history. Without any yet, show the newest
-  // arrivals instead (and label them honestly) rather than repeating the featured row.
+  // New Arrivals: every product the admin adds lands here first (newest first), so it
+  // shows on the homepage immediately, whether or not it is featured or has sales.
+  const newArrivals = selectNewArrivals(products, 8);
+  const newIds = recentlyAddedIds(products);
+
+  // Featured: admin-starred products, topped up with products not already in New Arrivals.
+  const featuredProducts = selectFeaturedProducts(products, categories, 8, new Set(newArrivals.map((p) => p.id)));
+
+  // Best sellers come from real order history; the section is omitted until there is some.
   const bestSellers = rankBestSellers(products, unitsSold, 8);
-  const hasSalesData = bestSellers.length > 0;
-  const featuredIds = new Set(featuredProducts.map((p) => p.id));
-  const popularProducts = hasSalesData
-    ? bestSellers
-    : products.filter((p) => isHomepageEligible(p) && !featuredIds.has(p.id)).slice(0, 8);
 
   return (
     <div className="space-y-0">
+      <ScrollReveal />
+
       {/* A. Hero: the whole marketplace, with live category & product counts */}
       <HeroSection categoryGroups={categoryGroups} productCount={products.length} />
 
       <BrandMarquee />
 
-      {/* B. Browse Categories: every active category from the database */}
-      <CategoryShowcase categoryGroups={categoryGroups} />
+      {/* B. New Arrivals: the latest products added by the admin, newest first */}
+      <ProductShowcase
+        id="new-arrivals"
+        eyebrow="Just added"
+        title="New Arrivals"
+        description={
+          homepageProducts.length > newArrivals.length
+            ? `The latest ${newArrivals.length} of ${homepageProducts.length} products on the farm, newest first.`
+            : 'The latest additions to the marketplace, newest first.'
+        }
+        products={newArrivals}
+        newIds={newIds}
+        decorated
+        badge={
+          <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 border border-farm-200 text-[10px] font-mono font-bold uppercase tracking-wider text-farm-800 shadow-xs">
+            <span className="live-dot" aria-hidden="true"></span>
+            Updated live
+          </span>
+        }
+        emptyMessage="Fresh products are being added to the marketplace. Check back soon."
+        className="bg-gradient-to-b from-cream-200/70 via-white to-cream-100"
+      />
 
-      {/* C. Featured Products: admin-featured items spread across categories */}
+      {/* Desi eggs & pure desi ghee: product content and order links */}
+      <DesiEggsGheeSpotlight categoryGroups={categoryGroups} />
+
+      {/* C. Free delivery areas (Shahzad Town, I-8, I-9) and rider delivery elsewhere */}
+      <FreeDeliveryAreas />
+
+      {/* D. Featured Products: admin-featured items spread across categories */}
       <ProductShowcase
         id="featured"
         eyebrow="Hand-picked for you"
         title="Featured Products"
         description="Favourites from across the farm, chosen from every category."
         products={featuredProducts}
-        emptyMessage="Fresh products are being added to the marketplace. Check back soon."
+        newIds={newIds}
       />
 
-      {/* D. Shop by Category: products grouped per category with View All links */}
-      <ShopByCategory categoryGroups={categoryGroups} />
+      {/* E. Shop by Category: products grouped per category with View All links */}
+      <ShopByCategory categoryGroups={categoryGroups} newIds={newIds} />
 
-      {/* E. Best Sellers (from order history) or newest arrivals */}
+      {/* F. Best Sellers, from real order history (omitted until there are orders) */}
       <ProductShowcase
         id="best-sellers"
-        eyebrow={hasSalesData ? 'Most ordered' : 'Just in'}
-        title={hasSalesData ? 'Best Sellers' : 'Fresh Arrivals'}
-        description={
-          hasSalesData
-            ? 'The products our customers order most, across the whole marketplace.'
-            : 'The latest additions to the marketplace.'
-        }
-        products={popularProducts}
+        eyebrow="Most ordered"
+        title="Best Sellers"
+        description="The products our customers order most, across the whole marketplace."
+        products={bestSellers}
+        newIds={newIds}
         className="bg-cream-200/60"
       />
 
-      {/* F. Why Choose Us */}
+      {/* G. Why Choose Us */}
       <WhyChooseUs />
 
       {/* Retained sections */}

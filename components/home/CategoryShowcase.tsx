@@ -33,7 +33,7 @@ export function CategoryShowcase({
         />
 
         {categoryGroups.length === 0 ? (
-          <div className="text-center py-16 rounded-3xl bg-cream-200/50 border border-earth-200 space-y-4">
+          <div data-reveal="zoom" className="text-center py-16 rounded-3xl bg-cream-200/50 border border-earth-200 space-y-4">
             <p className="text-earth-700 font-serif text-lg">Our categories are being stocked right now.</p>
             <Link
               href="/products"
@@ -45,18 +45,18 @@ export function CategoryShowcase({
           </div>
         ) : (
           <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {categoryGroups.map(({ category, products, image, href }) => (
-              <li key={category.id}>
+            {categoryGroups.map(({ category, products, image, href }, i) => (
+              <li key={category.id} data-reveal="zoom" style={{ '--reveal-i': i } as React.CSSProperties}>
                 <Link
                   href={href}
-                  className="group relative flex flex-col h-full rounded-3xl overflow-hidden bg-white border border-farm-200/80 shadow-soft hover:shadow-float hover:-translate-y-1 hover:border-farm-400 transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-farm-500/40"
+                  className="group relative flex flex-col h-full rounded-3xl overflow-hidden bg-white border border-farm-200/80 shadow-soft hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.25)] hover:-translate-y-2 hover:border-farm-400 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus-visible:ring-4 focus-visible:ring-farm-500/40"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-farm-100">
+                  <div className="sheen relative aspect-[4/3] overflow-hidden bg-farm-100">
                     <Image
                       src={image}
                       alt={`${category.name} at Farm Fresh`}
                       fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
                       sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-farm-950/60 via-transparent to-transparent" aria-hidden="true"></div>

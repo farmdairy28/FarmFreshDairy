@@ -64,3 +64,165 @@
   animation-play-state: paused !important;
 }
 
+
+/* ==========================================================================
+   Motion system (homepage)
+   - Scroll reveal: driven by components/motion/ScrollReveal.tsx. Elements are
+     visible by default; JS adds .reveal-pending (hidden) below the fold and
+     .is-revealed when they scroll in. Transform/opacity only: zero CLS.
+   - Stagger: set --reveal-i (index) inline; each step adds 70ms.
+   - Everything is disabled for prefers-reduced-motion.
+   ========================================================================== */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-reveal].reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+}
+[data-reveal='fade'].reveal-pending { transform: none; }
+[data-reveal='zoom'].reveal-pending { transform: scale(0.92) translate3d(0, 16px, 0); }
+[data-reveal='left'].reveal-pending { transform: translate3d(-40px, 0, 0); }
+[data-reveal='right'].reveal-pending { transform: translate3d(40px, 0, 0); }
+[data-reveal='blur'].reveal-pending { transform: translate3d(0, 20px, 0); filter: blur(10px); }
+
+[data-reveal].is-revealed {
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.95s var(--ease-out-expo),
+    filter 0.8s var(--ease-out-expo);
+  transition-delay: calc(min(var(--reveal-i, 0), 8) * 70ms + var(--reveal-delay, 0ms));
+}
+
+/* Section eyebrow: a short accent line grows in front of the label */
+.eyebrow-line {
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #15803d, #ffd200);
+  transform-origin: left;
+}
+.reveal-pending .eyebrow-line { transform: scaleX(0); }
+.is-revealed .eyebrow-line { transition: transform 0.9s var(--ease-out-expo) 0.25s; }
+
+/* --- Hero entrance (CSS only; the h1 and LCP image are never hidden) --- */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-settle {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+@keyframes underline-grow {
+  from { background-size: 0% 0.26em; }
+  to { background-size: 100% 0.26em; }
+}
+@keyframes float-y {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(30px, -24px, 0) scale(1.08); }
+  66% { transform: translate3d(-24px, 18px, 0) scale(0.95); }
+}
+@keyframes shine-sweep {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(220%) skewX(-20deg); }
+}
+@keyframes live-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes badge-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.hero-rise { animation: hero-rise 0.9s var(--ease-out-expo) both; animation-delay: var(--hero-delay, 0ms); }
+.hero-settle { animation: hero-settle 2.2s var(--ease-out-expo) both; }
+/* Highlighter underline under every wrapped line of the hero h1 (use with box-decoration-clone) */
+.hero-underline-bg {
+  background-image: linear-gradient(rgba(255, 210, 0, 0.6), rgba(255, 210, 0, 0.6));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 0.26em;
+  animation: underline-grow 1.1s var(--ease-out-expo) 0.45s both;
+}
+.animate-float { animation: float-y 5s ease-in-out infinite; }
+.animate-float-slow { animation: float-y 7s ease-in-out 1.2s infinite; }
+.animate-drift { animation: drift 18s ease-in-out infinite; }
+.animate-drift-slow { animation: drift 26s ease-in-out -8s infinite; }
+.animate-badge-pop { animation: badge-pop 0.6s var(--ease-spring) 0.2s both; }
+
+/* Live indicator dot */
+.live-dot { position: relative; display: inline-flex; width: 8px; height: 8px; border-radius: 9999px; background: #22c55e; }
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-ping 1.8s var(--ease-out-expo) infinite;
+}
+
+/* Light sheen that sweeps across an element on hover (buttons, product images) */
+.sheen { position: relative; overflow: hidden; isolation: isolate; }
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.group:hover .sheen::after,
+.sheen:hover::after { animation: shine-sweep 0.9s var(--ease-out-expo); }
+
+/* Periodic shine on the "New" badge */
+.badge-shine { position: relative; overflow: hidden; }
+.badge-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: shine-sweep 3.2s ease-in-out 1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .badge-shine::after,
+  .sheen::after,
+  .live-dot::after { display: none; }
+}
+
+/* Phone carousels: cards are revealed as they are swiped in, so skip the stagger delay */
+@media (max-width: 639px) {
+  .reveal-row > [data-reveal] { --reveal-i: 0 !important; }
+}
+
+/* Free Delivery Areas: a delivery truck drives along the dashed route */
+@keyframes drive-route {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { transform: translate3d(100%, 0, 0); opacity: 0; }
+}
+/* Track spans the route minus the truck's width; transform-only, so no CLS */
+.delivery-route { width: calc(100% - 2rem); animation: drive-route 9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }

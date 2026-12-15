@@ -1,15 +1,29 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingBag } from 'lucide-react';
+import { Check, ShoppingBag, Sparkles } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { useCart } from '@/lib/context/cart-context';
 
-/** `priority` = above-the-fold card (first in a listing): preloads the image instead of lazy-loading it, for a faster LCP. */
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+/**
+ * `priority` = above-the-fold card (first in a listing): preloads the image instead of lazy-loading it, for a faster LCP.
+ * `isNew` = recently added by the admin (decided on the server): shows a "New" badge.
+ */
+export function ProductCard({
+  product,
+  priority = false,
+  isNew = false,
+}: {
+  product: Product;
+  priority?: boolean;
+  isNew?: boolean;
+}) {
   const { addToCart } = useCart();
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(addedTimer.current), []);
 
   const formattedPrice = `Rs. ${product.price}`;
   const formattedComparePrice = product.compare_at_price && product.compare_at_price > product.price
@@ -20,28 +34,39 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     : null;
 
   return (
-    <div className="group rounded-3xl bg-white border border-farm-200/90 hover:border-farm-400 shadow-soft hover:shadow-float transition-all duration-300 overflow-hidden flex flex-col justify-between h-full">
+    <div className="group rounded-3xl bg-white border border-farm-200/90 hover:border-farm-400 shadow-soft hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.22)] hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col justify-between h-full">
       <div className="flex flex-col flex-1">
         {/* Product Image Link */}
         <Link
           href={`/products/${product.slug}`}
-          className="block relative aspect-[4/3] bg-earth-100 overflow-hidden"
+          className="sheen block relative aspect-[4/3] bg-earth-100 overflow-hidden"
         >
           <Image
             src={product.primary_image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80'}
             alt={`${product.name}${product.category?.name ? ` - ${product.category.name}` : ''} | Farm Fresh Islamabad`}
             fill
             priority={priority}
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className="object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
-          {product.category && (
-            <span className="absolute top-3.5 left-3.5 bg-white/90 backdrop-blur-md text-farm-900 text-[10px] font-mono uppercase font-bold tracking-wider px-3 py-1 rounded-full border border-farm-200 shadow-xs">
-              {product.category.name}
+          <span className="absolute inset-0 bg-gradient-to-t from-farm-950/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" aria-hidden="true"></span>
+          {(product.category || isNew) && (
+            <span className="absolute top-3.5 left-3.5 right-24 flex flex-col items-start gap-1.5 z-[2]">
+              {isNew && (
+                <span className="badge-shine animate-badge-pop inline-flex items-center gap-1 bg-farm-800 text-white text-[10px] font-mono uppercase font-bold tracking-wider px-2.5 py-1 rounded-full shadow-md">
+                  <Sparkles className="w-3 h-3 text-brand-yellow" aria-hidden="true" />
+                  New
+                </span>
+              )}
+              {product.category && (
+                <span className="max-w-full truncate bg-white/90 backdrop-blur-md text-farm-900 text-[10px] font-mono uppercase font-bold tracking-wider px-3 py-1 rounded-full border border-farm-200 shadow-xs">
+                  {product.category.name}
+                </span>
+              )}
             </span>
           )}
           {discountDiff && (
-            <span className="absolute top-3.5 right-3.5 bg-brand-yellow text-farm-950 text-[10px] sm:text-[11px] font-mono font-bold px-3 py-1 rounded-full shadow-md border border-yellow-400/80">
+            <span className="absolute top-3.5 right-3.5 z-[2] bg-brand-yellow text-farm-950 text-[10px] sm:text-[11px] font-mono font-bold px-3 py-1 rounded-full shadow-md border border-yellow-400/80">
               Save Rs. {discountDiff}
             </span>
           )}
@@ -92,12 +117,22 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           onClick={(e) => {
             e.preventDefault();
             addToCart(product, 1);
+            setJustAdded(true);
+            clearTimeout(addedTimer.current);
+            addedTimer.current = setTimeout(() => setJustAdded(false), 1600);
           }}
-          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-farm-800 hover:bg-farm-900 active:scale-95 text-white text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-sm hover:shadow-md shrink-0"
+          className={`sheen inline-flex items-center justify-center gap-1.5 min-w-[5.5rem] px-4 sm:px-5 py-2.5 rounded-full active:scale-90 text-white text-xs font-mono font-bold uppercase tracking-wider transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5 shrink-0 ${
+            justAdded ? 'bg-farm-600' : 'bg-farm-800 hover:bg-farm-900'
+          }`}
           title={`Add ${product.name} to Cart`}
+          aria-label={justAdded ? `${product.name} added to cart` : `Add ${product.name} to cart`}
         >
-          <ShoppingBag className="w-3.5 h-3.5 text-brand-yellow fill-current" />
-          <span>ADD</span>
+          {justAdded ? (
+            <Check key="added" className="w-3.5 h-3.5 text-brand-yellow animate-badge-pop" strokeWidth={3} aria-hidden="true" />
+          ) : (
+            <ShoppingBag key="add" className="w-3.5 h-3.5 text-brand-yellow fill-current group-hover:rotate-[-8deg] transition-transform" aria-hidden="true" />
+          )}
+          <span>{justAdded ? 'Added' : 'ADD'}</span>
         </button>
       </div>
     </div>

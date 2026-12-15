@@ -37,25 +37,28 @@ export function WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
 
-          <div className="lg:col-span-5 relative">
+          <div data-reveal="left" className="lg:col-span-5 relative">
             <div className="relative aspect-[4/5] sm:aspect-[16/11] lg:aspect-[4/5] rounded-3xl overflow-hidden shadow-float border-4 border-cream-200 bg-farm-100">
               <Image
                 src={TRUSTED_FARMERS_IMAGE}
                 alt="Farmers harvesting fresh produce in the field"
                 fill
-                className="object-cover"
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
             </div>
-            <div className="absolute -bottom-6 right-4 sm:right-8 p-4 rounded-2xl bg-farm-900 text-cream-100 shadow-xl border border-farm-700 max-w-[15rem]">
+            <div className="animate-float-slow absolute -bottom-6 right-4 sm:right-8 p-4 rounded-2xl bg-farm-900 text-cream-100 shadow-xl border border-farm-700 max-w-[15rem]">
               <div className="text-xs font-mono uppercase tracking-widest text-farm-300 mb-1">From farm to family</div>
               <p className="text-xs text-cream-200 leading-relaxed">Natural feed, honest farming and careful handling at every step.</p>
             </div>
           </div>
 
           <div className="lg:col-span-7 space-y-8">
-            <div className="space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">Why choose us</span>
+            <div data-reveal="blur" className="space-y-3">
+              <span className="inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+                <span className="eyebrow-line" aria-hidden="true"></span>
+                Why choose us
+              </span>
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
                 A farm market you can trust.
               </h2>
@@ -65,21 +68,20 @@ export function WhyChooseUs() {
             </div>
 
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {reasons.map(({ icon: Icon, title, description }) => (
-                <li
-                  key={title}
-                  className="group p-6 rounded-3xl bg-cream-100 border border-earth-200 hover:border-farm-300 hover:bg-white hover:shadow-float transition-all duration-300"
-                >
-                  <div className="w-11 h-11 rounded-2xl bg-farm-800 text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <Icon className="w-5 h-5 text-brand-yellow" aria-hidden="true" />
+              {reasons.map(({ icon: Icon, title, description }, i) => (
+                <li key={title} data-reveal style={{ '--reveal-i': i } as React.CSSProperties}>
+                  <div className="group h-full p-6 rounded-3xl bg-cream-100 border border-earth-200 hover:border-farm-300 hover:bg-white hover:shadow-float hover:-translate-y-1 transition-all duration-500">
+                    <div className="w-11 h-11 rounded-2xl bg-farm-800 text-white flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+                      <Icon className="w-5 h-5 text-brand-yellow" aria-hidden="true" />
+                    </div>
+                    <h3 className="font-serif text-xl font-bold text-earth-900 mb-2">{title}</h3>
+                    <p className="text-earth-600 text-sm leading-relaxed">{description}</p>
                   </div>
-                  <h3 className="font-serif text-xl font-bold text-earth-900 mb-2">{title}</h3>
-                  <p className="text-earth-600 text-sm leading-relaxed">{description}</p>
                 </li>
               ))}
             </ul>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div data-reveal="fade" className="flex flex-wrap items-center gap-4">
               <Link
                 href="/about"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-farm-800 hover:bg-farm-900 text-white font-semibold text-xs uppercase tracking-wider transition-colors shadow-sm"
