@@ -99,7 +99,7 @@ export function Header() {
             </Link>
 
             {/* Desktop Minimal Nav */}
-            <nav className="hidden md:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -136,7 +136,7 @@ export function Header() {
               >
                 <ShoppingBag className="w-5 h-5 stroke-[1.75]" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 bg-farm-600 text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white animate-fade-in">
+                  <span key={cartCount} className="bump absolute -top-0.5 -right-0.5 bg-farm-600 text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">
                     {cartCount}
                   </span>
                 )}
@@ -154,7 +154,7 @@ export function Header() {
               {/* Mobile Menu Toggle */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg text-earth-800 hover:bg-farm-100 transition-colors"
+                className="lg:hidden p-2 rounded-lg text-earth-800 hover:bg-farm-100 transition-colors"
                 aria-label="Toggle Navigation Menu"
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -166,7 +166,7 @@ export function Header() {
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex flex-col bg-white animate-fade-in">
+        <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-white animate-fade-in">
           <div className="flex items-center justify-between px-6 py-5 border-b border-earth-200">
             <Link href="/" onClick={() => setMobileMenuOpen(false)}>
               <FarmFreshLogo />

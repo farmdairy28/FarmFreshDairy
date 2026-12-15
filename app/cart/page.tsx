@@ -15,17 +15,18 @@ export default function CartPage() {
         
         {/* Header */}
         <div className="max-w-3xl mb-12 space-y-3">
-          <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+          <span className="hero-rise inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+            <span className="eyebrow-line" aria-hidden="true"></span>
             YOUR DAILY SELECTION
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
-            Shopping Cart ({cartCount})
+          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+            Shopping Cart (<span key={cartCount} className="value-bump">{cartCount}</span>)
           </h1>
         </div>
 
         {items.length === 0 ? (
-          <div className="text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-xl mx-auto">
-            <div className="w-16 h-16 rounded-full bg-cream-100 text-earth-600 mx-auto flex items-center justify-center">
+          <div className="hero-rise text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-xl mx-auto" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
+            <div className="animate-float w-16 h-16 rounded-full bg-cream-100 text-earth-600 mx-auto flex items-center justify-center">
               <ShoppingBag className="w-8 h-8" />
             </div>
             <h2 className="font-serif text-2xl font-bold text-earth-900">
@@ -36,7 +37,7 @@ export default function CartPage() {
             </p>
             <Link
               href="/products"
-              className="inline-block px-8 py-3.5 rounded-full bg-farm-700 hover:bg-farm-800 text-cream-100 font-bold text-xs uppercase tracking-wider transition-colors shadow-md"
+              className="sheen inline-block px-8 py-3.5 rounded-full bg-farm-700 hover:bg-farm-800 text-cream-100 font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5"
             >
               Browse Products
             </Link>
@@ -46,10 +47,11 @@ export default function CartPage() {
             
             {/* Cart Items List */}
             <div className="lg:col-span-8 space-y-4">
-              {items.map(({ product, quantity }) => (
+              {items.map(({ product, quantity }, idx) => (
                 <div
                   key={product.id}
-                  className="p-6 rounded-3xl bg-cream-50 border border-earth-200 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-6"
+                  className="hero-rise group p-6 rounded-3xl bg-cream-50 border border-earth-200 shadow-soft hover:border-farm-300 hover:bg-white hover:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.2)] transition-[border-color,background-color,box-shadow] duration-500 flex flex-col sm:flex-row items-center justify-between gap-6"
+                  style={{ '--hero-delay': `${120 + Math.min(idx, 6) * 70}ms` } as React.CSSProperties}
                 >
                   <div className="flex items-center gap-5 w-full sm:w-auto">
                     <div className="relative w-20 h-20 rounded-2xl bg-earth-200 overflow-hidden shrink-0">
@@ -57,7 +59,7 @@ export default function CartPage() {
                         src={product.primary_image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=200&q=80'}
                         alt={product.name}
                         fill
-                        className="object-cover"
+                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
                       />
                     </div>
                     <div className="space-y-1">
@@ -74,17 +76,17 @@ export default function CartPage() {
                     <div className="flex items-center border border-earth-300 rounded-full bg-cream-100">
                       <button
                         onClick={() => updateQuantity(product.id, quantity - 1)}
-                        className="p-2 hover:text-farm-700 transition-colors"
+                        className="p-2 rounded-full hover:text-farm-700 hover:bg-farm-100 active:scale-90 transition-all duration-200"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="px-4 font-mono font-bold text-sm text-earth-900">
+                      <span key={quantity} className="value-bump px-4 font-mono font-bold text-sm text-earth-900">
                         {quantity}
                       </span>
                       <button
                         onClick={() => updateQuantity(product.id, quantity + 1)}
-                        className="p-2 hover:text-farm-700 transition-colors"
+                        className="p-2 rounded-full hover:text-farm-700 hover:bg-farm-100 active:scale-90 transition-all duration-200"
                         aria-label="Increase quantity"
                       >
                         <Plus className="w-4 h-4" />
@@ -92,14 +94,14 @@ export default function CartPage() {
                     </div>
 
                     <div className="text-right">
-                      <div className="font-serif font-bold text-xl text-farm-900">
+                      <div key={quantity} className="value-bump font-serif font-bold text-xl text-farm-900">
                         {product.currency} {product.price * quantity}
                       </div>
                     </div>
 
                     <button
                       onClick={() => removeFromCart(product.id)}
-                      className="p-2 text-earth-600 hover:text-red-600 transition-colors"
+                      className="p-2 rounded-full text-earth-600 hover:text-red-600 hover:bg-red-50 hover:rotate-12 active:scale-90 transition-all duration-200"
                       aria-label={`Remove ${product.name} from cart`}
                     >
                       <Trash2 className="w-5 h-5" />
@@ -110,7 +112,7 @@ export default function CartPage() {
             </div>
 
             {/* Order Summary */}
-            <div className="lg:col-span-4 p-8 rounded-3xl bg-cream-200/60 border border-earth-200 shadow-soft space-y-6">
+            <div className="hero-rise lg:col-span-4 lg:sticky lg:top-32 p-8 rounded-3xl bg-cream-200/60 border border-earth-200 shadow-soft space-y-6" style={{ '--hero-delay': '200ms' } as React.CSSProperties}>
               <h2 className="font-serif font-bold text-2xl text-earth-900">
                 Order Summary
               </h2>
@@ -118,7 +120,7 @@ export default function CartPage() {
               <div className="space-y-3 text-sm border-t border-b border-earth-300/60 py-4">
                 <div className="flex justify-between text-earth-600">
                   <span>Subtotal</span>
-                  <span className="font-mono font-semibold">Rs. {cartSubtotal}</span>
+                  <span key={cartSubtotal} className="value-bump font-mono font-semibold">Rs. {cartSubtotal}</span>
                 </div>
                 <div className="flex justify-between text-earth-600 items-center">
                   <span>Delivery Fee</span>
@@ -128,17 +130,17 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between font-serif font-bold text-xl text-earth-900 pt-2 border-t border-earth-300/40">
                   <span>Total Payable</span>
-                  <span className="text-farm-900">Rs. {cartSubtotal}</span>
+                  <span key={cartSubtotal} className="value-bump text-farm-900">Rs. {cartSubtotal}</span>
                 </div>
               </div>
 
               <div className="space-y-2.5">
                 <Link
                   href="/checkout"
-                  className="w-full flex items-center justify-center gap-2 py-4 rounded-full bg-farm-600 hover:bg-farm-700 text-white font-bold text-sm uppercase tracking-wider transition-all shadow-md"
+                  className="sheen group w-full flex items-center justify-center gap-2 py-4 rounded-full bg-farm-600 hover:bg-farm-700 text-white font-bold text-sm uppercase tracking-wider transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5"
                 >
                   Proceed to Checkout
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
 
                 <a
@@ -147,7 +149,7 @@ export default function CartPage() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
+                  className="sheen w-full flex items-center justify-center gap-2 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5"
                 >
                   Order on WhatsApp (0310-9361932)
                 </a>

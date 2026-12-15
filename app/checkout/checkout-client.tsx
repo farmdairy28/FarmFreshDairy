@@ -89,7 +89,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
 
   if (items.length === 0) {
     return (
-      <div className="text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-lg mx-auto">
+      <div className="hero-rise text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-lg mx-auto">
         <h2 className="font-serif text-2xl font-bold text-earth-900">
           No items to checkout
         </h2>
@@ -98,7 +98,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
         </p>
         <Link
           href="/products"
-          className="inline-block px-8 py-3.5 rounded-full bg-farm-700 text-cream-100 font-bold text-xs uppercase"
+          className="sheen inline-block px-8 py-3.5 rounded-full bg-farm-700 hover:bg-farm-800 text-cream-100 font-bold text-xs uppercase transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
         >
           Browse Products
         </Link>
@@ -109,8 +109,8 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
   return (
     <>
       {isSubmitting && (
-        <div className="fixed inset-0 z-50 bg-earth-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white text-earth-900 rounded-3xl p-8 max-w-sm w-full mx-auto shadow-2xl border border-farm-200 text-center space-y-4">
+        <div className="animate-fade-in fixed inset-0 z-50 bg-earth-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="animate-badge-pop bg-white text-earth-900 rounded-3xl p-8 max-w-sm w-full mx-auto shadow-2xl border border-farm-200 text-center space-y-4">
             <div className="w-12 h-12 rounded-full border-4 border-farm-200 border-t-farm-700 animate-spin mx-auto"></div>
             <h2 className="font-serif text-2xl font-bold text-earth-900">
               Confirming Your Order...
@@ -127,13 +127,13 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
       {/* Form Fields */}
       <div className="lg:col-span-7 space-y-6">
         {errorMessage && (
-          <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+          <div role="alert" className="hero-rise p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft space-y-6">
+        <div className="hero-rise p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-6" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
           <h2 className="font-serif text-2xl font-bold text-earth-900">
             1. Contact Information
           </h2>
@@ -149,7 +149,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                 value={formData.customer_name}
                 onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
                 placeholder="Ahmed Khan"
-                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
               />
             </div>
             <div>
@@ -162,7 +162,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                 value={formData.customer_phone}
                 onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })}
                 placeholder="+92 300 1234567"
-                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
               />
             </div>
           </div>
@@ -176,12 +176,12 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               value={formData.customer_email}
               onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })}
               placeholder="ahmed@example.com (optional)"
-              className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+              className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
             />
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft space-y-6">
+        <div className="hero-rise p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-6" style={{ '--hero-delay': '240ms' } as React.CSSProperties}>
           <h2 className="font-serif text-2xl font-bold text-earth-900">
             2. Delivery Address
           </h2>
@@ -206,7 +206,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               <select
                 value={formData.area_name}
                 onChange={(e) => setFormData({ ...formData, area_name: e.target.value })}
-                className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
               >
                 {regions.map((reg) => (
                   <optgroup key={reg.id} label={reg.name}>
@@ -233,7 +233,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, delivery_slot: 'Morning' })}
-                className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${
+                className={`p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-2 ${
                   formData.delivery_slot === 'Morning'
                     ? 'bg-emerald-50/90 border-emerald-600 shadow-sm ring-2 ring-emerald-500/20'
                     : 'bg-white border-earth-200 hover:bg-earth-50'
@@ -244,7 +244,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                   <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                     formData.delivery_slot === 'Morning' ? 'border-emerald-600 bg-emerald-600' : 'border-earth-300'
                   }`}>
-                    {formData.delivery_slot === 'Morning' && <span className="w-1.5 h-1.5 rounded-full bg-white"></span>}
+                    {formData.delivery_slot === 'Morning' && <span className="animate-badge-pop w-1.5 h-1.5 rounded-full bg-white"></span>}
                   </span>
                 </div>
                 <div>
@@ -256,7 +256,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, delivery_slot: 'Evening' })}
-                className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${
+                className={`p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-2 ${
                   formData.delivery_slot === 'Evening'
                     ? 'bg-emerald-50/90 border-emerald-600 shadow-sm ring-2 ring-emerald-500/20'
                     : 'bg-white border-earth-200 hover:bg-earth-50'
@@ -267,7 +267,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                   <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                     formData.delivery_slot === 'Evening' ? 'border-emerald-600 bg-emerald-600' : 'border-earth-300'
                   }`}>
-                    {formData.delivery_slot === 'Evening' && <span className="w-1.5 h-1.5 rounded-full bg-white"></span>}
+                    {formData.delivery_slot === 'Evening' && <span className="animate-badge-pop w-1.5 h-1.5 rounded-full bg-white"></span>}
                   </span>
                 </div>
                 <div>
@@ -288,7 +288,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               value={formData.delivery_address}
               onChange={(e) => setFormData({ ...formData, delivery_address: e.target.value })}
               placeholder="House #, Street #, Sector/Block, Landmark"
-              className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+              className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
             ></textarea>
           </div>
 
@@ -301,12 +301,12 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               value={formData.delivery_notes}
               onChange={(e) => setFormData({ ...formData, delivery_notes: e.target.value })}
               placeholder="e.g. Leave bottle at gate or ring bell"
-              className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+              className="w-full px-4 py-3 rounded-2xl bg-white border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
             />
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft space-y-4">
+        <div className="hero-rise p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-4" style={{ '--hero-delay': '330ms' } as React.CSSProperties}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <h2 className="font-serif text-2xl font-bold text-earth-900">
               3. Payment &amp; Customer Plan
@@ -325,7 +325,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
             <button
               type="button"
               onClick={() => setBillingPlan('daily')}
-              className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start justify-between gap-3 ${
+              className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-start justify-between gap-3 ${
                 billingPlan === 'daily'
                   ? 'bg-emerald-50/90 border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
                   : 'bg-white border-earth-200 hover:bg-earth-50/70'
@@ -358,7 +358,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
             <button
               type="button"
               onClick={() => setBillingPlan('weekly')}
-              className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start justify-between gap-3 ${
+              className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-start justify-between gap-3 ${
                 billingPlan === 'weekly'
                   ? 'bg-emerald-50/90 border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
                   : 'bg-white border-earth-200 hover:bg-earth-50/70'
@@ -391,7 +391,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
             <button
               type="button"
               onClick={() => setBillingPlan('monthly')}
-              className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start justify-between gap-3 ${
+              className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-start justify-between gap-3 ${
                 billingPlan === 'monthly'
                   ? 'bg-emerald-50/90 border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
                   : 'bg-white border-earth-200 hover:bg-earth-50/70'
@@ -432,17 +432,17 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
       </div>
 
       {/* Order Summary Sidebar */}
-      <div className="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-white border border-farm-200 shadow-soft space-y-6 sticky top-32">
+      <div className="hero-rise lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-white border border-farm-200 shadow-soft space-y-6 sticky top-32" style={{ '--hero-delay': '250ms' } as React.CSSProperties}>
         <h2 className="font-serif font-bold text-2xl text-earth-900">
           Order Items ({items.length})
         </h2>
 
         <div className="space-y-4 max-h-72 overflow-y-auto pr-2">
           {items.map(({ product, quantity }) => (
-            <div key={product.id} className="flex items-center justify-between gap-4 py-2 border-b border-earth-200/60">
+            <div key={product.id} className="group flex items-center justify-between gap-4 py-2 border-b border-earth-200/60">
               <div className="flex items-center gap-3">
                 <div className="relative w-12 h-12 rounded-xl bg-earth-200 overflow-hidden shrink-0">
-                  <Image src={product.primary_image || ''} alt={product.name} fill className="object-cover" />
+                  <Image src={product.primary_image || ''} alt={product.name} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
                 </div>
                 <div>
                   <div className="font-serif font-bold text-sm text-earth-900 leading-tight">
@@ -469,11 +469,11 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
           <div className="flex justify-between text-earth-600 items-center">
             <span>Delivery</span>
             {isFreeDelivery ? (
-              <span className="font-mono font-bold text-emerald-600 uppercase text-xs bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
+              <span key="free" className="animate-badge-pop font-mono font-bold text-emerald-600 uppercase text-xs bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
                 FREE Delivery
               </span>
             ) : (
-              <span className="font-mono font-bold text-amber-900 text-xs bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
+              <span key="rider" className="animate-badge-pop font-mono font-bold text-amber-900 text-xs bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
                 Based on Rider (Payable on delivery)
               </span>
             )}
@@ -488,7 +488,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2.5 py-4 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+            className="sheen group w-full flex items-center justify-center gap-2.5 py-4 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm uppercase tracking-wider transition-all duration-300 shadow-md hover:shadow-xl enabled:hover:-translate-y-0.5 active:scale-[0.98]"
           >
             {isSubmitting ? (
               <>
@@ -499,7 +499,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               <>
                 <CheckCircle2 className="w-5 h-5" />
                 <span>Confirm Order</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
               </>
             )}
           </button>
@@ -507,7 +507,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
 
         <div className="text-center text-xs font-mono text-earth-500 space-y-1">
           <div className="flex items-center justify-center gap-1.5 text-emerald-700 font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="live-dot shrink-0" aria-hidden="true"></span>
             {isFreeDelivery
               ? 'Direct Doorstep Chilled Delivery (100% FREE in Shahzad Town, I-8 & I-9)'
               : 'Delivered via Rider (Rider charges payable to rider on delivery)'}

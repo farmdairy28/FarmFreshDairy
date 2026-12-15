@@ -12,7 +12,19 @@
     background-color: #F8FAFC;
     color: #0F172A;
     font-family: var(--font-sans);
-    overflow-x: hidden;
+  }
+
+  /* Never let anything (e.g. a card waiting to slide in from the side) widen the page on phones.
+     `clip` (unlike `hidden`) does not turn html/body into scroll containers, so window scrolling
+     and position: sticky keep working. Older browsers fall back to hiding overflow on body. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  @supports not (overflow: clip) {
+    body {
+      overflow-x: hidden;
+    }
   }
 }
 
@@ -86,13 +98,21 @@
 [data-reveal='zoom'].reveal-pending { transform: scale(0.92) translate3d(0, 16px, 0); }
 [data-reveal='left'].reveal-pending { transform: translate3d(-40px, 0, 0); }
 [data-reveal='right'].reveal-pending { transform: translate3d(40px, 0, 0); }
+@media (max-width: 639px) {
+  /* Shorter slide on phones */
+  [data-reveal='left'].reveal-pending { transform: translate3d(-24px, 0, 0); }
+  [data-reveal='right'].reveal-pending { transform: translate3d(24px, 0, 0); }
+}
 [data-reveal='blur'].reveal-pending { transform: translate3d(0, 20px, 0); filter: blur(10px); }
+
+[data-reveal='clip'].reveal-pending { opacity: 1; transform: scale(1.04); clip-path: inset(0 0 100% 0 round 1.5rem); }
 
 [data-reveal].is-revealed {
   transition:
     opacity 0.8s var(--ease-out-expo),
     transform 0.95s var(--ease-out-expo),
-    filter 0.8s var(--ease-out-expo);
+    filter 0.8s var(--ease-out-expo),
+    clip-path 1.1s var(--ease-out-expo);
   transition-delay: calc(min(var(--reveal-i, 0), 8) * 70ms + var(--reveal-delay, 0ms));
 }
 
@@ -107,6 +127,11 @@
 }
 .reveal-pending .eyebrow-line { transform: scaleX(0); }
 .is-revealed .eyebrow-line { transition: transform 0.9s var(--ease-out-expo) 0.25s; }
+
+/* Any divider line that should draw itself in when its revealed parent appears */
+.grow-line { transform-origin: left; }
+.reveal-pending .grow-line { transform: scaleX(0); }
+.is-revealed .grow-line { transition: transform 1.1s var(--ease-out-expo) 0.3s; }
 
 /* --- Hero entrance (CSS only; the h1 and LCP image are never hidden) --- */
 @keyframes hero-rise {
@@ -144,6 +169,12 @@
 }
 
 .hero-rise { animation: hero-rise 0.9s var(--ease-out-expo) both; animation-delay: var(--hero-delay, 0ms); }
+/* Page titles: movement only, never hidden, so the main heading still paints at once (LCP) */
+@keyframes title-rise {
+  from { transform: translate3d(0, 18px, 0); }
+  to { transform: none; }
+}
+.hero-title { animation: title-rise 0.9s var(--ease-out-expo) both; }
 .hero-settle { animation: hero-settle 2.2s var(--ease-out-expo) both; }
 /* Highlighter underline under every wrapped line of the hero h1 (use with box-decoration-clone) */
 .hero-underline-bg {
@@ -158,6 +189,56 @@
 .animate-drift { animation: drift 18s ease-in-out infinite; }
 .animate-drift-slow { animation: drift 26s ease-in-out -8s infinite; }
 .animate-badge-pop { animation: badge-pop 0.6s var(--ease-spring) 0.2s both; }
+/* Quick "bump" when a number changes (re-keyed on the value, e.g. cart totals) */
+@keyframes value-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.value-bump { display: inline-block; animation: value-bump 0.45s var(--ease-spring); }
+/* Same bump for elements that already set their own display (flex badges) */
+.bump { animation: value-bump 0.45s var(--ease-spring); }
+/* Immediate springy entrance (no delay), e.g. the cart stepper replacing the Add button */
+.pop-in { animation: badge-pop 0.35s var(--ease-spring) both; }
+
+/* Storefront cards: first paint rises without fading (keeps LCP fast); filter changes fade in.
+   Fill mode "backwards" so hover transforms work once the entrance has finished. */
+@keyframes card-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.card-rise { animation: title-rise 0.7s var(--ease-out-expo) backwards; animation-delay: var(--rise-delay, 0ms); }
+.card-in { animation: card-in 0.45s var(--ease-out-expo) backwards; animation-delay: var(--rise-delay, 0ms); }
+
+/* Added-to-cart toast */
+@keyframes toast-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-in { animation: toast-in 0.4s var(--ease-spring) both; }
+.toast-progress { transform-origin: left; animation: toast-progress var(--toast-ms, 3500ms) linear both; }
+
+/* Order-confirmed badge: the circle pops in and two rings burst outwards */
+@keyframes success-ring {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.success-burst { position: relative; animation: badge-pop 0.7s var(--ease-spring) 0.1s both; }
+.success-burst::before,
+.success-burst::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(16, 185, 129, 0.55);
+  animation: success-ring 1.4s var(--ease-out-expo) 0.5s both;
+  pointer-events: none;
+}
+.success-burst::after { animation-delay: 0.8s; }
 
 /* Live indicator dot */
 .live-dot { position: relative; display: inline-flex; width: 8px; height: 8px; border-radius: 9999px; background: #22c55e; }

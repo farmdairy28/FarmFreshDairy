@@ -67,8 +67,9 @@ export function ContactForm() {
         <h2 className="font-serif text-2xl font-bold text-earth-900">
           Send Us a Message
         </h2>
-        <span className="text-xs font-mono text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full font-semibold">
-          ● Fast Response
+        <span className="inline-flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full font-semibold">
+          <span className="live-dot" aria-hidden="true"></span>
+          Fast Response
         </span>
       </div>
 
@@ -76,7 +77,7 @@ export function ContactForm() {
         <div className="space-y-5 animate-fade-in">
           <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
             <div className="flex items-center gap-2.5 font-bold text-sm text-emerald-800">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="animate-badge-pop w-5 h-5 text-emerald-600 shrink-0" />
               <span>Inquiry Generated Successfully!</span>
             </div>
             <p className="text-xs text-emerald-700 leading-relaxed">
@@ -89,7 +90,7 @@ export function ContactForm() {
               href={submittedData.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3.5 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-md transition-all"
+              className="sheen w-full py-3.5 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
             >
               <MessageCircle className="w-5 h-5 fill-current" />
               Send on WhatsApp (0310-9361932)
@@ -97,7 +98,7 @@ export function ContactForm() {
 
             <a
               href={submittedData.mailUrl}
-              className="w-full py-3.5 px-5 rounded-2xl bg-farm-100 hover:bg-farm-200 text-farm-900 border border-farm-300 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 transition-colors"
+              className="w-full py-3.5 px-5 rounded-2xl bg-farm-100 hover:bg-farm-200 text-farm-900 border border-farm-300 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all duration-300 hover:-translate-y-0.5"
             >
               <Mail className="w-5 h-5 text-farm-700" />
               Send to farmfreshdairy28@gmail.com
@@ -133,7 +134,7 @@ export function ContactForm() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Ahmed Khan"
-                  className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                  className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
                 />
               </div>
               <div>
@@ -146,7 +147,7 @@ export function ContactForm() {
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="+92 300 1234567"
-                  className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                  className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
                 />
               </div>
             </div>
@@ -161,7 +162,7 @@ export function ContactForm() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="ahmed@example.com"
-                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
               />
             </div>
 
@@ -175,16 +176,16 @@ export function ContactForm() {
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="Tell us about your delivery requirement, monthly subscription, or farm visit..."
-                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm focus:outline-none focus:ring-2 focus:ring-farm-600"
+                className="w-full px-4 py-3 rounded-2xl bg-cream-100 border border-earth-300 text-earth-900 text-sm transition-all duration-300 hover:border-farm-400 focus:outline-none focus:ring-2 focus:ring-farm-600 focus:bg-white focus:shadow-soft"
               ></textarea>
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 py-4 rounded-full bg-farm-700 hover:bg-farm-800 disabled:opacity-50 text-cream-100 font-bold text-sm uppercase tracking-wider transition-colors shadow-md"
+              className="sheen group w-full inline-flex items-center justify-center gap-2 py-4 rounded-full bg-farm-700 hover:bg-farm-800 disabled:opacity-50 text-cream-100 font-bold text-sm uppercase tracking-wider transition-all duration-300 shadow-md hover:shadow-xl enabled:hover:-translate-y-0.5 active:scale-[0.98]"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
               {isSubmitting ? 'Sending Inquiry...' : 'Submit Inquiry'}
             </button>
           </form>

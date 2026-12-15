@@ -6,9 +6,11 @@ import { CartProvider } from '@/lib/context/cart-context';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/cart/CartDrawer';
+import { CartToast } from '@/components/cart/CartToast';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { FloatingContactWidget } from '@/components/layout/FloatingContactWidget';
 import { BRAND, DEFAULT_OG_IMAGE, TITLE_BRAND } from '@/lib/seo/site';
+import { ScrollReveal } from '@/components/motion/ScrollReveal';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -101,7 +103,9 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
           <CartDrawer />
+          <CartToast />
           <FloatingContactWidget />
+          <ScrollReveal />
         </CartProvider>
         <GoogleAnalytics gaId={gaId} />
       </body>

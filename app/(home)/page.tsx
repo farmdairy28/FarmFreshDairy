@@ -11,8 +11,8 @@ import {
   selectFeaturedProducts,
   selectNewArrivals,
 } from '@/lib/marketplace';
-import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { HeroSection } from '@/components/home/HeroSection';
+import { HomeStorefront, StorefrontCategory } from '@/components/home/HomeStorefront';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
 import { FreeDeliveryAreas } from '@/components/home/FreeDeliveryAreas';
@@ -78,50 +78,39 @@ export default async function HomePage() {
   ]);
 
   const categoryGroups = groupProductsByCategory(products, categories);
-  const homepageProducts = products.filter(isHomepageEligible);
 
-  // New Arrivals: every product the admin adds lands here first (newest first), so it
-  // shows on the homepage immediately, whether or not it is featured or has sales.
-  const newArrivals = selectNewArrivals(products, 8);
+  // Storefront (first screen): every homepage product, newest first, so a product the admin
+  // adds appears at the top straight away (add one and it shows, add a second and it joins it).
+  const storefrontProducts = selectNewArrivals(products, Number.MAX_SAFE_INTEGER);
   const newIds = recentlyAddedIds(products);
+  const storefrontCategories: StorefrontCategory[] = categoryGroups.map((group) => ({
+    id: group.category.id,
+    name: group.category.name,
+    image: group.image,
+    href: group.href,
+    productIds: group.products.filter(isHomepageEligible).map((p) => p.id),
+  }));
 
-  // Featured: admin-starred products, topped up with products not already in New Arrivals.
-  const featuredProducts = selectFeaturedProducts(products, categories, 8, new Set(newArrivals.map((p) => p.id)));
+  // Featured: admin-starred products, topped up with ones not on the storefront's first screen.
+  const featuredProducts = selectFeaturedProducts(products, categories, 8, new Set(storefrontProducts.slice(0, 12).map((p) => p.id)));
 
   // Best sellers come from real order history; the section is omitted until there is some.
   const bestSellers = rankBestSellers(products, unitsSold, 8);
 
   return (
     <div className="space-y-0">
-      <ScrollReveal />
+      {/* A. Compact hero banner: SEO heading + trust points, kept short so products show without scrolling */}
+      <HeroSection categoryGroups={categoryGroups} />
 
-      {/* A. Hero: the whole marketplace, with live category & product counts */}
-      <HeroSection categoryGroups={categoryGroups} productCount={products.length} />
+      {/* B. Storefront: products with one-tap Add to cart on the first screen, category filters, newest first */}
+      <HomeStorefront
+        products={storefrontProducts}
+        categories={storefrontCategories}
+        newIds={Array.from(newIds)}
+        totalCount={storefrontProducts.length}
+      />
 
       <BrandMarquee />
-
-      {/* B. New Arrivals: the latest products added by the admin, newest first */}
-      <ProductShowcase
-        id="new-arrivals"
-        eyebrow="Just added"
-        title="New Arrivals"
-        description={
-          homepageProducts.length > newArrivals.length
-            ? `The latest ${newArrivals.length} of ${homepageProducts.length} products on the farm, newest first.`
-            : 'The latest additions to the marketplace, newest first.'
-        }
-        products={newArrivals}
-        newIds={newIds}
-        decorated
-        badge={
-          <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 border border-farm-200 text-[10px] font-mono font-bold uppercase tracking-wider text-farm-800 shadow-xs">
-            <span className="live-dot" aria-hidden="true"></span>
-            Updated live
-          </span>
-        }
-        emptyMessage="Fresh products are being added to the marketplace. Check back soon."
-        className="bg-gradient-to-b from-cream-200/70 via-white to-cream-100"
-      />
 
       {/* Desi eggs & pure desi ghee: product content and order links */}
       <DesiEggsGheeSpotlight categoryGroups={categoryGroups} />

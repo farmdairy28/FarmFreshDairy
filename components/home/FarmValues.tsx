@@ -10,7 +10,7 @@ export function FarmValues({ values }: { values: FarmValue[] }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        <div data-reveal="blur" className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
               CORE PHILOSOPHY
@@ -26,10 +26,10 @@ export function FarmValues({ values }: { values: FarmValue[] }) {
 
         {/* 3 Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {values.map((val) => (
+          {values.map((val, i) => (
+            <div key={val.id} data-reveal style={{ '--reveal-i': i } as React.CSSProperties}>
             <div
-              key={val.id}
-              className="group rounded-3xl bg-cream-100 p-8 border border-earth-200 shadow-soft hover:shadow-float transition-all duration-300 flex flex-col justify-between"
+              className="group h-full rounded-3xl bg-cream-100 p-8 border border-earth-200 shadow-soft hover:shadow-float hover:-translate-y-1.5 hover:border-farm-300 transition-all duration-500 flex flex-col justify-between"
             >
               <div className="space-y-6">
                 {/* Number & Image */}
@@ -62,6 +62,7 @@ export function FarmValues({ values }: { values: FarmValue[] }) {
               <div className="pt-6 mt-6 border-t border-earth-200/60 flex items-center text-xs font-mono uppercase tracking-wider text-earth-600 font-semibold group-hover:text-farm-700 transition-colors">
                 <span>Pillars of Excellence</span>
               </div>
+            </div>
             </div>
           ))}
         </div>

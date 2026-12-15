@@ -1,3 +1,4 @@
+import React from 'react';
 import { cache } from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -98,27 +99,28 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         />
 
         <header className="max-w-3xl mb-12 space-y-4">
-          <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+          <span className="hero-rise inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+            <span className="eyebrow-line" aria-hidden="true"></span>
             {count > 0 ? `${count} ${count === 1 ? 'product' : 'products'}` : 'Coming soon'} · Home delivery
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
             {category.name} in Islamabad &amp; Rawalpindi
           </h1>
-          {category.description && <p className="text-earth-700 text-base sm:text-lg leading-relaxed">{category.description}</p>}
-          <p className="text-earth-600 text-sm sm:text-base leading-relaxed">
+          {category.description && <p style={{ '--hero-delay': '120ms' } as React.CSSProperties} className="hero-rise text-earth-700 text-base sm:text-lg leading-relaxed">{category.description}</p>}
+          <p className="hero-rise text-earth-600 text-sm sm:text-base leading-relaxed" style={{ '--hero-delay': '200ms' } as React.CSSProperties}>
             Order {category.name.toLowerCase()} online from {BUSINESS.name} for delivery to your door anywhere in Islamabad and
             Rawalpindi. Delivery is free in {BUSINESS.freeDeliveryZones.join(', ')}, and you pay cash on delivery.
           </p>
         </header>
 
         {count === 0 ? (
-          <div className="text-center py-20 rounded-3xl bg-cream-200/40 border border-earth-200 space-y-3 mb-16">
+          <div data-reveal="zoom" className="text-center py-20 rounded-3xl bg-cream-200/40 border border-earth-200 space-y-3 mb-16">
             <h2 className="font-serif text-2xl font-bold text-earth-800">New stock is on its way</h2>
             <p className="text-earth-600 text-sm max-w-md mx-auto">
               There are no {category.name.toLowerCase()} products available right now. Browse the rest of the marketplace in the meantime.
             </p>
-            <Link href="/products" className="inline-flex items-center gap-2 mt-3 px-6 py-2.5 rounded-full bg-farm-800 hover:bg-farm-900 text-white text-xs font-bold uppercase tracking-wider">
-              Browse all products <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <Link href="/products" className="sheen group inline-flex items-center gap-2 mt-3 px-6 py-2.5 rounded-full bg-farm-800 hover:bg-farm-900 text-white text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+              Browse all products <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </Link>
           </div>
         ) : (
@@ -128,7 +130,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {categoryProducts.map((product, idx) => (
-                <li key={product.id}>
+                <li key={product.id} data-reveal style={{ '--reveal-i': idx % 3 } as React.CSSProperties}>
                   <ProductCard product={product} priority={idx === 0} />
                 </li>
               ))}
@@ -137,26 +139,26 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         )}
 
         {/* Delivery facts for this category, linking to the city pages */}
-        <section aria-labelledby="category-delivery" className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6 sm:p-8 rounded-3xl bg-white border border-earth-200 shadow-soft mb-16">
+        <section data-reveal="blur" aria-labelledby="category-delivery" className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6 sm:p-8 rounded-3xl bg-white border border-earth-200 shadow-soft mb-16">
           <div className="lg:col-span-3">
             <h2 id="category-delivery" className="font-serif text-2xl font-bold text-earth-900">
               {category.name} delivery in Islamabad &amp; Rawalpindi
             </h2>
           </div>
-          <div className="flex gap-3">
-            <MapPin className="w-5 h-5 text-farm-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="group flex gap-3">
+            <MapPin className="w-5 h-5 text-farm-700 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" aria-hidden="true" />
             <p className="text-sm text-earth-700 leading-relaxed">
               Free doorstep delivery in {BUSINESS.freeDeliveryZones.join(', ')}. Other areas are delivered by rider (charges as per rider).
             </p>
           </div>
-          <div className="flex gap-3">
-            <Clock className="w-5 h-5 text-farm-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="group flex gap-3">
+            <Clock className="w-5 h-5 text-farm-700 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" aria-hidden="true" />
             <p className="text-sm text-earth-700 leading-relaxed">
               Choose a morning ({BUSINESS.deliverySlots.morning}) or evening ({BUSINESS.deliverySlots.evening}) slot at checkout.
             </p>
           </div>
-          <div className="flex gap-3">
-            <Wallet className="w-5 h-5 text-farm-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="group flex gap-3">
+            <Wallet className="w-5 h-5 text-farm-700 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" aria-hidden="true" />
             <p className="text-sm text-earth-700 leading-relaxed">
               Cash on delivery. Prefer to chat? Order on WhatsApp at {BUSINESS.phoneDisplay}.
             </p>
@@ -166,10 +168,10 @@ export default async function CategoryPage({ params }: { params: { slug: string 
               <Link
                 key={slug}
                 href={cityHref(slug)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-farm-300 text-farm-800 hover:bg-farm-800 hover:text-white text-xs font-bold transition-colors"
+                className="group/city inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-farm-300 text-farm-800 hover:bg-farm-800 hover:text-white hover:-translate-y-0.5 text-xs font-bold transition-all duration-300"
               >
                 Farm products in {CITY_LOCATIONS[slug].name}
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/city:translate-x-1" aria-hidden="true" />
               </Link>
             ))}
             <Link href="/delivery" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-earth-300 text-earth-800 hover:bg-cream-200 text-xs font-bold transition-colors">
@@ -179,7 +181,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         </section>
 
         {otherCategories.length > 0 && (
-          <nav aria-labelledby="other-categories">
+          <nav data-reveal="fade" aria-labelledby="other-categories">
             <h2 id="other-categories" className="font-serif text-2xl font-bold text-earth-900 mb-5">
               More from the farm
             </h2>
@@ -188,7 +190,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
                 <li key={c.id}>
                   <Link
                     href={categoryHref(c)}
-                    className="inline-block px-4 py-2 rounded-full bg-cream-200/70 border border-earth-300 text-earth-800 hover:bg-farm-800 hover:text-white hover:border-farm-800 text-xs font-semibold transition-colors"
+                    className="inline-block px-4 py-2 rounded-full bg-cream-200/70 border border-earth-300 text-earth-800 hover:bg-farm-800 hover:text-white hover:border-farm-800 hover:-translate-y-0.5 text-xs font-semibold transition-all duration-300"
                   >
                     {c.name}
                   </Link>

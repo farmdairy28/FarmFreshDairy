@@ -83,17 +83,19 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
           
           {/* Media Gallery */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border-2 border-earth-200 shadow-float bg-earth-200">
+            <div className="group relative aspect-[4/3] rounded-3xl overflow-hidden border-2 border-earth-200 shadow-float bg-earth-200">
+              <div className="hero-settle absolute inset-0">
               <Image
                 src={product.primary_image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=80'}
                 alt={`${product.name}${category ? ` – ${category.name}` : ''}`}
                 fill
                 priority
-                className="object-cover"
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
+              </div>
               {product.category && (
-                <span className="absolute top-6 left-6 bg-cream-100/90 backdrop-blur-md text-earth-800 text-xs font-mono font-bold uppercase tracking-wider px-4 py-1.5 rounded-full border border-earth-200 shadow-sm">
+                <span className="animate-badge-pop absolute top-6 left-6 bg-cream-100/90 backdrop-blur-md text-earth-800 text-xs font-mono font-bold uppercase tracking-wider px-4 py-1.5 rounded-full border border-earth-200 shadow-sm">
                   {product.category.name}
                 </span>
               )}
@@ -102,8 +104,12 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             {product.images && product.images.length > 1 && (
               <div className="grid grid-cols-4 gap-4">
                 {product.images.map((img, i) => (
-                  <div key={img.id} className="relative aspect-square rounded-2xl overflow-hidden border border-earth-300">
-                    <Image src={img.image_url || img.url || ''} alt={img.alt_text && img.alt_text !== product.name ? img.alt_text : `${product.name} – photo ${i + 1}`} fill className="object-cover" sizes="(max-width: 1024px) 25vw, 12vw" />
+                  <div
+                    key={img.id}
+                    className="hero-rise group relative aspect-square rounded-2xl overflow-hidden border border-earth-300 hover:border-farm-500 transition-colors duration-300"
+                    style={{ '--hero-delay': `${300 + i * 70}ms` } as React.CSSProperties}
+                  >
+                    <Image src={img.image_url || img.url || ''} alt={img.alt_text && img.alt_text !== product.name ? img.alt_text : `${product.name} – photo ${i + 1}`} fill className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110" sizes="(max-width: 1024px) 25vw, 12vw" />
                   </div>
                 ))}
               </div>
@@ -113,18 +119,18 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
           {/* Product Info & Interactive Client Form */}
           <div className="lg:col-span-6 space-y-8">
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="hero-rise flex items-center justify-between">
                 <span className="text-xs font-mono uppercase font-bold text-farm-700 bg-farm-100 px-3 py-1 rounded-full">
                   {product.stock > 0 ? 'In Stock Daily' : 'Out of Stock'}
                 </span>
                 <span className="text-xs font-mono text-earth-500">SKU: {product.sku}</span>
               </div>
 
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
+              <h1 className="hero-title font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
                 {product.name}
               </h1>
 
-              <div className="flex items-baseline gap-4 pt-2">
+              <div className="hero-rise flex items-baseline gap-4 pt-2" style={{ '--hero-delay': '100ms' } as React.CSSProperties}>
                 <span className="font-serif text-3xl sm:text-4xl font-bold text-farm-950">
                   Rs. {product.price}
                 </span>
@@ -139,14 +145,16 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
               </div>
             </div>
 
-            <p className="text-earth-700 text-base leading-relaxed border-t border-b border-earth-200/80 py-6">
+            <p className="hero-rise text-earth-700 text-base leading-relaxed border-t border-b border-earth-200/80 py-6" style={{ '--hero-delay': '180ms' } as React.CSSProperties}>
               {product.full_description || product.short_description}
             </p>
 
             {/* Client Add to Cart Component */}
-            <ProductDetailClient product={product} />
+            <div className="hero-rise" style={{ '--hero-delay': '260ms' } as React.CSSProperties}>
+              <ProductDetailClient product={product} />
+            </div>
 
-            <p className="text-sm text-earth-700 leading-relaxed">
+            <p className="hero-rise text-sm text-earth-700 leading-relaxed" style={{ '--hero-delay': '330ms' } as React.CSSProperties}>
               Delivered to your door in{' '}
               {CITY_SLUGS.map((slug, i) => (
                 <React.Fragment key={slug}>
@@ -160,8 +168,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             </p>
 
             {/* Value Guarantees */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
-              <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3">
+            <div className="hero-rise grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6" style={{ '--hero-delay': '400ms' } as React.CSSProperties}>
+              <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3 transition-all duration-500 hover:-translate-y-1 hover:border-farm-300 hover:bg-white hover:shadow-soft">
                 <ShieldCheck className="w-5 h-5 text-farm-700 shrink-0" />
                 <div className="text-xs">
                   <div className="font-bold text-earth-900">100% Pure</div>
@@ -169,7 +177,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3">
+              <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3 transition-all duration-500 hover:-translate-y-1 hover:border-farm-300 hover:bg-white hover:shadow-soft">
                 <Truck className="w-5 h-5 text-farm-700 shrink-0" />
                 <div className="text-xs">
                   <div className="font-bold text-earth-900">Chilled Fleet</div>
@@ -177,7 +185,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3">
+              <div className="p-4 rounded-2xl bg-cream-200/60 border border-earth-200 flex items-center gap-3 transition-all duration-500 hover:-translate-y-1 hover:border-farm-300 hover:bg-white hover:shadow-soft">
                 <Clock className="w-5 h-5 text-farm-700 shrink-0" />
                 <div className="text-xs">
                   <div className="font-bold text-earth-900">Fresh Delivery</div>
@@ -191,7 +199,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         </div>
 
         {/* Customer Reviews Section */}
-        <div className="mb-20">
+        <div data-reveal="blur" className="mb-20">
           <CustomerReviews
             initialReviews={testimonials}
             title="What Our Customers Say"
@@ -203,20 +211,22 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className="space-y-8 pt-12 border-t border-earth-200">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div data-reveal="blur" className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="font-serif text-3xl font-bold text-earth-900">
                 You May Also Like
               </h2>
               {category && (
-                <Link href={categoryHref(category)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-farm-800 hover:text-farm-900">
+                <Link href={categoryHref(category)} className="group inline-flex items-center gap-1.5 text-sm font-semibold text-farm-800 hover:text-farm-900">
                   More {category.name}
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {relatedProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
+              {relatedProducts.map((p, idx) => (
+                <div key={p.id} data-reveal style={{ '--reveal-i': idx % 3 } as React.CSSProperties}>
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           </div>

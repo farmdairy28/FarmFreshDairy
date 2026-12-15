@@ -161,11 +161,11 @@ Delivery Slot: ${slot}`;
     <div className="max-w-2xl mx-auto py-10 px-6 sm:px-10 rounded-3xl bg-white border border-farm-200 shadow-float space-y-6 animate-fade-in text-center">
 
       {/* Animated Success Badge */}
-      <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+      <div className="success-burst w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
         <CheckCircle2 className="w-10 h-10" />
       </div>
 
-      <div className="space-y-3">
+      <div className="hero-rise space-y-3" style={{ '--hero-delay': '250ms' } as React.CSSProperties}>
         <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-700 font-bold bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 shadow-sm">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
           Order Confirmed & Received
@@ -190,7 +190,7 @@ Delivery Slot: ${slot}`;
       </div>
 
       {/* Delivery Slot Card */}
-      <div className="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-left flex items-start gap-3.5 text-xs text-emerald-950 shadow-sm">
+      <div className="hero-rise p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-left flex items-start gap-3.5 text-xs text-emerald-950 shadow-sm" style={{ '--hero-delay': '350ms' } as React.CSSProperties}>
         <span className="text-2xl mt-0.5">
           {slot === 'Evening' ? '🌙' : '☀️'}
         </span>
@@ -206,7 +206,7 @@ Delivery Slot: ${slot}`;
       </div>
 
       {/* Order Details Receipt Box */}
-      <div className="p-6 rounded-2xl bg-farm-50/70 border border-farm-200/80 text-left space-y-3 font-mono text-xs text-earth-800">
+      <div className="hero-rise p-6 rounded-2xl bg-farm-50/70 border border-farm-200/80 text-left space-y-3 font-mono text-xs text-earth-800" style={{ '--hero-delay': '440ms' } as React.CSSProperties}>
         <div className="flex items-center justify-between pb-2 border-b border-farm-200 font-bold text-farm-900 flex-wrap gap-2">
           <span>RECEIPT #{displayOrderNumber}</span>
           <span className={`px-2.5 py-0.5 rounded text-[11px] ${isPermanentMonthly
@@ -269,7 +269,7 @@ Delivery Slot: ${slot}`;
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="animate-badge-pop w-3.5 h-3.5 text-emerald-600" />
                 <span className="text-emerald-600">Copied to Clipboard!</span>
               </>
             ) : (
@@ -283,11 +283,11 @@ Delivery Slot: ${slot}`;
       </div>
 
       {/* Customer Review & Rating Section */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-amber-50/80 to-white border-2 border-amber-200/90 text-left space-y-4 shadow-sm">
+      <div className="hero-rise p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-amber-50/80 to-white border-2 border-amber-200/90 text-left space-y-4 shadow-sm" style={{ '--hero-delay': '530ms' } as React.CSSProperties}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-amber-100 text-amber-700">
-              <Sparkles className="w-5 h-5 fill-amber-400" />
+              <Sparkles className="animate-float w-5 h-5 fill-amber-400" />
             </span>
             <div>
               <h3 className="font-serif font-bold text-lg text-earth-900 leading-tight">
@@ -305,7 +305,7 @@ Delivery Slot: ${slot}`;
 
         {reviewSuccess ? (
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1.5 animate-fade-in">
-            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+            <div className="animate-badge-pop w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
               <Check className="w-5 h-5" />
             </div>
             <div className="font-serif font-bold text-sm text-emerald-950">
@@ -378,7 +378,7 @@ Delivery Slot: ${slot}`;
                         prev ? `${prev} ${tag}` : tag
                       );
                     }}
-                    className="text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-earth-700 hover:text-amber-950 border border-earth-300/80 hover:border-amber-300 transition-all font-medium"
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-earth-700 hover:text-amber-950 border border-earth-300/80 hover:border-amber-300 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 font-medium"
                   >
                     {tag}
                   </button>
@@ -394,14 +394,14 @@ Delivery Slot: ${slot}`;
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 placeholder="Share your experience with our fresh milk, delivery speed, or packaging..."
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-earth-300 text-earth-900 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-earth-300 text-earth-900 text-xs transition-all duration-300 hover:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:shadow-soft"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmittingReview || !reviewComment.trim()}
-              className="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm"
+              className="sheen w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 enabled:hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm"
             >
               {isSubmittingReview ? (
                 <>
@@ -420,7 +420,7 @@ Delivery Slot: ${slot}`;
       </div>
 
       {/* WhatsApp Dispatch Desk CTA */}
-      <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300 text-center space-y-2">
+      <div className="hero-rise p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300 text-center space-y-2" style={{ '--hero-delay': '620ms' } as React.CSSProperties}>
         <div className="text-xs text-earth-700 font-medium">
           Need to confirm instructions or have questions for our farm team?
         </div>
@@ -428,7 +428,7 @@ Delivery Slot: ${slot}`;
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow"
+          className="sheen inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5"
         >
           <MessageCircle className="w-4 h-4 fill-current" />
           WhatsApp Dispatch Desk ({WHATSAPP_DISPLAY})
@@ -436,16 +436,16 @@ Delivery Slot: ${slot}`;
       </div>
 
       {/* Action Navigation Buttons */}
-      <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+      <div className="hero-rise pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5" style={{ '--hero-delay': '700ms' } as React.CSSProperties}>
         <Link
           href="/products"
-          className="w-full sm:w-auto px-7 py-3 rounded-full bg-farm-600 hover:bg-farm-700 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
+          className="sheen w-full sm:w-auto px-7 py-3 rounded-full bg-farm-600 hover:bg-farm-700 text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5"
         >
           Order More Products
         </Link>
         <Link
           href="/"
-          className="w-full sm:w-auto px-7 py-3 rounded-full bg-white hover:bg-farm-100 text-earth-800 font-bold text-xs uppercase tracking-wider transition-colors border border-earth-300"
+          className="w-full sm:w-auto px-7 py-3 rounded-full bg-white hover:bg-farm-100 text-earth-800 font-bold text-xs uppercase tracking-wider transition-all duration-300 border border-earth-300 hover:-translate-y-0.5"
         >
           Back to Home
         </Link>

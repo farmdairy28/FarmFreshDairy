@@ -20,13 +20,14 @@ export default async function CheckoutPage() {
         
         {/* Header */}
         <div className="max-w-3xl mb-12 space-y-3">
-          <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+          <span className="hero-rise inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-farm-700 font-semibold">
+            <span className="eyebrow-line" aria-hidden="true"></span>
             FINAL STEP
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
             Delivery Details &amp; Checkout
           </h1>
-          <p className="text-earth-600 text-base">
+          <p className="hero-rise text-earth-600 text-base" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
             Please provide your delivery address, preferred delivery slot, and contact details. Payment is Cash on Delivery.
           </p>
         </div>

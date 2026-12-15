@@ -54,24 +54,25 @@ export default async function DeliveryPage() {
     <div className="pt-36 pb-24 bg-cream-100 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
         <div className="max-w-3xl space-y-4">
-          <span className="text-xs font-mono uppercase tracking-widest text-farm-600 font-semibold">
+          <span className="hero-rise inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-farm-600 font-semibold">
+            <span className="eyebrow-line shrink-0" aria-hidden="true"></span>
             FREE IN SHAHZAD TOWN, I-8 &amp; I-9 · ALL ISLAMABAD SECTORS VIA RIDER
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
             Farm Products &amp; Fresh Milk Delivery in Islamabad &amp; Rawalpindi
           </h1>
-          <p className="text-earth-600 text-base sm:text-lg">
+          <p className="hero-rise text-earth-600 text-base sm:text-lg" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
             We deliver fresh milk, dairy and farm products directly to your door with morning and evening routes daily. Doorstep delivery is completely FREE in Shahzad Town, I-8 Sector, and I-9 Sector. For all other sectors across Islamabad (including F-6 to F-11, G-6 to G-13, E-7 to E-11, DHA, and Bahria Town), delivery is dispatched via dedicated riders.
           </p>
-          <ul className="flex flex-wrap gap-3 pt-2">
+          <ul className="hero-rise flex flex-wrap gap-3 pt-2" style={{ '--hero-delay': '250ms' } as React.CSSProperties}>
             {CITY_SLUGS.map((slug) => (
               <li key={slug}>
                 <Link
                   href={cityHref(slug)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-farm-800 hover:bg-farm-900 text-white text-xs font-bold transition-colors"
+                  className="sheen group inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-farm-800 hover:bg-farm-900 text-white text-xs font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   Farm products in {CITY_LOCATIONS[slug].name}
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
               </li>
             ))}

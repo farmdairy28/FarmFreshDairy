@@ -49,13 +49,14 @@ export default function ContactPage() {
         
         {/* Header */}
         <div className="max-w-3xl mb-16 space-y-4">
-          <span className="text-xs font-mono uppercase tracking-widest text-farm-600 font-semibold">
+          <span className="hero-rise inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-farm-600 font-semibold">
+            <span className="eyebrow-line" aria-hidden="true"></span>
             GET IN TOUCH & ORDER NOW
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
+          <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900">
             Contact & Fresh Delivery Desk
           </h1>
-          <p className="text-earth-600 text-base sm:text-lg">
+          <p className="hero-rise text-earth-600 text-base sm:text-lg" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
             Ready for 100% pure, unadulterated cow milk? Contact our farm desk, send a message on WhatsApp, or schedule daily morning doorstep delivery.
           </p>
         </div>
@@ -63,18 +64,20 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           
           {/* Contact Form */}
-          <div className="lg:col-span-7">
+          <div className="hero-rise lg:col-span-7" style={{ '--hero-delay': '250ms' } as React.CSSProperties}>
             <ContactForm />
           </div>
 
           {/* Contact Details Card */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-8 sm:p-10 rounded-3xl bg-farm-900 text-white space-y-6 shadow-float">
+            <div className="hero-rise relative overflow-hidden p-8 sm:p-10 rounded-3xl bg-farm-900 text-white space-y-6 shadow-float" style={{ '--hero-delay': '350ms' } as React.CSSProperties}>
+              <div className="animate-drift-slow absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
               <div className="flex items-center justify-between pb-3 border-b border-farm-800">
                 <h3 className="font-serif text-2xl font-bold text-white">
                   Farm Desk Details
                 </h3>
-                <span className="text-xs font-mono bg-emerald-500/20 text-emerald-300 font-bold px-2.5 py-1 rounded-full border border-emerald-500/30">
+                <span className="inline-flex items-center gap-2 text-xs font-mono bg-emerald-500/20 text-emerald-300 font-bold px-2.5 py-1 rounded-full border border-emerald-500/30">
+                  <span className="live-dot" aria-hidden="true"></span>
                   Open Daily
                 </span>
               </div>
@@ -92,7 +95,7 @@ export default function ContactPage() {
                   href="https://wa.me/923109361932?text=Hello%20Farm%20Fresh%20Dairy%2C%20I%20would%20like%20to%20order%20pure%20cow%20milk."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-colors mt-2"
+                  className="sheen w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 mt-2"
                 >
                   <MessageCircle className="w-4 h-4 fill-current" />
                   Chat on 0310-9361932
@@ -100,16 +103,16 @@ export default function ContactPage() {
               </div>
 
               <div className="space-y-4 text-sm text-sky-100">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+                <div className="group flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:text-brand-yellow" />
                   <div>
                     <div className="font-bold text-white">Farm & Delivery Hub</div>
                     <div>Park Road / Shahzad Town, Islamabad, Pakistan</div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+                <div className="group flex items-start gap-3">
+                  <Phone className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:text-brand-yellow" />
                   <div>
                     <div className="font-bold text-white">Direct Helpline</div>
                     <a href="tel:03109361932" className="hover:text-white font-mono transition-colors">
@@ -118,8 +121,8 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+                <div className="group flex items-start gap-3">
+                  <Mail className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:text-brand-yellow" />
                   <div>
                     <div className="font-bold text-white">Email Address</div>
                     <a href="mailto:farmfreshdairy28@gmail.com" className="hover:text-white transition-colors">
@@ -128,8 +131,8 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+                <div className="group flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-sky-400 shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-125 group-hover:text-brand-yellow" />
                   <div>
                     <div className="font-bold text-white">Chilled Delivery Schedule</div>
                     <div>Daily Morning &amp; Evening Delivery</div>
@@ -146,7 +149,7 @@ export default function ContactPage() {
                       href={SOCIAL_LINKS.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-farm-800 hover:bg-[#1877F2] text-sky-100 hover:text-white border border-farm-700 hover:border-[#1877F2] transition-all text-xs font-semibold flex items-center justify-center gap-2 group shadow-xs"
+                      className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-farm-800 hover:bg-[#1877F2] text-sky-100 hover:text-white border border-farm-700 hover:border-[#1877F2] transition-all duration-300 hover:-translate-y-0.5 text-xs font-semibold flex items-center justify-center gap-2 group shadow-xs"
                     >
                       <Facebook className="w-4 h-4 text-sky-300 group-hover:text-white transition-colors" />
                       <span>Facebook Page</span>
@@ -155,7 +158,7 @@ export default function ContactPage() {
                       href={SOCIAL_LINKS.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-farm-800 hover:bg-gradient-to-r hover:from-[#833AB4] hover:via-[#FD1D1D] hover:to-[#F77737] text-sky-100 hover:text-white border border-farm-700 hover:border-transparent transition-all text-xs font-semibold flex items-center justify-center gap-2 group shadow-xs"
+                      className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-farm-800 hover:bg-gradient-to-r hover:from-[#833AB4] hover:via-[#FD1D1D] hover:to-[#F77737] text-sky-100 hover:text-white border border-farm-700 hover:border-transparent transition-all duration-300 hover:-translate-y-0.5 text-xs font-semibold flex items-center justify-center gap-2 group shadow-xs"
                     >
                       <Instagram className="w-4 h-4 text-sky-300 group-hover:text-white transition-colors" />
                       <span>Instagram (@farmfresh.dairy)</span>
@@ -174,7 +177,7 @@ export default function ContactPage() {
         </div>
 
         {/* Free OpenStreetMap & Location Section */}
-        <div className="mt-16 bg-white rounded-3xl p-6 sm:p-10 border border-earth-200 shadow-soft space-y-6">
+        <div data-reveal="blur" className="mt-16 bg-white rounded-3xl p-6 sm:p-10 border border-earth-200 shadow-soft space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-earth-200">
             <div>
               <span className="text-xs font-mono uppercase tracking-widest text-farm-600 font-bold">
@@ -194,7 +197,7 @@ export default function ContactPage() {
                 href={SOCIAL_LINKS.googleMaps}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+                className="sheen inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5"
               >
                 <MapPin className="w-4 h-4" />
                 <span>Open in Google Maps</span>
@@ -203,7 +206,7 @@ export default function ContactPage() {
                 href={SOCIAL_LINKS.openStreetMap}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-earth-100 hover:bg-earth-200 text-earth-800 text-xs font-bold uppercase tracking-wider transition-all border border-earth-300"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-earth-100 hover:bg-earth-200 text-earth-800 text-xs font-bold uppercase tracking-wider transition-all duration-300 border border-earth-300 hover:-translate-y-0.5"
               >
                 <span>View Full OpenStreetMap</span>
               </a>
@@ -219,7 +222,7 @@ export default function ContactPage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-earth-500 font-mono gap-2 pt-2">
             <div className="flex items-center gap-2 text-earth-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="live-dot" aria-hidden="true"></span>
               <span>Daily chilled milk delivery routes dispatched from Chak Shahzad &amp; Shahzad Town hub</span>
             </div>
             <a

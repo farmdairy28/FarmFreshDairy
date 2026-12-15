@@ -155,7 +155,7 @@ export function CustomerReviews({
         {/* Success toast if review just submitted */}
         {successMessage && (
           <div className="mb-8 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-medium flex items-center gap-3 animate-fade-in">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="animate-badge-pop w-5 h-5 text-emerald-600 shrink-0" />
             <span>{successMessage}</span>
           </div>
         )}
@@ -165,7 +165,7 @@ export function CustomerReviews({
           <div className="relative p-8 sm:p-12 md:p-14 rounded-3xl bg-cream-200/80 border border-earth-200 shadow-soft max-w-4xl mx-auto mb-16 transition-all">
             <Quote className="absolute top-6 right-6 sm:top-8 sm:right-8 w-14 h-14 sm:w-16 sm:h-16 text-farm-300/30 pointer-events-none" />
 
-            <div className="space-y-6">
+            <div key={currentIndex} className="space-y-6 animate-fade-in">
               {/* Rating Stars */}
               <div className="flex items-center gap-1.5 text-amber-500">
                 {Array.from({ length: current.rating || 5 }).map((_, i) => (
@@ -223,7 +223,7 @@ export function CustomerReviews({
                   <div
                     key={rev.id || idx}
                     onClick={() => setCurrentIndex(idx)}
-                    className={`p-6 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-4 ${isSelected
+                    className={`p-6 rounded-2xl border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-soft cursor-pointer flex flex-col justify-between space-y-4 ${isSelected
                         ? 'bg-white border-farm-600 shadow-md ring-2 ring-farm-600/20'
                         : 'bg-white/80 border-earth-200 hover:border-earth-400 hover:bg-white shadow-sm'
                       }`}

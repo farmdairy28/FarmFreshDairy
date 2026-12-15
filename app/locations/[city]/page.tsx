@@ -1,3 +1,4 @@
+import React from 'react';
 import { cache } from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -105,37 +106,37 @@ export default async function CityPage({ params }: { params: { city: string } })
           />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-farm-800 text-white text-xs font-mono font-bold tracking-wider uppercase">
-                <MapPin className="w-3.5 h-3.5 text-brand-yellow" aria-hidden="true" />
+              <span className="animate-badge-pop inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-farm-800 text-white text-xs font-mono font-bold tracking-wider uppercase">
+                <MapPin className="animate-float w-3.5 h-3.5 text-brand-yellow" aria-hidden="true" />
                 {city.name}, Pakistan
               </span>
-              <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
+              <h1 className="hero-title font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
                 Fresh Farm Products in {city.name}
               </h1>
-              <p className="text-earth-700 text-base sm:text-lg leading-relaxed">
+              <p className="hero-rise text-earth-700 text-base sm:text-lg leading-relaxed" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
                 {BUSINESS.name} delivers {categoryNames.length > 0 ? humanList(categoryNames) : 'fresh farm products'} to homes in {city.name}.{' '}
                 {city.deliverySummary}
               </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link href="/products" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-farm-800 hover:bg-farm-900 text-white font-bold text-sm transition-colors">
-                  Shop all products <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <div className="hero-rise flex flex-wrap gap-3 pt-2" style={{ '--hero-delay': '220ms' } as React.CSSProperties}>
+                <Link href="/products" className="sheen group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-farm-800 hover:bg-farm-900 text-white font-bold text-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                  Shop all products <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
                 <a
                   href={`https://wa.me/${BUSINESS.telephoneE164.replace('+', '')}?text=${encodeURIComponent(`Hello Farm Fresh, I would like to order for delivery in ${city.name}.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition-colors"
+                  className="sheen inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" /> Order on WhatsApp
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-5 p-6 rounded-3xl bg-white border border-farm-200 shadow-soft">
+            <div className="hero-rise lg:col-span-5 p-6 rounded-3xl bg-white border border-farm-200 shadow-soft" style={{ '--hero-delay': '300ms' } as React.CSSProperties}>
               <h2 className="font-serif text-xl font-bold text-earth-900 mb-4">Delivery in {city.name} at a glance</h2>
               <dl className="space-y-3">
-                {facts.map((f) => (
-                  <div key={f.label} className="relative pl-7 text-sm">
+                {facts.map((f, i) => (
+                  <div key={f.label} className="hero-rise relative pl-7 text-sm" style={{ '--hero-delay': `${420 + i * 80}ms` } as React.CSSProperties}>
                     <dt className="font-semibold text-earth-900">
                       <Check className="absolute left-0 top-0.5 w-4 h-4 text-farm-700" aria-hidden="true" />
                       {f.label}
@@ -166,18 +167,20 @@ export default async function CityPage({ params }: { params: { city: string } })
       {/* Areas served, linking to the detailed area pages */}
       <section aria-labelledby="areas-served" className="py-20 bg-white border-t border-earth-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div data-reveal="blur">
           <h2 id="areas-served" className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-earth-900 mb-3">
             Areas we deliver to in {city.name}
           </h2>
           <p className="text-earth-600 text-sm sm:text-base mb-8 max-w-2xl">
             Select your area for delivery timings and charges. Not listed? Call or WhatsApp {BUSINESS.phoneDisplay} and we will confirm coverage.
           </p>
+          </div>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {city.areas.map((area) => (
-              <li key={area.slug}>
+            {city.areas.map((area, i) => (
+              <li key={area.slug} data-reveal style={{ '--reveal-i': i % 6 } as React.CSSProperties}>
                 <Link
                   href={`/areas/${area.slug}`}
-                  className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-cream-50 border border-earth-200 hover:border-farm-400 hover:shadow-soft transition-all"
+                  className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-cream-50 border border-earth-200 hover:border-farm-400 hover:bg-white hover:shadow-soft hover:-translate-y-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 >
                   <span className="min-w-0">
                     <span className="block font-semibold text-earth-900 group-hover:text-farm-800 truncate">{area.shortName}</span>
@@ -201,7 +204,7 @@ export default async function CityPage({ params }: { params: { city: string } })
       {/* Contact details (same NAP as the footer and contact page) */}
       <section aria-labelledby="contact-city" className="py-16 bg-farm-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-2">
+          <div data-reveal="left" className="space-y-2">
             <h2 id="contact-city" className="font-serif text-2xl sm:text-3xl font-bold">
               Order farm products in {city.name}
             </h2>
@@ -209,11 +212,11 @@ export default async function CityPage({ params }: { params: { city: string } })
               {isIslamabad ? 'Farm hub' : 'Delivered from our farm hub'}: {BUSINESS.streetAddress}, {BUSINESS.locality} (Plus Code {BUSINESS.plusCode}).
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 md:justify-end">
-            <a href={`tel:${BUSINESS.telephoneE164}`} className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold">
+          <div data-reveal="right" className="flex flex-wrap gap-3 md:justify-end">
+            <a href={`tel:${BUSINESS.telephoneE164}`} className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5">
               <Phone className="w-4 h-4 text-brand-yellow" aria-hidden="true" /> {BUSINESS.phoneDisplay}
             </a>
-            <a href={BUSINESS.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold">
+            <a href={BUSINESS.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5">
               <MapPin className="w-4 h-4 text-brand-yellow" aria-hidden="true" /> Open in Google Maps
             </a>
           </div>
