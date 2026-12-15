@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, Plus, Save, Edit, Trash2, CheckCircle2, XCircle, RefreshCw, X, AlertCircle } from 'lucide-react';
 import { Category } from '@/lib/types';
-import { getAllCategoriesAdmin } from '@/lib/supabase/api';
+import { getAdminCategoriesAction } from '@/app/actions/admin-data';
 import { saveCategoryAction, deleteCategoryAction } from '@/app/actions/categories';
 
 export default function AdminCategoriesPage() {
@@ -24,14 +24,10 @@ export default function AdminCategoriesPage() {
 
   const fetchCats = async () => {
     setFetching(true);
-    try {
-      const data = await getAllCategoriesAdmin();
-      setCategories(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setFetching(false);
-    }
+    const res = await getAdminCategoriesAction();
+    if (res.success) setCategories(res.data);
+    else setErrorMessage(res.error);
+    setFetching(false);
   };
 
   useEffect(() => {
@@ -96,7 +92,7 @@ export default function AdminCategoriesPage() {
   };
 
   const handleDelete = async (id: string, catName: string) => {
-    if (confirm(`Are you sure you want to delete category "${catName}"?`)) {
+    if (confirm(`Delete category "${catName}"? Its products are kept but become "Uncategorized".`)) {
       setLoading(true);
       const res = await deleteCategoryAction(id);
       setLoading(false);
@@ -111,8 +107,15 @@ export default function AdminCategoriesPage() {
   };
 
   const toggleActive = async (cat: Category) => {
-    const updated = { ...cat, is_active: !cat.is_active };
-    await saveCategoryAction(updated);
+    setErrorMessage('');
+    setSuccessMessage('');
+    const nextActive = cat.is_active === false;
+    const res = await saveCategoryAction({ ...cat, is_active: nextActive });
+    if (res.success) {
+      setSuccessMessage(`"${cat.name}" is now ${nextActive ? 'visible in the shop' : 'hidden from the shop'}.`);
+    } else {
+      setErrorMessage(res.error || `Could not update "${cat.name}".`);
+    }
     fetchCats();
   };
 

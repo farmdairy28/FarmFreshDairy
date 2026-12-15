@@ -31,7 +31,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { name: 'Categories', href: '/admin/categories', icon: Layers },
     { name: 'Orders', href: '/admin/orders', icon: ShoppingBag },
     { name: 'Reviews', href: '/admin/reviews', icon: Star },
-    { name: 'Homepage CMS', href: '/admin/content', icon: FileText },
+    { name: 'Homepage Content', href: '/admin/content', icon: FileText },
     { name: 'Delivery Areas', href: '/admin/delivery', icon: Truck },
     { name: 'Settings', href: '/admin/settings', icon: Settings },
   ];
@@ -142,7 +142,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href;
+                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}

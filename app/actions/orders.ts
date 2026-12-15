@@ -1,5 +1,6 @@
 'use server';
 
+import { adminGuard } from '@/lib/auth/require-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Order, OrderStatus } from '@/lib/types';
 import { INITIAL_PRODUCTS, INITIAL_ORDERS } from '@/lib/supabase/mock-data';
@@ -23,6 +24,31 @@ export interface OrderActionResult {
   success: boolean;
   order?: Order;
   error?: string;
+}
+
+/**
+ * Unguessable order number, e.g. FFD-7K2M9QXA (8 chars from a 31-symbol alphabet with
+ * no look-alike characters, ~850 billion combinations). The old 4-digit numbers allowed
+ * only 9,000 orders before collisions and could be enumerated through the order lookup.
+ */
+function generateOrderNumber(): string {
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return `FFD-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('')}`;
+}
+
+const ORDER_STATUSES: OrderStatus[] = ['Pending', 'Confirmed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
+
+/** Hides contact details in the public order lookup (anyone holding an order number can call it). */
+function redactOrder(order: Order): Order {
+  const phone = order.customer_phone || '';
+  return {
+    ...order,
+    customer_email: '',
+    customer_phone: phone.length > 4 ? `${'•'.repeat(Math.max(0, phone.length - 4))}${phone.slice(-4)}` : phone,
+    delivery_address: '',
+  };
 }
 
 // Helper to check if string is a valid PostgreSQL UUID
@@ -125,7 +151,7 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
 
     const deliveryFee = 0.00;
     const totalAmount = calculatedSubtotal;
-    const orderNumber = `FFD-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderNumber = generateOrderNumber();
     let orderId = `ord-${Date.now()}`;
 
     const deliverySlot = input.delivery_slot === 'Evening' ? 'Evening' : 'Morning';
@@ -314,13 +340,27 @@ export async function updateOrderStatusAction(
   orderId: string,
   status: OrderStatus
 ): Promise<{ success: boolean; error?: string }> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
+  if (!ORDER_STATUSES.includes(status)) {
+    return { success: false, error: `Unknown order status "${status}".` };
+  }
+  if (!orderId || typeof orderId !== 'string') {
+    return { success: false, error: 'Order ID is required.' };
+  }
+
   try {
     const adminClient = createAdminClient();
     const paymentStatus = status === 'Delivered' ? 'Paid' : 'Pending';
 
     let existingOrder: Order | null = null;
 
-    if (adminClient) {
+    if (!adminClient) {
+      return { success: false, error: 'Database is not configured (SUPABASE_SERVICE_ROLE_KEY missing).' };
+    }
+
+    {
       // 1. Fetch current order to check previous status and customer email
       const { data: orderData } = await adminClient
         .from('orders')
@@ -396,7 +436,7 @@ export async function getOrderByNumberAction(orderNumber: string): Promise<Order
       return (mockOrder as Order) || null;
     }
 
-    return (data as Order) || null;
+    return data ? redactOrder(data as Order) : null;
   } catch (err) {
     console.warn('[getOrderByNumber Exception]:', err);
     return null;

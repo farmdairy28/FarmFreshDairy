@@ -1,5 +1,6 @@
 'use server';
 
+import { adminGuard } from '@/lib/auth/require-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Category } from '@/lib/types';
 import { CategorySchema } from '@/lib/validations';
@@ -16,6 +17,9 @@ function extractMissingColumn(errorMsg?: string): string | null {
 export async function saveCategoryAction(
   categoryData: Partial<Category>
 ): Promise<{ success: boolean; category?: Category; error?: string }> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
   try {
     const slug =
       categoryData.slug ||
@@ -178,13 +182,19 @@ export async function saveCategoryAction(
 export async function deleteCategoryAction(
   categoryId: string
 ): Promise<{ success: boolean; error?: string }> {
-  try {
-    deleteServerCategory(categoryId);
+  const denied = await adminGuard();
+  if (denied) return denied;
 
+  try {
     const adminClient = createAdminClient();
-    if (adminClient) {
-      await adminClient.from('categories').delete().eq('id', categoryId);
+    if (!adminClient) {
+      return { success: false, error: 'Database is not configured (SUPABASE_SERVICE_ROLE_KEY missing).' };
     }
+
+    // Products in this category become "Uncategorized" (FK is ON DELETE SET NULL); they are not deleted.
+    const { error } = await adminClient.from('categories').delete().eq('id', categoryId);
+    if (error) return { success: false, error: error.message };
+    deleteServerCategory(categoryId);
 
     try {
       revalidatePath('/', 'layout');

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Save, ArrowLeft, Upload, CheckCircle2, AlertCircle, Trash2, Plus, FolderPlus, X, Loader2 } from 'lucide-react';
 import { Product, Category } from '@/lib/types';
-import { getCategories, saveProduct } from '@/lib/supabase/api';
+import { getAdminCategoriesAction } from '@/app/actions/admin-data';
 import { uploadProductImageAction } from '@/app/actions/storage';
 import { saveProductAction } from '@/app/actions/products';
 import { saveCategoryAction } from '@/app/actions/categories';
@@ -73,9 +73,11 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
     seo_description: initialProduct?.seo_description || '',
   });
 
+  // All categories (hidden ones included, so editing a product never loses its category)
   const loadCategories = async () => {
-    const cats = await getCategories();
-    setCategories(cats);
+    const res = await getAdminCategoriesAction();
+    if (res.success) setCategories(res.data);
+    else setFormError(res.error);
   };
 
   useEffect(() => {
@@ -218,11 +220,6 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
           short_description: actionResult.product!.short_description || prev.short_description,
           full_description: actionResult.product!.full_description || prev.full_description,
         }));
-      }
-
-      // 3. Also sync local storage for client-side offline resilience
-      if (actionResult.product) {
-        await saveProduct(actionResult.product);
       }
 
       router.push('/admin/products');
@@ -488,6 +485,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+                {c.is_active === false ? ' (hidden from shop)' : ''}
               </option>
             ))}
           </select>

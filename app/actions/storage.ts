@@ -1,5 +1,6 @@
 'use server';
 
+import { adminGuard } from '@/lib/auth/require-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export interface UploadResult {
@@ -72,6 +73,9 @@ async function ensureBucketExists(adminClient: any): Promise<boolean> {
 }
 
 export async function uploadProductImageAction(formData: FormData): Promise<UploadResult> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
   const file = formData.get('file') as File;
 
   if (!file) {

@@ -1,5 +1,6 @@
 'use server';
 
+import { adminGuard } from '@/lib/auth/require-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Product } from '@/lib/types';
 import { ProductSchema } from '@/lib/validations';
@@ -52,6 +53,9 @@ async function syncProductImage(adminClient: any, productId?: string | null, pri
 export async function saveProductAction(
   productData: Partial<Product>
 ): Promise<{ success: boolean; product?: Product; error?: string }> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
   try {
     // 1. Validate inputs
     const validated = ProductSchema.safeParse(productData);
@@ -280,6 +284,9 @@ export async function saveProductAction(
 export async function deleteProductAction(
   productId: string
 ): Promise<{ success: boolean; error?: string }> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
   try {
     const cleanId = (productId || '').trim();
     if (!cleanId) {
@@ -301,6 +308,10 @@ export async function deleteProductAction(
       const serverAuthClient = createServerSupabaseClient();
       if (serverAuthClient) clients.push(serverAuthClient);
     } catch (e) { }
+
+    if (clients.length === 0) {
+      return { success: false, error: 'Database is not configured (SUPABASE_SERVICE_ROLE_KEY missing).' };
+    }
 
     let deletedSuccessfully = false;
     let lastError: string | null = null;
@@ -408,4 +419,40 @@ export async function deleteProductAction(
     console.error('Delete product action exception:', err);
     return { success: false, error: err?.message || 'Failed to delete product.' };
   }
+}
+
+/**
+ * Flips a product's visibility switches without re-saving the whole product
+ * (re-saving re-validates every field and re-writes its images).
+ */
+export async function setProductFlagsAction(
+  productId: string,
+  flags: Partial<Pick<Product, 'is_active' | 'is_featured' | 'show_on_homepage'>>
+): Promise<{ success: boolean; error?: string }> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
+  const update: Record<string, boolean | string> = {};
+  for (const key of ['is_active', 'is_featured', 'show_on_homepage'] as const) {
+    if (typeof flags[key] === 'boolean') update[key] = flags[key] as boolean;
+  }
+  if (!isValidUUID(productId) || Object.keys(update).length === 0) {
+    return { success: false, error: 'Invalid product update.' };
+  }
+  update.updated_at = new Date().toISOString();
+
+  const adminClient = createAdminClient();
+  if (!adminClient) return { success: false, error: 'Database is not configured (SUPABASE_SERVICE_ROLE_KEY missing).' };
+
+  const { data, error } = await adminClient.from('products').update(update).eq('id', productId).select().maybeSingle();
+  if (error) return { success: false, error: error.message };
+  if (!data) return { success: false, error: 'Product not found. It may have been deleted.' };
+
+  upsertServerProduct(data as Product);
+  try {
+    revalidatePath('/', 'layout');
+    revalidatePath('/products', 'page');
+    revalidatePath('/admin/products', 'page');
+  } catch {}
+  return { success: true };
 }

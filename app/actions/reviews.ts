@@ -1,9 +1,7 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { getAdminIdentity } from '@/lib/auth/require-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { isAuthorizedAdminEmail, isAuthorizedAdminUser } from '@/lib/auth/admin-auth';
 import { Testimonial } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
@@ -33,33 +31,9 @@ function isValidUUID(str?: string | null): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str.trim());
 }
 
-/**
- * Verifies that the current request has authorized administrative credentials.
- */
+/** Verifies that the current request comes from a signed-in administrator. */
 async function verifyAdminAuthorization(): Promise<boolean> {
-  // 1. Check fallback/direct admin cookie session
-  try {
-    const cookieStore = cookies();
-    const fallbackEmail = cookieStore.get('ffd_admin_session')?.value;
-    if (fallbackEmail && isAuthorizedAdminEmail(fallbackEmail)) {
-      return true;
-    }
-  } catch (e) {
-    // Cookie access error
-  }
-
-  // 2. Check Supabase Auth user session
-  try {
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser();
-    if (!error && user && isAuthorizedAdminUser(user)) {
-      return true;
-    }
-  } catch (e) {
-    // Supabase auth check error
-  }
-
-  return false;
+  return (await getAdminIdentity()) !== null;
 }
 
 /**

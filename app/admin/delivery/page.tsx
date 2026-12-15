@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Truck, MapPin, Plus } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { DeliveryRegion } from '@/lib/types';
 import { getDeliveryRegions } from '@/lib/supabase/api';
 
@@ -18,7 +18,7 @@ export default function AdminDeliveryPage() {
     <div className="space-y-6 max-w-4xl">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Delivery Coverage CMS</h2>
-        <p className="text-xs text-slate-500 font-mono">Configure delivery cities, regions, and morning &amp; evening routes</p>
+        <p className="text-xs text-slate-500 font-mono">Delivery regions and areas currently offered at checkout (read-only)</p>
       </div>
 
       <div className="space-y-6">

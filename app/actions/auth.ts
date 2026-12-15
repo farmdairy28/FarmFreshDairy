@@ -4,6 +4,35 @@ import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isAuthorizedAdminEmail, isAuthorizedAdminUser } from '@/lib/auth/admin-auth';
+import { getAdminIdentity } from '@/lib/auth/require-admin';
+import {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_MAX_AGE,
+  createSessionToken,
+  safeStringEqual,
+} from '@/lib/auth/session';
+
+/**
+ * Optional password sign-in for whitelisted admin emails, for when Supabase Auth is not
+ * set up or unreachable. Only enabled when ADMIN_PASSWORD (12+ characters) is set.
+ */
+async function tryPasswordSession(email: string, password: string): Promise<boolean> {
+  const configured = process.env.ADMIN_PASSWORD || '';
+  if (configured.length < 12 || !isAuthorizedAdminEmail(email)) return false;
+  if (!(await safeStringEqual(password, configured))) return false;
+
+  const token = await createSessionToken(email);
+  if (!token) return false; // no ADMIN_SESSION_SECRET / service role key to sign with
+
+  cookies().set(ADMIN_SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: ADMIN_SESSION_MAX_AGE,
+    path: '/',
+  });
+  return true;
+}
 
 export interface AuthResult {
   success: boolean;
@@ -28,13 +57,14 @@ export async function loginAdminAction(formData: FormData): Promise<AuthResult> 
   const isMockSupabase = !supabaseUrl || supabaseUrl.includes('your-project-id') || supabaseUrl.includes('placeholder');
 
   try {
-    const supabase = createServerSupabaseClient();
-    
+    // Without Supabase configured there is no client to create (the env vars are missing)
+    const supabase = isMockSupabase ? null : createServerSupabaseClient();
+
     // 1. Authenticate credentials against Supabase Auth
     let authUser: any = null;
     let authError: any = null;
 
-    if (!isMockSupabase) {
+    if (supabase) {
       try {
         const res = await supabase.auth.signInWithPassword({
           email,
@@ -47,24 +77,16 @@ export async function loginAdminAction(formData: FormData): Promise<AuthResult> 
       }
     }
 
-    // If Supabase is in mock mode or network failed, allow authorized admin login
-    if ((isMockSupabase || authError) && isAuthorizedAdminEmail(email)) {
-      const cookieStore = await cookies();
-      cookieStore.set('ffd_admin_session', email, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 7,
-        path: '/',
-      });
+    // Supabase not configured, or it rejected the credentials: the only alternative is the
+    // ADMIN_PASSWORD sign-in. (A whitelisted email alone is never enough to get in.)
+    if ((isMockSupabase || authError) && (await tryPasswordSession(email, password))) {
+      return { success: true, user: { id: 'admin-password-session', email, role: 'admin' } };
+    }
 
+    if (!supabase) {
       return {
-        success: true,
-        user: {
-          id: 'admin-local-master',
-          email,
-          role: 'admin',
-        },
+        success: false,
+        error: 'Supabase Auth is not configured. Set ADMIN_PASSWORD (12+ characters) to sign in without it.',
       };
     }
 
@@ -151,10 +173,12 @@ export async function loginAdminAction(formData: FormData): Promise<AuthResult> 
 
 export async function logoutAdminAction(): Promise<{ success: boolean }> {
   try {
-    const cookieStore = await cookies();
-    cookieStore.delete('ffd_admin_session');
-    const supabase = createServerSupabaseClient();
-    await supabase.auth.signOut();
+    cookies().delete(ADMIN_SESSION_COOKIE);
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+    if (url && !url.includes('your-project-id')) {
+      const supabase = createServerSupabaseClient();
+      await supabase.auth.signOut();
+    }
     return { success: true };
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
@@ -165,38 +189,6 @@ export async function logoutAdminAction(): Promise<{ success: boolean }> {
 }
 
 export async function getCurrentAdminUser() {
-  try {
-    const cookieStore = await cookies();
-    const fallbackEmail = cookieStore.get('ffd_admin_session')?.value;
-    if (fallbackEmail && isAuthorizedAdminEmail(fallbackEmail)) {
-      return { id: 'admin-local-master', email: fallbackEmail, role: 'admin' };
-    }
-
-    const supabase = createServerSupabaseClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) return null;
-
-    const userEmail = user.email?.trim().toLowerCase();
-
-    // 1. Check whitelist first
-    if (isAuthorizedAdminEmail(userEmail)) {
-      return { id: user.id, email: userEmail, role: 'admin' };
-    }
-
-    // 2. Check profile role
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    if (profile?.role?.trim().toLowerCase() === 'admin') {
-      return { id: user.id, email: userEmail, role: 'admin' };
-    }
-
-    return null;
-  } catch (err) {
-    return null;
-  }
+  const admin = await getAdminIdentity();
+  return admin ? { id: admin.id, email: admin.email, role: admin.role } : null;
 }

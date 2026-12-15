@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { isAuthorizedAdminEmail } from '@/lib/auth/admin-auth';
+import { ADMIN_SESSION_COOKIE, verifySessionToken } from '@/lib/auth/session';
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -26,9 +27,9 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    // Check if valid fallback admin session cookie is set
-    const fallbackEmail = request.cookies.get('ffd_admin_session')?.value;
-    if (fallbackEmail && isAuthorizedAdminEmail(fallbackEmail)) {
+    // Signed ADMIN_PASSWORD session (HMAC-verified; a plain email is rejected)
+    const sessionEmail = await verifySessionToken(request.cookies.get(ADMIN_SESSION_COOKIE)?.value);
+    if (sessionEmail && isAuthorizedAdminEmail(sessionEmail)) {
       return response;
     }
 

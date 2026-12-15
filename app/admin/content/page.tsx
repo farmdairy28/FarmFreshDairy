@@ -1,205 +1,181 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { FileText, Save, CheckCircle2 } from 'lucide-react';
-import { HomepageHero, HomepagePromise } from '@/lib/types';
-import { getHomepageHero, saveHomepageHero, getHomepagePromise, saveHomepagePromise } from '@/lib/supabase/api';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ExternalLink, FileText, Info, Plus, Save, Trash2 } from 'lucide-react';
+import { HomepagePromise } from '@/lib/types';
+import { getHomepagePromiseAdminAction, saveHomepagePromiseAction } from '@/app/actions/admin-data';
+import { AdminNotice, useNotice } from '@/components/admin/AdminNotice';
+
+const inputCls =
+  'w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500';
+const labelCls = 'block text-xs font-semibold text-slate-700 uppercase mb-1';
 
 export default function AdminContentPage() {
-  const [hero, setHero] = useState<HomepageHero | null>(null);
   const [promise, setPromise] = useState<HomepagePromise | null>(null);
-  const [savedMessage, setSavedMessage] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const { notice, success, error, clear } = useNotice();
 
   useEffect(() => {
-    getHomepageHero().then(setHero);
-    getHomepagePromise().then(setPromise);
+    getHomepagePromiseAdminAction().then((res) => {
+      if (res.success) setPromise(res.data);
+      else error(res.error);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSaveHero = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!hero) return;
-    setLoading(true);
-    await saveHomepageHero(hero);
-    setLoading(false);
-    setSavedMessage('Hero section updated! Changes are live on the public landing page.');
-    setTimeout(() => setSavedMessage(''), 4000);
+  const update = (patch: Partial<HomepagePromise>) => {
+    setPromise((prev) => (prev ? { ...prev, ...patch } : prev));
+    setDirty(true);
   };
 
-  const handleSavePromise = async (e: React.FormEvent) => {
+  const updateStat = (index: number, key: 'number' | 'label', value: string) => {
+    if (!promise) return;
+    update({ stats: promise.stats.map((s, i) => (i === index ? { ...s, [key]: value } : s)) });
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promise) return;
-    setLoading(true);
-    await saveHomepagePromise(promise);
-    setLoading(false);
-    setSavedMessage('Our Promise section updated! Changes are live on the public landing page.');
-    setTimeout(() => setSavedMessage(''), 4000);
+    setSaving(true);
+    const res = await saveHomepagePromiseAction(promise);
+    setSaving(false);
+    if (res.success) {
+      setPromise(res.data);
+      setDirty(false);
+      success('Saved. The "Our Promise" section on the homepage is updated.');
+    } else {
+      error(res.error);
+    }
   };
-
-  if (!hero || !promise) return <div className="p-8 text-xs text-slate-500 font-mono">Loading CMS data...</div>;
 
   return (
     <div className="space-y-8 max-w-4xl">
-      
-      {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Homepage Content CMS</h2>
-        <p className="text-xs text-slate-500 font-mono">Edit homepage copy, headings, eyebrows, and hero stats in real-time</p>
+        <h2 className="text-2xl font-bold text-slate-900">Homepage Content</h2>
+        <p className="text-xs text-slate-500 font-mono">Edit the homepage sections that are managed from the admin</p>
       </div>
 
-      {savedMessage && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          {savedMessage}
+      <AdminNotice notice={notice} onClose={clear} />
+
+      <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex gap-3">
+        <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="space-y-1">
+          <p>
+            <span className="font-semibold">Products update the homepage automatically.</span> New products appear in
+            &ldquo;New Arrivals&rdquo;, starred products in &ldquo;Featured&rdquo;, and each category gets its own row. Use the
+            Featured and Homepage switches on the Products page to control them.
+          </p>
+          <p>
+            The hero banner, Free Delivery Areas and Desi Eggs &amp; Ghee sections are written for search (SEO) and are
+            managed in the site code, so they are not editable here.
+          </p>
         </div>
+      </div>
+
+      {!promise ? (
+        <div className="p-8 text-xs text-slate-500 font-mono">Loading content…</div>
+      ) : (
+        <form onSubmit={handleSave} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+              <FileText className="w-4 h-4 text-emerald-600" />
+              &ldquo;Our Promise&rdquo; section
+            </h3>
+            <Link href="/" target="_blank" className="text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1 hover:underline">
+              View homepage <ExternalLink className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="promise-eyebrow" className={labelCls}>Eyebrow tag</label>
+              <input id="promise-eyebrow" type="text" value={promise.eyebrow} onChange={(e) => update({ eyebrow: e.target.value })} className={inputCls} />
+            </div>
+            <div>
+              <label htmlFor="promise-heading" className={labelCls}>Headline</label>
+              <input
+                id="promise-heading"
+                type="text"
+                required
+                value={promise.heading}
+                onChange={(e) => update({ heading: e.target.value })}
+                className={`${inputCls} font-bold`}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="promise-subtitle" className={labelCls}>Subtitle</label>
+            <input id="promise-subtitle" type="text" value={promise.subtitle} onChange={(e) => update({ subtitle: e.target.value })} className={inputCls} />
+          </div>
+
+          <div>
+            <label htmlFor="promise-description" className={labelCls}>Description</label>
+            <textarea
+              id="promise-description"
+              rows={3}
+              value={promise.description}
+              onChange={(e) => update({ description: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+
+          <fieldset className="space-y-2">
+            <legend className={labelCls}>Stat cards (up to 6)</legend>
+            {promise.stats.map((stat, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input
+                  aria-label={`Stat ${i + 1} number`}
+                  type="text"
+                  value={stat.number}
+                  onChange={(e) => updateStat(i, 'number', e.target.value)}
+                  placeholder="100%"
+                  className={`${inputCls} w-28 font-bold`}
+                />
+                <input
+                  aria-label={`Stat ${i + 1} label`}
+                  type="text"
+                  value={stat.label}
+                  onChange={(e) => updateStat(i, 'label', e.target.value)}
+                  placeholder="Lab tested purity"
+                  className={inputCls}
+                />
+                <button
+                  type="button"
+                  onClick={() => update({ stats: promise.stats.filter((_, j) => j !== i) })}
+                  className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
+                  aria-label={`Remove stat ${i + 1}`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+            {promise.stats.length < 6 && (
+              <button
+                type="button"
+                onClick={() => update({ stats: [...promise.stats, { number: '', label: '' }] })}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add stat
+              </button>
+            )}
+          </fieldset>
+
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="submit"
+              disabled={saving || !dirty}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs uppercase shadow-sm transition-colors disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
+            {dirty && !saving && <span className="text-[11px] text-amber-700 font-semibold">Unsaved changes</span>}
+          </div>
+        </form>
       )}
-
-      {/* Hero CMS Form */}
-      <form onSubmit={handleSaveHero} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-        <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-3 flex items-center gap-2">
-          <FileText className="w-4 h-4 text-emerald-600" />
-          1. Hero Section CMS Settings
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Eyebrow Tag
-            </label>
-            <input
-              type="text"
-              value={hero.eyebrow}
-              onChange={(e) => setHero({ ...hero, eyebrow: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Primary CTA Text
-            </label>
-            <input
-              type="text"
-              value={hero.primaryCtaText}
-              onChange={(e) => setHero({ ...hero, primaryCtaText: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-            Main Editorial Heading
-          </label>
-          <input
-            type="text"
-            value={hero.heading}
-            onChange={(e) => setHero({ ...hero, heading: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-            Hero Paragraph
-          </label>
-          <textarea
-            rows={3}
-            value={hero.description}
-            onChange={(e) => setHero({ ...hero, description: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          ></textarea>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-            Hero Image URL
-          </label>
-          <input
-            type="text"
-            value={hero.imageUrl || ''}
-            onChange={(e) => setHero({ ...hero, imageUrl: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs uppercase shadow-sm transition-colors"
-        >
-          <Save className="w-4 h-4" />
-          Update Hero Section
-        </button>
-      </form>
-
-      {/* Promise CMS Form */}
-      <form onSubmit={handleSavePromise} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-        <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-3 flex items-center gap-2">
-          <FileText className="w-4 h-4 text-emerald-600" />
-          2. Our Promise Section CMS Settings
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Eyebrow Tag
-            </label>
-            <input
-              type="text"
-              value={promise.eyebrow}
-              onChange={(e) => setPromise({ ...promise, eyebrow: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Promise Headline
-            </label>
-            <input
-              type="text"
-              value={promise.heading}
-              onChange={(e) => setPromise({ ...promise, heading: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-            Subtitle Statement
-          </label>
-          <input
-            type="text"
-            value={promise.subtitle}
-            onChange={(e) => setPromise({ ...promise, subtitle: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-            Promise Description
-          </label>
-          <textarea
-            rows={3}
-            value={promise.description}
-            onChange={(e) => setPromise({ ...promise, description: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          ></textarea>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs uppercase shadow-sm transition-colors"
-        >
-          <Save className="w-4 h-4" />
-          Update Promise Section
-        </button>
-      </form>
-
     </div>
   );
 }

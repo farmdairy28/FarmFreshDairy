@@ -1,189 +1,292 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Eye, CheckCircle2, AlertCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Eye, MessageCircle, Phone, RefreshCw, Search } from 'lucide-react';
 import { Order, OrderStatus } from '@/lib/types';
-import { getOrders } from '@/lib/supabase/api';
+import { getAdminOrdersAction } from '@/app/actions/admin-data';
 import { updateOrderStatusAction } from '@/app/actions/orders';
+import { AdminNotice, useNotice } from '@/components/admin/AdminNotice';
+
+const STATUS_OPTIONS: OrderStatus[] = ['Pending', 'Confirmed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
+
+const STATUS_STYLES: Record<string, string> = {
+  Pending: 'bg-amber-100 text-amber-900 border-amber-300',
+  Confirmed: 'bg-sky-100 text-sky-900 border-sky-300',
+  Processing: 'bg-blue-100 text-blue-900 border-blue-300',
+  'Out for Delivery': 'bg-violet-100 text-violet-900 border-violet-300',
+  Delivered: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+  Cancelled: 'bg-slate-200 text-slate-700 border-slate-300',
+};
+
+function formatDate(iso?: string) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+}
+
+/** Pakistani mobile → international digits for wa.me (03xx… → 923xx…). */
+function whatsappNumber(phone?: string) {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (digits.startsWith('92')) return digits;
+  if (digits.startsWith('0')) return `92${digits.slice(1)}`;
+  return digits;
+}
+
+function planLabel(paymentMethod?: string) {
+  const pm = (paymentMethod || '').toLowerCase();
+  if (pm.includes('monthly')) return { text: 'Monthly', cls: 'bg-amber-100 text-amber-900 border-amber-300' };
+  if (pm.includes('weekly')) return { text: 'Weekly', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+  return { text: 'Daily COD', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+}
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState('');
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | 'All'>('All');
+  const [search, setSearch] = useState('');
+  const { notice, success, error, clear } = useNotice();
 
-  const fetchOrders = async () => {
-    const data = await getOrders();
-    setOrders(data);
-  };
+  const fetchOrders = useCallback(async () => {
+    setLoading(true);
+    const res = await getAdminOrdersAction();
+    if (res.success) setOrders(res.data);
+    else error(res.error);
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
 
-  const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
-    setUpdatingId(orderId);
-    const result = await updateOrderStatusAction(orderId, newStatus);
+  const handleStatusChange = async (order: Order, newStatus: OrderStatus) => {
+    if (newStatus === order.status) return;
+    if (newStatus === 'Cancelled' && !confirm(`Cancel order ${order.order_number}?`)) return;
+
+    setUpdatingId(order.id);
+    setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: newStatus } : o)));
+    const result = await updateOrderStatusAction(order.id, newStatus);
     setUpdatingId(null);
 
     if (result.success) {
-      setSuccessMessage(`Order status updated to "${newStatus}" in database.`);
-      setTimeout(() => setSuccessMessage(''), 3500);
-      await fetchOrders();
-      if (selectedOrder && selectedOrder.id === orderId) {
-        setSelectedOrder({ ...selectedOrder, status: newStatus });
-      }
+      success(`Order ${order.order_number} marked "${newStatus}".${order.customer_email ? ' The customer has been emailed.' : ''}`);
+    } else {
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: order.status } : o)));
+      error(result.error || 'Could not update the order status.');
     }
   };
 
-  const statusOptions: OrderStatus[] = [
-    'Pending',
-    'Confirmed',
-    'Processing',
-    'Out for Delivery',
-    'Delivered',
-    'Cancelled',
-  ];
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { All: orders.length };
+    for (const s of STATUS_OPTIONS) c[s] = orders.filter((o) => o.status === s).length;
+    return c;
+  }, [orders]);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return orders.filter(
+      (o) =>
+        (statusFilter === 'All' || o.status === statusFilter) &&
+        (!q ||
+          o.order_number?.toLowerCase().includes(q) ||
+          o.customer_name?.toLowerCase().includes(q) ||
+          o.customer_phone?.replace(/\D/g, '').includes(q.replace(/\D/g, '') || '\u0000') ||
+          o.area_name?.toLowerCase().includes(q))
+    );
+  }, [orders, statusFilter, search]);
+
+  const selectedOrder = orders.find((o) => o.id === selectedId) || null;
 
   return (
     <div className="space-y-6">
-      
-      {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900">Order Management</h2>
-        <p className="text-xs text-slate-500 font-mono">Manage customer doorstep milk delivery orders</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">Order Management</h2>
+          <p className="text-xs text-slate-500 font-mono">Doorstep delivery orders, newest first</p>
+        </div>
+        <button
+          onClick={fetchOrders}
+          disabled={loading}
+          className="self-start inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
       </div>
 
-      {successMessage && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{successMessage}</span>
+      <AdminNotice notice={notice} onClose={clear} />
+
+      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter orders by status">
+          {(['All', ...STATUS_OPTIONS] as const).map((s) => (
+            <button
+              key={s}
+              role="tab"
+              aria-selected={statusFilter === s}
+              onClick={() => setStatusFilter(s)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${
+                statusFilter === s ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              {s} <span className="opacity-60 font-mono">{counts[s] ?? 0}</span>
+            </button>
+          ))}
         </div>
-      )}
+        <label className="flex items-center gap-3 border-t border-slate-100 pt-3">
+          <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Search orders</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by order #, customer name, phone or area…"
+            className="w-full text-xs text-slate-900 bg-transparent focus:outline-none"
+          />
+        </label>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Orders List Table */}
         <div className="lg:col-span-8 p-6 rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-400 uppercase font-mono">
-                  <th className="py-3 px-4 font-semibold">Order #</th>
-                  <th className="py-3 px-4 font-semibold">Customer</th>
-                  <th className="py-3 px-4 font-semibold">Area</th>
-                  <th className="py-3 px-4 font-semibold">Total</th>
-                  <th className="py-3 px-4 font-semibold">Status</th>
-                  <th className="py-3 px-4 font-semibold text-right">View</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
-                {orders.map((ord) => {
-                  const payMethod = ord.payment_method || 'Cash on Delivery';
-                  const isMonthly = payMethod.toLowerCase().includes('monthly');
-                  const isWeekly = payMethod.toLowerCase().includes('weekly');
-
-                  return (
-                    <tr key={ord.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
-                        <div>{ord.order_number}</div>
-                        {isMonthly ? (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                            👑 Monthly
+          {loading ? (
+            <div className="text-center py-12 text-slate-500 text-xs font-mono">Loading orders…</div>
+          ) : visible.length === 0 ? (
+            <div className="text-center py-12 text-slate-500 text-xs font-mono">
+              {orders.length === 0 ? 'No orders yet.' : 'No orders match this filter.'}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-400 uppercase font-mono">
+                    <th className="py-3 px-4 font-semibold">Order</th>
+                    <th className="py-3 px-4 font-semibold">Customer</th>
+                    <th className="py-3 px-4 font-semibold">Area / Slot</th>
+                    <th className="py-3 px-4 font-semibold">Total</th>
+                    <th className="py-3 px-4 font-semibold">Status</th>
+                    <th className="py-3 px-4 font-semibold text-right">View</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-medium">
+                  {visible.map((ord) => {
+                    const plan = planLabel(ord.payment_method);
+                    return (
+                      <tr
+                        key={ord.id}
+                        className={`transition-colors ${selectedId === ord.id ? 'bg-emerald-50/60' : 'hover:bg-slate-50'}`}
+                      >
+                        <td className="py-3.5 px-4">
+                          <div className="font-mono font-bold text-slate-900">{ord.order_number}</div>
+                          <div className="text-[10px] text-slate-400 font-mono">{formatDate(ord.created_at)}</div>
+                          <span className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border ${plan.cls}`}>
+                            {plan.text}
                           </span>
-                        ) : isWeekly ? (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            📅 Weekly
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-800">
+                          <div className="font-semibold">{ord.customer_name}</div>
+                          <div className="text-[10px] text-slate-400 font-mono">{ord.customer_phone}</div>
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-600">
+                          <div>{ord.area_name}</div>
+                          <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            {ord.delivery_slot === 'Evening' ? 'Evening' : 'Morning'}
                           </span>
-                        ) : (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono text-slate-500 bg-slate-100 border border-slate-200">
-                            🚚 Daily COD
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-800">
-                        <div className="font-semibold">{ord.customer_name}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">{ord.customer_phone}</div>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-600">
-                        <div>{ord.area_name}</div>
-                        <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                          {ord.delivery_slot === 'Evening' ? '🌙 Evening' : '☀️ Morning'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-900">Rs. {ord.total_amount}</td>
-                      <td className="py-3.5 px-4">
-                        <select
-                          disabled={updatingId === ord.id}
-                          value={ord.status}
-                          onChange={(e) => handleStatusChange(ord.id, e.target.value as OrderStatus)}
-                          className="px-2 py-1 rounded-lg border border-slate-300 text-[10px] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-                        >
-                          {statusOptions.map((st) => (
-                            <option key={st} value={st}>
-                              {st}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => setSelectedOrder(ord)}
-                          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-slate-900">Rs. {ord.total_amount}</td>
+                        <td className="py-3.5 px-4">
+                          <label className="sr-only" htmlFor={`status-${ord.id}`}>
+                            Status for {ord.order_number}
+                          </label>
+                          <select
+                            id={`status-${ord.id}`}
+                            disabled={updatingId === ord.id}
+                            value={ord.status}
+                            onChange={(e) => handleStatusChange(ord, e.target.value as OrderStatus)}
+                            className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 ${
+                              STATUS_STYLES[ord.status] || 'border-slate-300'
+                            }`}
+                          >
+                            {STATUS_OPTIONS.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => setSelectedId(ord.id)}
+                            className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
+                            title="View order details"
+                            aria-label={`View order ${ord.order_number}`}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
-        {/* Order Details Drawer Card */}
-        <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6 sticky top-24">
+        {/* Order details */}
+        <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5 lg:sticky lg:top-24">
           <h3 className="font-bold text-slate-900 text-base">
-            {selectedOrder ? `Order: ${selectedOrder.order_number}` : 'Select an Order'}
+            {selectedOrder ? `Order ${selectedOrder.order_number}` : 'Select an order'}
           </h3>
 
           {selectedOrder ? (
             <div className="space-y-4 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                 <div className="font-bold text-slate-900">{selectedOrder.customer_name}</div>
-                <div className="text-slate-600">{selectedOrder.customer_email}</div>
+                {selectedOrder.customer_email && <div className="text-slate-600">{selectedOrder.customer_email}</div>}
                 <div className="text-slate-600">{selectedOrder.customer_phone}</div>
                 <div className="text-slate-700 font-semibold pt-1 border-t border-slate-200 mt-1">
                   {selectedOrder.delivery_address}, {selectedOrder.area_name}
                 </div>
-                <div className="pt-0.5 flex flex-wrap gap-1.5">
+                <div className="text-[10px] text-slate-400 font-mono">Placed {formatDate(selectedOrder.created_at)}</div>
+                <div className="pt-1 flex flex-wrap gap-1.5">
                   <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    Slot: {selectedOrder.delivery_slot === 'Evening' ? '🌙 Evening Delivery' : '☀️ Morning Delivery'}
+                    {selectedOrder.delivery_slot === 'Evening' ? 'Evening delivery' : 'Morning delivery'}
                   </span>
-                  <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-mono font-bold ${
-                    (selectedOrder.payment_method || '').toLowerCase().includes('monthly')
-                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                      : (selectedOrder.payment_method || '').toLowerCase().includes('weekly')
-                      ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                      : 'bg-slate-200 text-slate-800 border border-slate-300'
-                  }`}>
+                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-slate-200 text-slate-800 border border-slate-300">
                     {selectedOrder.payment_method || 'Cash on Delivery'}
                   </span>
                 </div>
                 {selectedOrder.delivery_notes && (
-                  <div className="text-[11px] text-amber-700 italic pt-1">
-                    Note: &ldquo;{selectedOrder.delivery_notes}&rdquo;
-                  </div>
+                  <div className="text-[11px] text-amber-800 italic pt-1">Note: &ldquo;{selectedOrder.delivery_notes}&rdquo;</div>
                 )}
               </div>
 
+              {selectedOrder.customer_phone && (
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={`tel:${selectedOrder.customer_phone}`}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> Call
+                  </a>
+                  <a
+                    href={`https://wa.me/${whatsappNumber(selectedOrder.customer_phone)}?text=${encodeURIComponent(
+                      `Assalam o Alaikum ${selectedOrder.customer_name}, this is Farm Fresh Dairy about your order ${selectedOrder.order_number}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                  </a>
+                </div>
+              )}
+
               <div>
-                <h4 className="font-bold text-slate-900 uppercase text-[11px] mb-2 font-mono">
-                  Purchased Items Snapshot
-                </h4>
+                <h4 className="font-bold text-slate-900 uppercase text-[11px] mb-2 font-mono">Items</h4>
                 <div className="space-y-2 border-t border-b border-slate-200 py-3">
-                  {selectedOrder.items?.map((item, idx) => (
+                  {(selectedOrder.items || []).map((item, idx) => (
                     <div key={idx} className="flex justify-between items-center text-slate-700">
                       <div>
                         <div className="font-semibold text-slate-900">{item.product_name}</div>
@@ -203,24 +306,20 @@ export default function AdminOrdersPage() {
                   <span>Rs. {selectedOrder.subtotal}</span>
                 </div>
                 <div className="flex justify-between text-slate-500">
-                  <span>Delivery Fee:</span>
+                  <span>Delivery fee:</span>
                   <span>Rs. {selectedOrder.delivery_fee}</span>
                 </div>
                 <div className="flex justify-between text-slate-900 font-bold text-sm pt-2 border-t border-slate-200">
-                  <span>Total Amount:</span>
+                  <span>Total:</span>
                   <span className="text-emerald-600">Rs. {selectedOrder.total_amount}</span>
                 </div>
               </div>
             </div>
           ) : (
-            <p className="text-xs text-slate-500">
-              Click the eye icon next to any order in the table to view customer details and item snapshots.
-            </p>
+            <p className="text-xs text-slate-500">Click the eye icon on any order to see the customer, address and items.</p>
           )}
         </div>
-
       </div>
-
     </div>
   );
 }

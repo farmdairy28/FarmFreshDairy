@@ -9,7 +9,9 @@ import { loginAdminAction } from '@/app/actions/auth';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect') || '/admin/dashboard';
+  // Only follow redirects back into the admin area (never to another site).
+  const requested = searchParams.get('redirect') || '';
+  const redirectUrl = /^\/admin(\/|$)/.test(requested) && !requested.startsWith('/admin/login') ? requested : '/admin/dashboard';
   const urlError = searchParams.get('error');
 
   const [email, setEmail] = useState('');
