@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, LayoutGrid } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { ProductCard } from '@/components/products/ProductCard';
+import { adaptiveGridStyle } from '@/lib/ui/adaptive-grid';
 
 export interface StorefrontCategory {
   id: string;
@@ -14,6 +15,9 @@ export interface StorefrontCategory {
   href: string;
   productIds: string[];
 }
+
+// useLayoutEffect on the client (measure before paint), useEffect during server rendering
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /** Cards shown before "Show more": two full rows on wide screens (6 per row). */
 const PAGE_SIZE = 12;
@@ -54,10 +58,31 @@ export function HomeStorefront({
   const remaining = filtered.length - shown.length;
   const activeCategory = categories.find((c) => c.id === active);
 
+  // Sliding highlight behind the active filter chip
+  const chipRowRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+  useIsoLayoutEffect(() => {
+    const row = chipRowRef.current;
+    if (!row) return;
+    const measure = () => {
+      const chip = row.querySelector<HTMLElement>(`[data-chip-id="${CSS.escape(active)}"]`);
+      if (chip) setIndicator({ left: chip.offsetLeft, width: chip.offsetWidth });
+    };
+    measure();
+    // Re-measure when chip widths change (web fonts loading, resizing)
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    row.querySelectorAll('[data-chip-id]').forEach((chip) => observer.observe(chip));
+    return () => observer.disconnect();
+  }, [active, visibleCategories.length]);
+
   const selectCategory = (id: string) => {
     setActive(id);
     setLimit(PAGE_SIZE);
     setHasInteracted(true);
+    // Keep the chosen chip in view on phones, where the chip row scrolls sideways
+    const chip = chipRowRef.current?.querySelector<HTMLElement>(`[data-chip-id="${CSS.escape(id)}"]`);
+    chip?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   };
 
   return (
@@ -89,11 +114,19 @@ export function HomeStorefront({
         {/* Category filter chips (scroll sideways on phones) */}
         {visibleCategories.length > 0 && (
           <div
+            ref={chipRowRef}
             role="group"
             aria-label="Filter products by category"
-            className="flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 mb-3 sm:mb-4"
+            className="relative flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 mb-3 sm:mb-4"
           >
-            <FilterChip active={active === 'all'} onClick={() => selectCategory('all')} label="All" count={products.length}>
+            {indicator && (
+              <span
+                className="absolute top-0 left-0 h-9 rounded-full bg-farm-800 shadow-[0_8px_20px_-6px_rgba(8,72,36,0.55)] transition-[transform,width] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] pointer-events-none"
+                style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }}
+                aria-hidden="true"
+              ></span>
+            )}
+            <FilterChip id="all" sliding={Boolean(indicator)} active={active === 'all'} onClick={() => selectCategory('all')} label="All" count={products.length}>
               <span className="w-6 h-6 rounded-full bg-farm-100 text-farm-800 flex items-center justify-center" aria-hidden="true">
                 <LayoutGrid className="w-3.5 h-3.5" />
               </span>
@@ -101,6 +134,8 @@ export function HomeStorefront({
             {visibleCategories.map((category) => (
               <FilterChip
                 key={category.id}
+                id={category.id}
+                sliding={Boolean(indicator)}
                 active={active === category.id}
                 onClick={() => selectCategory(category.id)}
                 label={category.name}
@@ -128,7 +163,12 @@ export function HomeStorefront({
           </div>
         ) : (
           <>
-            <ul key={active} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+            {/* Columns follow the product count: 3 products fill the row, more products add columns (up to ~6) */}
+            <ul
+              key={active}
+              className="grid gap-[var(--grid-gap)] [--grid-gap:0.75rem] sm:[--grid-gap:1rem] [--card-min:9.25rem] sm:[--card-min:10.5rem] lg:[--card-min:11.25rem]"
+              style={adaptiveGridStyle(products.length)}
+            >
               {shown.map((product, i) => (
                 <li
                   key={product.id}
@@ -167,12 +207,17 @@ export function HomeStorefront({
 }
 
 function FilterChip({
+  id,
+  sliding,
   active,
   onClick,
   label,
   count,
   children,
 }: {
+  id: string;
+  /** The sliding highlight is drawn behind the chips, so the active chip stays see-through. */
+  sliding: boolean;
   active: boolean;
   onClick: () => void;
   label: string;
@@ -182,11 +227,14 @@ function FilterChip({
   return (
     <button
       type="button"
+      data-chip-id={id}
       aria-pressed={active}
       onClick={onClick}
-      className={`shrink-0 inline-flex items-center gap-2 pl-1.5 pr-3.5 h-9 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-300 active:scale-95 ${
+      className={`relative z-[1] shrink-0 inline-flex items-center gap-2 pl-1.5 pr-3.5 h-9 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-300 active:scale-95 ${
         active
-          ? 'bg-farm-800 border-farm-800 text-white shadow-md'
+          ? sliding
+            ? 'bg-transparent border-transparent text-white'
+            : 'bg-farm-800 border-farm-800 text-white shadow-md'
           : 'bg-white border-earth-200 text-earth-800 hover:border-farm-400 hover:text-farm-900 hover:-translate-y-0.5'
       }`}
     >

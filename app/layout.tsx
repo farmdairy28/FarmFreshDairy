@@ -97,6 +97,10 @@ export default function RootLayout({
   return (
     <html lang="en-PK" className={`scroll-smooth ${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen flex flex-col antialiased font-sans bg-cream-100 text-earth-900 selection:bg-farm-600 selection:text-white">
+        {/* Without JavaScript, product photos must not stay in their "loading" blur */}
+        <noscript>
+          <style>{'.img-reveal{filter:none!important}.img-shimmer{animation:none!important;background-image:none!important}'}</style>
+        </noscript>
         <CartProvider>
           <JsonLd />
           <Header />

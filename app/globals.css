@@ -222,6 +222,55 @@
 .toast-in { animation: toast-in 0.4s var(--ease-spring) both; }
 .toast-progress { transform-origin: left; animation: toast-progress var(--toast-ms, 3500ms) linear both; }
 
+/* Cart quantity: the new number rolls in from below (more) or above (fewer) */
+@keyframes roll-up {
+  from { transform: translate3d(0, 85%, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes roll-down {
+  from { transform: translate3d(0, -85%, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.roll-up { animation: roll-up 0.32s var(--ease-out-expo) both; }
+.roll-down { animation: roll-down 0.32s var(--ease-out-expo) both; }
+
+/* 3D tilt + light glare that follows the mouse on product cards (mouse only; see TiltCard) */
+.tilt {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.tilt.is-tilting { transition: transform 0.15s ease-out; }
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 48%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.45s ease;
+}
+.tilt.is-tilting .tilt-glare { opacity: 1; }
+@media (hover: none) {
+  .tilt { transform: none; }
+  .tilt-glare { display: none; }
+}
+
+/* Product photos: shimmer while loading, then sharpen in from a soft blur */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.img-shimmer {
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.img-reveal { transition: filter 0.8s var(--ease-out-expo), opacity 0.6s ease, transform 0.9s var(--ease-out-expo); }
+.img-reveal[data-loaded='false'] { filter: blur(14px) saturate(0.7); }
+
 /* Order-confirmed badge: the circle pops in and two rings burst outwards */
 @keyframes success-ring {
   0% { transform: scale(0.8); opacity: 0.6; }

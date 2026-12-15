@@ -131,6 +131,7 @@ export function Header() {
               {/* Cart Button */}
               <button
                 onClick={() => setIsCartOpen(true)}
+                data-cart-target
                 className="relative p-2.5 rounded-full text-earth-800 hover:bg-farm-100 transition-colors"
                 aria-label="View Shopping Cart"
               >

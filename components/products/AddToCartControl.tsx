@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Minus, Plus, ShoppingBag } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { useCart } from '@/lib/context/cart-context';
+import { flyToCart, spawnRipple } from '@/lib/motion/effects';
 
 /**
  * One-tap add to cart, the way grocery / e-commerce stores do it:
@@ -25,6 +26,13 @@ export function AddToCartControl({
   const { items, addToCart, updateQuantity } = useCart();
   const quantity = items.find((item) => item.product.id === product.id)?.quantity ?? 0;
 
+  // Direction of the last change, so the number rolls up (more) or down (fewer)
+  const previous = useRef(quantity);
+  const direction = quantity >= previous.current ? 'up' : 'down';
+  useEffect(() => {
+    previous.current = quantity;
+  }, [quantity]);
+
   const isSmall = size === 'sm';
   const height = isSmall ? 'h-9' : 'h-10';
 
@@ -32,9 +40,11 @@ export function AddToCartControl({
     return (
       <button
         type="button"
+        onPointerDown={spawnRipple}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          flyToCart(e.currentTarget);
           addToCart(product, 1, { openDrawer: false });
         }}
         className={`sheen group/add inline-flex items-center justify-center gap-1.5 ${height} ${
@@ -69,26 +79,31 @@ export function AddToCartControl({
     >
       <button
         type="button"
+        onPointerDown={spawnRipple}
         onClick={() => updateQuantity(product.id, quantity - 1)}
-        className={`${height} ${isSmall ? 'w-8' : 'w-9'} flex items-center justify-center hover:bg-farm-800 active:scale-90 transition-all duration-200`}
+        className={`${height} ${isSmall ? 'w-8' : 'w-9'} relative overflow-hidden flex items-center justify-center hover:bg-farm-800 active:scale-90 transition-all duration-200`}
         aria-label={quantity === 1 ? `Remove ${product.name} from cart` : `Decrease ${product.name} quantity`}
       >
-        <Minus className="w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />
+        <Minus className="relative z-[1] w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />
       </button>
       <span
         key={quantity}
-        className={`value-bump ${isSmall ? 'min-w-[1.5rem]' : 'min-w-[1.75rem]'} text-center font-mono font-bold text-sm tabular-nums`}
+        className={`${direction === 'up' ? 'roll-up' : 'roll-down'} inline-block ${isSmall ? 'min-w-[1.5rem]' : 'min-w-[1.75rem]'} text-center font-mono font-bold text-sm tabular-nums`}
         aria-live="polite"
       >
         {quantity}
       </span>
       <button
         type="button"
-        onClick={() => updateQuantity(product.id, quantity + 1)}
-        className={`${height} ${isSmall ? 'w-8' : 'w-9'} flex items-center justify-center hover:bg-farm-800 active:scale-90 transition-all duration-200`}
+        onPointerDown={spawnRipple}
+        onClick={(e) => {
+          flyToCart(e.currentTarget);
+          updateQuantity(product.id, quantity + 1);
+        }}
+        className={`${height} ${isSmall ? 'w-8' : 'w-9'} relative overflow-hidden flex items-center justify-center hover:bg-farm-800 active:scale-90 transition-all duration-200`}
         aria-label={`Increase ${product.name} quantity`}
       >
-        <Plus className="w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />
+        <Plus className="relative z-[1] w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />
       </button>
     </div>
   );

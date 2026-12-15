@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Sparkles } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { AddToCartControl } from './AddToCartControl';
+import { TiltCard } from '@/components/motion/TiltCard';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80';
 
@@ -26,6 +27,8 @@ export function ProductCard({
   isNew?: boolean;
   compact?: boolean;
 }) {
+  // Photo sharpens in from a soft blur once loaded (shimmer behind it until then)
+  const [imageLoaded, setImageLoaded] = useState(false);
   const hasDiscount = Boolean(product.compare_at_price && product.compare_at_price > product.price);
   const discountDiff = hasDiscount ? (product.compare_at_price as number) - product.price : null;
   const href = `/products/${product.slug}`;
@@ -33,15 +36,23 @@ export function ProductCard({
 
   if (compact) {
     return (
-      <div className="group h-full rounded-2xl bg-white border border-farm-200/90 hover:border-farm-400 shadow-xs hover:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.28)] hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col">
+      <TiltCard className="h-full rounded-2xl">
+      <div data-product-card className="group h-full rounded-2xl bg-white border border-farm-200/90 hover:border-farm-400 shadow-xs hover:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.28)] hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col">
         <div className="relative">
-          <Link href={href} className="sheen block relative aspect-square sm:aspect-[4/3] bg-earth-100 overflow-hidden" tabIndex={-1} aria-hidden="true">
+          <Link
+            href={href}
+            className={`sheen block relative aspect-square sm:aspect-[4/3] sm:max-h-[19rem] bg-earth-100 overflow-hidden ${imageLoaded ? '' : 'img-shimmer'}`}
+            tabIndex={-1}
+            aria-hidden="true"
+          >
             <Image
               src={product.primary_image || FALLBACK_IMAGE}
               alt={alt}
               fill
               priority={priority}
-              className="object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+              onLoad={() => setImageLoaded(true)}
+              data-loaded={imageLoaded}
+              className="img-reveal object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
               sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 210px"
             />
           </Link>
@@ -82,20 +93,24 @@ export function ProductCard({
           </div>
         </div>
       </div>
+      </TiltCard>
     );
   }
 
   return (
-    <div className="group rounded-3xl bg-white border border-farm-200/90 hover:border-farm-400 shadow-soft hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.22)] hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col justify-between h-full">
+    <TiltCard className="h-full rounded-3xl" maxTilt={4}>
+    <div data-product-card className="group rounded-3xl bg-white border border-farm-200/90 hover:border-farm-400 shadow-soft hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.22)] hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col justify-between h-full">
       <div className="flex flex-col flex-1">
         {/* Product Image Link */}
-        <Link href={href} className="sheen block relative aspect-[4/3] bg-earth-100 overflow-hidden">
+        <Link href={href} className={`sheen block relative aspect-[4/3] max-h-[22rem] bg-earth-100 overflow-hidden ${imageLoaded ? '' : 'img-shimmer'}`}>
           <Image
             src={product.primary_image || FALLBACK_IMAGE}
             alt={alt}
             fill
             priority={priority}
-            className="object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+            onLoad={() => setImageLoaded(true)}
+            data-loaded={imageLoaded}
+            className="img-reveal object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <span className="absolute inset-0 bg-gradient-to-t from-farm-950/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" aria-hidden="true"></span>
@@ -159,5 +174,6 @@ export function ProductCard({
         <AddToCartControl product={product} />
       </div>
     </div>
+    </TiltCard>
   );
 }

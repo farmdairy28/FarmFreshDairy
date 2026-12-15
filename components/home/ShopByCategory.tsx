@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { CategoryGroup, isHomepageEligible } from '@/lib/marketplace';
 import { ProductCard } from '@/components/products/ProductCard';
+import { adaptiveGridStyle } from '@/lib/ui/adaptive-grid';
 import { SectionHeading } from './SectionHeading';
 
 const PRODUCTS_PER_CATEGORY = 4;
@@ -60,7 +61,7 @@ export function ShopByCategory({
                 </Link>
               </div>
 
-              <ul className="reveal-row flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pt-2 pb-3 sm:pb-0 scrollbar-none">
+              <ul className="reveal-row flex sm:grid [--grid-gap:1.25rem] lg:[--grid-gap:1.5rem] sm:[--card-min:15rem] lg:[--card-min:15.5rem] gap-[var(--grid-gap)] overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pt-2 pb-3 sm:pb-0 scrollbar-none" style={adaptiveGridStyle(shown.length)}>
                 {shown.map((product, i) => (
                   <li
                     key={product.id}
