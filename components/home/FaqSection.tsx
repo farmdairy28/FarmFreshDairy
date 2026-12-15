@@ -40,7 +40,7 @@ export function FaqSection({
   };
 
   return (
-    <section id={id} className="py-20 bg-cream-100 border-t border-earth-200/80 scroll-mt-28">
+    <section id={id} className="skin skin-mint py-20 border-t border-earth-200/80 scroll-mt-28">
       {/* Schema.org FAQPage Structured Data */}
       {includeSchema && (
         <script

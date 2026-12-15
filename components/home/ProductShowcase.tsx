@@ -19,7 +19,7 @@ export function ProductShowcase({
   products,
   action = { href: '/products', label: 'View all products' },
   emptyMessage,
-  className = 'bg-cream-100',
+  className = 'skin-pearl',
   newIds,
   badge,
   decorated = false,
@@ -48,7 +48,7 @@ export function ProductShowcase({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`relative py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28 overflow-hidden ${className}`}
+      className={`skin py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28 ${className}`}
     >
       {decorated && (
         <>

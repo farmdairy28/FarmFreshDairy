@@ -5,7 +5,7 @@ import { HomepagePromise } from '@/lib/types';
 
 export function OurPromise({ data }: { data: HomepagePromise }) {
   return (
-    <section className="py-24 bg-cream-200/60 border-y border-earth-200/70">
+    <section className="skin skin-pearl skin-dots py-24 border-y border-earth-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           

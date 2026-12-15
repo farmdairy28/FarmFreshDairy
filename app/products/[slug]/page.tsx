@@ -71,7 +71,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
   ];
 
   return (
-    <div className="pt-32 pb-24 bg-cream-100 min-h-screen">
+    <div className="skin skin-page pt-32 pb-24 min-h-screen">
       {/* Schema.org Product & Breadcrumb Structured Data */}
       <ProductJsonLd product={product} />
 

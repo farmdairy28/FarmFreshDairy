@@ -92,7 +92,7 @@ export default async function CityPage({ params }: { params: { city: string } })
   ];
 
   return (
-    <div className="bg-cream-100">
+    <div className="skin skin-page">
       <JsonLdScript data={serviceSchema} />
 
       <section className="pt-36 pb-16 bg-gradient-to-b from-farm-50 via-white to-cream-100">
@@ -166,7 +166,7 @@ export default async function CityPage({ params }: { params: { city: string } })
       />
 
       {/* Areas served, linking to the detailed area pages */}
-      <section aria-labelledby="areas-served" className="py-20 bg-white border-t border-earth-200/70">
+      <section aria-labelledby="areas-served" className="skin skin-mint skin-dots py-20 border-t border-earth-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div data-reveal="blur">
           <h2 id="areas-served" className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-earth-900 mb-3">

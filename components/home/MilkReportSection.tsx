@@ -81,7 +81,7 @@ export function MilkReportSection() {
   ];
 
   return (
-    <section id="milk-report" className="relative py-24 bg-gradient-to-b from-farm-100 via-white to-farm-100/60 border-t border-farm-200/80 overflow-hidden">
+    <section id="milk-report" className="skin skin-sky skin-drift py-24 border-t border-farm-200/80">
       {/* Decorative Sky Blue Splash Circles */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-farm-400/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20"></div>

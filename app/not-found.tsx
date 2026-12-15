@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="relative overflow-hidden pt-40 pb-24 bg-cream-100 min-h-[70vh]">
+    <div className="skin skin-page pt-40 pb-24 min-h-[70vh]">
       <div className="animate-drift absolute -top-10 left-[10%] w-80 h-80 rounded-full bg-farm-200/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
       <div className="animate-drift-slow absolute bottom-0 right-[8%] w-72 h-72 rounded-full bg-brand-yellow/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
 

@@ -17,7 +17,7 @@ export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
   const marqueeItems = [...displayReviews, ...displayReviews, ...displayReviews];
 
   return (
-    <section className="py-20 bg-gradient-to-b from-cream-50 via-white to-cream-100 border-t border-earth-200 overflow-hidden relative min-h-[500px]">
+    <section className="skin skin-butter py-20 border-t border-earth-200 min-h-[500px]">
       
       {/* Section Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">

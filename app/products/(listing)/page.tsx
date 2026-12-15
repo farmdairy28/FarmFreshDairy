@@ -96,7 +96,7 @@ export default async function ProductsPage({
     : null;
 
   return (
-    <div className="pt-36 pb-24 bg-cream-100 min-h-screen">
+    <div className="skin skin-page pt-36 pb-24 min-h-screen">
       {listSchema && <JsonLdScript data={listSchema} />}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Breadcrumbs

@@ -87,7 +87,7 @@ export function HomeStorefront({
   };
 
   return (
-    <section id="shop" aria-labelledby="shop-heading" className="relative pt-4 sm:pt-5 pb-12 sm:pb-16 bg-cream-100 scroll-mt-28">
+    <section id="shop" aria-labelledby="shop-heading" className="relative pt-4 sm:pt-5 pb-12 sm:pb-16 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title row */}
         <div className="flex items-end justify-between gap-4 mb-3">

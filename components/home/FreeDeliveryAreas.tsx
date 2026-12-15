@@ -20,7 +20,7 @@ export function FreeDeliveryAreas() {
     <section
       id="free-delivery"
       aria-labelledby="free-delivery-heading"
-      className="relative py-20 md:py-24 bg-gradient-to-b from-white via-farm-50/60 to-white border-t border-earth-200/70 scroll-mt-28 overflow-hidden"
+      className="skin skin-mint skin-dots py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28"
     >
       <div className="absolute -top-20 left-1/3 w-[30rem] h-[30rem] rounded-full bg-emerald-200/25 blur-3xl pointer-events-none animate-drift-slow" aria-hidden="true"></div>
 

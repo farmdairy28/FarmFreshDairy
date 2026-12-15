@@ -100,15 +100,18 @@ export default async function HomePage() {
   return (
     <div className="space-y-0">
       {/* A. Compact hero banner: SEO heading + trust points, kept short so products show without scrolling */}
-      <HeroSection categoryGroups={categoryGroups} />
+      {/* Hero and storefront share one soft meadow background */}
+      <div className="skin skin-meadow skin-drift">
+        <HeroSection categoryGroups={categoryGroups} />
 
-      {/* B. Storefront: products with one-tap Add to cart on the first screen, category filters, newest first */}
-      <HomeStorefront
-        products={storefrontProducts}
-        categories={storefrontCategories}
-        newIds={Array.from(newIds)}
-        totalCount={storefrontProducts.length}
-      />
+        {/* B. Storefront: products with one-tap Add to cart on the first screen, category filters, newest first */}
+        <HomeStorefront
+          products={storefrontProducts}
+          categories={storefrontCategories}
+          newIds={Array.from(newIds)}
+          totalCount={storefrontProducts.length}
+        />
+      </div>
 
       <BrandMarquee />
 
@@ -139,7 +142,7 @@ export default async function HomePage() {
         description="The products our customers order most, across the whole marketplace."
         products={bestSellers}
         newIds={newIds}
-        className="bg-cream-200/60"
+        className="skin-butter skin-dots"
       />
 
       {/* G. Why Choose Us */}

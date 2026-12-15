@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function CheckoutSuccessPage() {
   return (
-    <div className="pt-32 pb-24 bg-cream-100 min-h-screen">
+    <div className="skin skin-page pt-32 pb-24 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Suspense
           fallback={

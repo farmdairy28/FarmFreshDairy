@@ -48,7 +48,7 @@ export default async function ProcessPage() {
   const steps = await getProcessSteps();
 
   return (
-    <div className="pt-36 pb-24 bg-cream-100">
+    <div className="skin skin-page pt-36 pb-24">
       
       {/* Page Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 text-center">

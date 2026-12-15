@@ -41,7 +41,7 @@ export function HeroSection({ categoryGroups }: { categoryGroups: CategoryGroup[
   ];
 
   return (
-    <section className="relative pt-[5.75rem] bg-cream-100">
+    <section className="relative pt-[5.75rem]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-farm-950 via-farm-900 to-farm-700 text-white shadow-float lg:grid lg:grid-cols-12 lg:min-h-[12.5rem]">
           {/* Decorative glows */}

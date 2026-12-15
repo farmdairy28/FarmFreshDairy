@@ -460,3 +460,107 @@
   .shine-words .word > span { color: #FFD200; background: none; }
   [data-parallax] { transform: none !important; }
 }
+
+/* ==========================================================================
+   Background skins: soft mesh gradients in the brand palette (meadow green,
+   sunshine yellow, milk white). Warm and cool skins alternate down the page.
+   Usage: className="skin skin-butter" (+ optional skin-dots / skin-drift).
+   The gradient lives on ::before behind the content, so nothing else changes.
+   ========================================================================== */
+/* No isolation / z-index on .skin itself: that would trap fixed popups inside the page under the header.
+   The gradient layers sit at z-index -1 in the root context; skinned sections keep a transparent background. */
+.skin { position: relative; overflow: hidden; }
+@supports (overflow: clip) { .skin { overflow: clip; } }
+.skin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--skin-base, #F8FAF8);
+  background-image: var(--skin-mesh);
+}
+/* Slowly drifting gradient (compositor-only transform on an oversized layer) */
+.skin-drift::before { inset: -12%; animation: skin-drift 26s ease-in-out infinite alternate; will-change: transform; }
+@keyframes skin-drift {
+  0% { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(2%, 3%, 0) rotate(2deg) scale(1.04); }
+  100% { transform: translate3d(3%, -3%, 0) rotate(-1.5deg) scale(1.02); }
+}
+/* Fine dot texture that fades out towards the middle */
+.skin-dots::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(11, 83, 44, 0.11) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 35%, #000 100%);
+}
+
+/* Fresh meadow: mint + sunshine (hero and storefront) */
+.skin-meadow {
+  --skin-base: #F4FBF6;
+  --skin-mesh:
+    radial-gradient(ellipse 55% 60% at 4% 0%, rgba(134, 239, 172, 0.42), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 96% 6%, rgba(255, 210, 0, 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 70% 100%, rgba(187, 247, 208, 0.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 85%, rgba(255, 236, 153, 0.22), transparent 70%);
+}
+/* Warm butter: golden ghee and egg-yolk tones */
+.skin-butter {
+  --skin-base: #FFFCF2;
+  --skin-mesh:
+    radial-gradient(ellipse 50% 55% at 0% 0%, rgba(255, 210, 0, 0.24), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 100% 40%, rgba(245, 158, 11, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 35% 100%, rgba(254, 243, 199, 0.95), transparent 70%),
+    radial-gradient(ellipse 35% 35% at 85% 95%, rgba(187, 247, 208, 0.35), transparent 70%);
+}
+/* Cool mint: fresh green pastures */
+.skin-mint {
+  --skin-base: #F1FBF5;
+  --skin-mesh:
+    radial-gradient(ellipse 50% 55% at 100% 0%, rgba(74, 222, 128, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 0% 100%, rgba(187, 247, 208, 0.7), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 55% 45%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(ellipse 30% 30% at 10% 15%, rgba(255, 210, 0, 0.1), transparent 70%);
+}
+/* Milky sky: white milk with a hint of royal blue */
+.skin-sky {
+  --skin-base: #F6FAFE;
+  --skin-mesh:
+    radial-gradient(ellipse 50% 55% at 0% 0%, rgba(13, 82, 160, 0.09), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 100% 100%, rgba(187, 247, 208, 0.55), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 85% 10%, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(ellipse 35% 35% at 20% 90%, rgba(13, 82, 160, 0.05), transparent 70%);
+}
+/* Pearl: bright white with a faint glow in two corners */
+.skin-pearl {
+  --skin-base: #FFFFFF;
+  --skin-mesh:
+    radial-gradient(ellipse 45% 50% at 100% 0%, rgba(255, 210, 0, 0.12), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 0% 100%, rgba(34, 197, 94, 0.1), transparent 70%);
+}
+/* Inner pages: a soft meadow glow at the top that settles into plain cream */
+.skin-page {
+  --skin-base: #F8FAF8;
+  --skin-mesh:
+    radial-gradient(ellipse 60% 420px at 0% 0%, rgba(134, 239, 172, 0.4), transparent 72%),
+    radial-gradient(ellipse 50% 380px at 100% 0%, rgba(255, 210, 0, 0.17), transparent 72%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(187, 247, 208, 0.35), transparent 70%);
+}
+/* Dark aurora: deep farm green with glowing light (final CTA, footer) */
+.skin-aurora {
+  --skin-base: #052E16;
+  --skin-mesh:
+    radial-gradient(ellipse 50% 60% at 0% 0%, rgba(21, 128, 61, 0.55), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 100% 20%, rgba(255, 210, 0, 0.13), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 60% 100%, rgba(34, 197, 94, 0.22), transparent 70%),
+    linear-gradient(160deg, #084824 0%, #032612 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-drift::before { animation: none; }
+}

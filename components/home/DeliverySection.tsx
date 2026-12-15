@@ -24,7 +24,7 @@ export function DeliverySection({
   const activeRegion = regions.find((r) => r.id === selectedRegionId) || regions[0];
 
   return (
-    <section id="delivery" className="py-20 md:py-28 bg-cream-50">
+    <section id="delivery" className="skin skin-mint skin-drift py-20 md:py-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Title */}

@@ -49,7 +49,7 @@ export default async function AboutPage() {
   const farmValues = await getFarmValues();
 
   return (
-    <div className="pt-32 pb-24 bg-cream-100">
+    <div className="skin skin-page pt-32 pb-24">
       
       {/* Header Banner */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">

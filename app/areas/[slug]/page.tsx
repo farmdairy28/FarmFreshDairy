@@ -85,7 +85,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
   const otherAreas = DELIVERY_AREAS.filter((a) => a.slug !== area.slug);
 
   return (
-    <div className="pt-32 pb-24 bg-cream-100 min-h-screen">
+    <div className="skin skin-page pt-32 pb-24 min-h-screen">
       {/* Schema.org Breadcrumb & Service Schemas */}
       <JsonLdScript data={serviceSchema} />
 

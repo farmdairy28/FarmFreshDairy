@@ -59,7 +59,7 @@ export function DesiEggsGheeSpotlight({ categoryGroups }: { categoryGroups: Cate
     <section
       id="desi-eggs-ghee"
       aria-labelledby="desi-eggs-ghee-heading"
-      className="relative py-20 md:py-28 bg-gradient-to-b from-white via-gold-100/30 to-white border-t border-earth-200/70 scroll-mt-28 overflow-hidden"
+      className="skin skin-butter skin-drift py-20 md:py-28 border-t border-earth-200/70 scroll-mt-28"
     >
       <div className="absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-gold-100/70 blur-3xl pointer-events-none animate-drift" aria-hidden="true"></div>
 

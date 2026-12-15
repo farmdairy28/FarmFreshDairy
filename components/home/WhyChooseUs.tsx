@@ -33,7 +33,7 @@ const reasons: Array<{ icon: LucideIcon; title: string; description: string }> =
 
 export function WhyChooseUs() {
   return (
-    <section id="why-choose-us" className="py-20 md:py-28 bg-white border-t border-earth-200/70">
+    <section id="why-choose-us" className="skin skin-pearl skin-dots py-20 md:py-28 border-t border-earth-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
 
