@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Layers, Plus, Save, Edit, Trash2, Eye, EyeOff, RefreshCw, X, AlertCircle, CheckCircle2, ArrowRight, Package } from 'lucide-react';
 import { Category } from '@/lib/types';
 import Link from 'next/link';
-import { getAdminCategoriesAction, getAdminProductsAction } from '@/app/actions/admin-data';
+import { adminLoad, useReloadOnReturn } from '@/lib/admin/load';
 import { saveCategoryAction, deleteCategoryAction } from '@/app/actions/categories';
 
 export default function AdminCategoriesPage() {
@@ -28,7 +28,7 @@ export default function AdminCategoriesPage() {
 
   const fetchCats = async () => {
     setFetching(true);
-    const [res, productsRes] = await Promise.all([getAdminCategoriesAction(), getAdminProductsAction()]);
+    const { categories: res, products: productsRes } = await adminLoad(['categories', 'products']);
     if (res.success) setCategories(res.data);
     else setErrorMessage(res.error);
     if (productsRes.success) {
@@ -49,6 +49,7 @@ export default function AdminCategoriesPage() {
   useEffect(() => {
     fetchCats();
   }, []);
+  useReloadOnReturn(fetchCats);
 
   const handleNameChange = (val: string) => {
     setName(val);

@@ -23,8 +23,8 @@ import {
   deleteReviewAction,
   toggleReviewStatusAction,
   submitReviewAction,
-  getAdminReviewsAction,
 } from '@/app/actions/reviews';
+import { adminLoad, useReloadOnReturn } from '@/lib/admin/load';
 
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<Testimonial[]>([]);
@@ -47,7 +47,7 @@ export default function AdminReviewsPage() {
   const fetchReviews = async () => {
     setLoading(true);
     try {
-      const res = await getAdminReviewsAction();
+      const { reviews: res } = await adminLoad(['reviews']);
       if (res.success) {
         setReviews(res.data);
       } else {
@@ -64,6 +64,7 @@ export default function AdminReviewsPage() {
   useEffect(() => {
     fetchReviews();
   }, []);
+  useReloadOnReturn(fetchReviews);
 
   const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();

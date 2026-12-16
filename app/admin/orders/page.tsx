@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, MessageCircle, Phone, RefreshCw, Search } from 'lucide-react';
+import { AlertTriangle, Eye, MessageCircle, Phone, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { Order, OrderStatus } from '@/lib/types';
-import { getAdminOrdersAction } from '@/app/actions/admin-data';
-import { updateOrderStatusAction } from '@/app/actions/orders';
+import { adminLoad, useReloadOnReturn } from '@/lib/admin/load';
+import { deleteOrderAction, updateOrderStatusAction } from '@/app/actions/orders';
 import { AdminNotice, useNotice } from '@/components/admin/AdminNotice';
 
 const STATUS_OPTIONS: OrderStatus[] = ['Pending', 'Confirmed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'];
@@ -46,11 +46,13 @@ export default function AdminOrdersPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'All'>('All');
   const [search, setSearch] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<Order | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const { notice, success, error, clear } = useNotice();
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
-    const res = await getAdminOrdersAction();
+    const { orders: res } = await adminLoad(['orders']);
     if (res.success) setOrders(res.data);
     else error(res.error);
     setLoading(false);
@@ -60,6 +62,7 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
+  useReloadOnReturn(fetchOrders);
 
   const handleStatusChange = async (order: Order, newStatus: OrderStatus) => {
     if (newStatus === order.status) return;
@@ -77,6 +80,32 @@ export default function AdminOrdersPage() {
       error(result.error || 'Could not update the order status.');
     }
   };
+
+  const confirmDelete = async () => {
+    const order = pendingDelete;
+    if (!order) return;
+    setDeletingId(order.id);
+    const result = await deleteOrderAction(order.id);
+    setDeletingId(null);
+    setPendingDelete(null);
+    if (result.success) {
+      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      if (selectedId === order.id) setSelectedId(null);
+      success(`Order ${order.order_number} was deleted.`);
+    } else {
+      error(result.error || `Could not delete order ${order.order_number}.`);
+    }
+  };
+
+  // Close the delete dialog with Escape
+  useEffect(() => {
+    if (!pendingDelete) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !deletingId) setPendingDelete(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pendingDelete, deletingId]);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { All: orders.length };
@@ -165,7 +194,7 @@ export default function AdminOrdersPage() {
                     <th className="py-3 px-4 font-semibold">Area / Slot</th>
                     <th className="py-3 px-4 font-semibold">Total</th>
                     <th className="py-3 px-4 font-semibold">Status</th>
-                    <th className="py-3 px-4 font-semibold text-right">View</th>
+                    <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -214,7 +243,7 @@ export default function AdminOrdersPage() {
                             ))}
                           </select>
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
                             onClick={() => setSelectedId(ord.id)}
                             className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
@@ -222,6 +251,15 @@ export default function AdminOrdersPage() {
                             aria-label={`View order ${ord.order_number}`}
                           >
                             <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => setPendingDelete(ord)}
+                            disabled={deletingId === ord.id}
+                            className="ml-1 p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50"
+                            title="Delete order"
+                            aria-label={`Delete order ${ord.order_number}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </td>
                       </tr>
@@ -314,12 +352,87 @@ export default function AdminOrdersPage() {
                   <span className="text-emerald-600">Rs. {selectedOrder.total_amount}</span>
                 </div>
               </div>
+
+              <button
+                onClick={() => setPendingDelete(selectedOrder)}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-semibold transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete order
+              </button>
             </div>
           ) : (
             <p className="text-xs text-slate-500">Click the eye icon on any order to see the customer, address and items.</p>
           )}
         </div>
       </div>
+
+      {pendingDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50"
+          onClick={() => !deletingId && setPendingDelete(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-order-title"
+            aria-describedby="delete-order-desc"
+            className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3 p-5">
+              <div className="h-10 w-10 shrink-0 rounded-full bg-red-50 text-red-600 grid place-items-center">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 id="delete-order-title" className="text-base font-bold text-slate-900">
+                  Delete order {pendingDelete.order_number}?
+                </h3>
+                <p id="delete-order-desc" className="mt-1 text-sm text-slate-600">
+                  This permanently removes the order and its items. It cannot be undone. The customer is not notified.
+                </p>
+                <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 space-y-0.5">
+                  <div className="font-semibold text-slate-900">{pendingDelete.customer_name}</div>
+                  <div>{pendingDelete.customer_phone}</div>
+                  <div>
+                    {pendingDelete.area_name} &middot; Rs. {pendingDelete.total_amount} &middot; {pendingDelete.status}
+                  </div>
+                </div>
+                {pendingDelete.status !== 'Cancelled' && pendingDelete.status !== 'Delivered' && (
+                  <p className="mt-3 text-xs text-amber-700">
+                    Tip: to keep a record, change the status to &ldquo;Cancelled&rdquo; instead of deleting.
+                  </p>
+                )}
+              </div>
+              <button
+                onClick={() => setPendingDelete(null)}
+                disabled={!!deletingId}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex justify-end gap-2 px-5 py-3.5 bg-slate-50 border-t border-slate-100">
+              <button
+                onClick={() => setPendingDelete(null)}
+                disabled={!!deletingId}
+                className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-slate-400 disabled:opacity-60"
+              >
+                Keep order
+              </button>
+              <button
+                onClick={confirmDelete}
+                disabled={!!deletingId}
+                autoFocus
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-60"
+              >
+                <Trash2 className="w-4 h-4" />
+                {deletingId ? 'Deleting…' : 'Delete permanently'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

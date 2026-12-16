@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { Product, Category } from '@/lib/types';
-import { getAdminCategoriesAction } from '@/app/actions/admin-data';
+import { adminLoad } from '@/lib/admin/load';
 import { uploadProductImageAction } from '@/app/actions/storage';
 import { saveProductAction } from '@/app/actions/products';
 import { saveCategoryAction } from '@/app/actions/categories';
@@ -216,7 +216,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
 
   // All categories, hidden ones included, so editing a product never loses its category
   const loadCategories = useCallback(async () => {
-    const res = await getAdminCategoriesAction();
+    const { categories: res } = await adminLoad(['categories']);
     if (res.success) setCategories(res.data);
     else setFormError(res.error);
     setCategoriesLoaded(true);

@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, FileText, Info, Plus, Save, Trash2 } from 'lucide-react';
 import { HomepagePromise } from '@/lib/types';
-import { getHomepagePromiseAdminAction, saveHomepagePromiseAction } from '@/app/actions/admin-data';
+import { saveHomepagePromiseAction } from '@/app/actions/admin-data';
+import { adminLoad } from '@/lib/admin/load';
 import { AdminNotice, useNotice } from '@/components/admin/AdminNotice';
 
 const inputCls =
@@ -15,13 +16,21 @@ export default function AdminContentPage() {
   const [promise, setPromise] = useState<HomepagePromise | null>(null);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const { notice, success, error, clear } = useNotice();
 
+  const loadContent = async () => {
+    setLoadFailed(false);
+    const { promise: res } = await adminLoad(['promise']);
+    if (res.success) setPromise(res.data);
+    else {
+      setLoadFailed(true);
+      error(res.error);
+    }
+  };
+
   useEffect(() => {
-    getHomepagePromiseAdminAction().then((res) => {
-      if (res.success) setPromise(res.data);
-      else error(res.error);
-    });
+    loadContent();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -75,7 +84,15 @@ export default function AdminContentPage() {
       </div>
 
       {!promise ? (
-        <div className="p-8 text-xs text-slate-500 font-mono">Loading content…</div>
+        <div className="p-8 text-xs text-slate-500 font-mono">
+          {loadFailed ? (
+            <button onClick={loadContent} className="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold">
+              Try again
+            </button>
+          ) : (
+            'Loading content…'
+          )}
+        </div>
       ) : (
         <form onSubmit={handleSave} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">

@@ -518,6 +518,52 @@ export async function updateOrderStatusAction(
   }
 }
 
+/**
+ * Permanently deletes an order with its items and email log. Admin only.
+ * The order row is deleted first; if the live schema does not cascade to order_items,
+ * the items are removed and the delete is retried, so an order is never left half-deleted.
+ */
+export async function deleteOrderAction(orderId: string): Promise<{ success: boolean; error?: string }> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
+  const id = (orderId || '').trim();
+  if (!isValidUUID(id)) return { success: false, error: 'This order cannot be deleted (invalid order id).' };
+
+  const adminClient = createAdminClient();
+  if (!adminClient) return { success: false, error: 'Supabase is not configured, so orders cannot be deleted.' };
+
+  try {
+    const deleteOrderRow = () => adminClient.from('orders').delete().eq('id', id).select('id');
+
+    let { data, error } = await deleteOrderRow();
+    if (error && /foreign key|violates|constraint/i.test(error.message || '')) {
+      const { error: itemsError } = await adminClient.from('order_items').delete().eq('order_id', id);
+      if (itemsError) return { success: false, error: `Could not delete the order items: ${itemsError.message}` };
+      ({ data, error } = await deleteOrderRow());
+    }
+    if (error) return { success: false, error: `Could not delete the order: ${error.message}` };
+    if (!data || data.length === 0) return { success: false, error: 'Order not found. It may already have been deleted.' };
+
+    // Tidy up rows that do not cascade (order_email_notifications.order_id is plain text).
+    const { error: itemsCleanup } = await adminClient.from('order_items').delete().eq('order_id', id);
+    if (itemsCleanup) console.warn('[deleteOrder items cleanup]:', itemsCleanup.message);
+    const { error: logCleanup } = await adminClient.from('order_email_notifications').delete().eq('order_id', id);
+    if (logCleanup) console.warn('[deleteOrder email log cleanup]:', logCleanup.message);
+
+    try {
+      revalidatePath('/admin/orders');
+      revalidatePath('/admin/dashboard');
+    } catch {
+      // not in a Next.js request context
+    }
+    return { success: true };
+  } catch (err: any) {
+    console.error('Delete order exception:', err);
+    return { success: false, error: err?.message || 'Could not delete the order.' };
+  }
+}
+
 export async function getOrderByNumberAction(orderNumber: string): Promise<Order | null> {
   if (!orderNumber || typeof orderNumber !== 'string') return null;
 

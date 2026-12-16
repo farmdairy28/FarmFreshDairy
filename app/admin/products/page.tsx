@@ -23,7 +23,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Category, Product } from '@/lib/types';
-import { getAdminCategoriesAction, getAdminProductsAction } from '@/app/actions/admin-data';
+import { adminLoad, useReloadOnReturn } from '@/lib/admin/load';
 import { bulkUpdateProductsAction, deleteProductAction, setProductFlagsAction, type ProductBulkPatch } from '@/app/actions/products';
 import { AdminNotice, useNotice } from '@/components/admin/AdminNotice';
 
@@ -126,14 +126,15 @@ export default function AdminProductsPage() {
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const [productsRes, categoriesRes] = await Promise.all([getAdminProductsAction(), getAdminCategoriesAction()]);
+    const { products: productsRes, categories: categoriesRes } = await adminLoad(['products', 'categories']);
     if (productsRes.success) setProducts(productsRes.data);
     else error(productsRes.error);
     if (categoriesRes.success) setCategories(categoriesRes.data);
-    else error(categoriesRes.error);
+    else if (productsRes.success) error(categoriesRes.error);
     setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useReloadOnReturn(fetchAll);
 
   useEffect(() => {
     fetchAll();
