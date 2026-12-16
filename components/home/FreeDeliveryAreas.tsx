@@ -20,7 +20,7 @@ export function FreeDeliveryAreas() {
     <section
       id="free-delivery"
       aria-labelledby="free-delivery-heading"
-      className="skin skin-mint skin-dots py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28"
+      className="cv-auto skin skin-mint skin-dots py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28"
     >
       <div className="absolute -top-20 left-1/3 w-[30rem] h-[30rem] rounded-full bg-emerald-200/25 blur-3xl pointer-events-none animate-drift-slow" aria-hidden="true"></div>
 
@@ -54,7 +54,7 @@ export function FreeDeliveryAreas() {
             <li key={area.slug} data-reveal style={{ '--reveal-i': i } as React.CSSProperties}>
               <Link
                 href={`/areas/${area.slug}`}
-                className="group relative flex flex-col h-full p-6 rounded-3xl bg-white border border-farm-200 shadow-soft hover:border-farm-400 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.22)] transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus-visible:ring-4 focus-visible:ring-farm-500/40"
+                className="group relative flex flex-col h-full p-6 rounded-3xl surface-card border border-farm-200 shadow-soft hover:border-farm-400 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.22)] transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus-visible:ring-4 focus-visible:ring-farm-500/40"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <span className="w-11 h-11 rounded-2xl bg-farm-800 text-brand-yellow flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]">

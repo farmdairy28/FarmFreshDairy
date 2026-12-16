@@ -114,7 +114,7 @@ export default async function ProcessPage() {
               </p>
 
               {step.detailed_desc && (
-                <p className="text-earth-600 text-sm leading-relaxed p-4 rounded-2xl bg-cream-200/60 border border-earth-200/80">
+                <p className="text-earth-600 text-sm leading-relaxed p-4 rounded-2xl surface-mint border border-earth-200/80">
                   {step.detailed_desc}
                 </p>
               )}

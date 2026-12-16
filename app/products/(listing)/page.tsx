@@ -141,7 +141,7 @@ export default async function ProductsPage({
 
         {/* Product Cards Grid */}
         {products.length === 0 ? (
-          <div data-reveal="zoom" className="text-center py-24 bg-cream-200/40 rounded-3xl border border-earth-200 space-y-3">
+          <div data-reveal="zoom" className="text-center py-24 surface-meadow rounded-3xl border border-earth-200 space-y-3">
             <h2 className="font-serif text-2xl font-bold text-earth-800">
               No products found
             </h2>

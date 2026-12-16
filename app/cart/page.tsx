@@ -25,7 +25,7 @@ export default function CartPage() {
         </div>
 
         {items.length === 0 ? (
-          <div className="hero-rise text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-xl mx-auto" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
+          <div className="hero-rise text-center py-20 surface-meadow rounded-3xl border border-earth-200 space-y-4 max-w-xl mx-auto" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
             <div className="animate-float w-16 h-16 rounded-full bg-cream-100 text-earth-600 mx-auto flex items-center justify-center">
               <ShoppingBag className="w-8 h-8" />
             </div>
@@ -50,7 +50,7 @@ export default function CartPage() {
               {items.map(({ product, quantity }, idx) => (
                 <div
                   key={product.id}
-                  className="hero-rise group p-6 rounded-3xl bg-cream-50 border border-earth-200 shadow-soft hover:border-farm-300 hover:bg-white hover:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.2)] transition-[border-color,background-color,box-shadow] duration-500 flex flex-col sm:flex-row items-center justify-between gap-6"
+                  className="hero-rise group p-6 rounded-3xl surface-card border border-earth-200 shadow-soft hover:border-farm-300 hover:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.2)] transition-[border-color,background-color,box-shadow] duration-500 flex flex-col sm:flex-row items-center justify-between gap-6"
                   style={{ '--hero-delay': `${120 + Math.min(idx, 6) * 70}ms` } as React.CSSProperties}
                 >
                   <div className="flex items-center gap-5 w-full sm:w-auto">
@@ -67,7 +67,7 @@ export default function CartPage() {
                         {product.name}
                       </h3>
                       <div className="text-xs font-mono text-earth-700">
-                        {product.currency} {product.price} / {product.unit} ({product.weight_volume})
+                        {product.currency || 'Rs.'} {product.price} / {product.unit} ({product.weight_volume})
                       </div>
                     </div>
                   </div>
@@ -95,7 +95,7 @@ export default function CartPage() {
 
                     <div className="text-right">
                       <div key={quantity} className="value-bump font-serif font-bold text-xl text-farm-900">
-                        {product.currency} {product.price * quantity}
+                        {product.currency || 'Rs.'} {product.price * quantity}
                       </div>
                     </div>
 
@@ -112,7 +112,7 @@ export default function CartPage() {
             </div>
 
             {/* Order Summary */}
-            <div className="hero-rise lg:col-span-4 lg:sticky lg:top-32 p-8 rounded-3xl bg-cream-200/60 border border-earth-200 shadow-soft space-y-6" style={{ '--hero-delay': '200ms' } as React.CSSProperties}>
+            <div className="hero-rise lg:col-span-4 lg:sticky lg:top-32 p-8 rounded-3xl surface-meadow border border-farm-200/70 shadow-soft space-y-6" style={{ '--hero-delay': '200ms' } as React.CSSProperties}>
               <h2 className="font-serif font-bold text-2xl text-earth-900">
                 Order Summary
               </h2>

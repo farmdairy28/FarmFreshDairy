@@ -23,7 +23,7 @@ export function CategoryShowcase({
   description?: string;
 }) {
   return (
-    <section id="categories" className="py-20 md:py-24 bg-cream-50 scroll-mt-28">
+    <section id="categories" className="skin skin-mint py-20 md:py-24 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={eyebrow}
@@ -33,7 +33,7 @@ export function CategoryShowcase({
         />
 
         {categoryGroups.length === 0 ? (
-          <div data-reveal="zoom" className="text-center py-16 rounded-3xl bg-cream-200/50 border border-earth-200 space-y-4">
+          <div data-reveal="zoom" className="text-center py-16 rounded-3xl surface-meadow border border-earth-200 space-y-4">
             <p className="text-earth-700 font-serif text-lg">Our categories are being stocked right now.</p>
             <Link
               href="/products"
@@ -49,7 +49,7 @@ export function CategoryShowcase({
               <li key={category.id} data-reveal="zoom" style={{ '--reveal-i': i } as React.CSSProperties}>
                 <Link
                   href={href}
-                  className="group relative flex flex-col h-full rounded-3xl overflow-hidden bg-white border border-farm-200/80 shadow-soft hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.25)] hover:-translate-y-2 hover:border-farm-400 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus-visible:ring-4 focus-visible:ring-farm-500/40"
+                  className="group relative flex flex-col h-full rounded-3xl overflow-hidden surface-card border border-farm-200/80 shadow-soft hover:shadow-[0_24px_48px_-12px_rgba(8,72,36,0.25)] hover:-translate-y-2 hover:border-farm-400 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus-visible:ring-4 focus-visible:ring-farm-500/40"
                 >
                   <div className="sheen relative aspect-[4/3] overflow-hidden bg-farm-100">
                     <Image

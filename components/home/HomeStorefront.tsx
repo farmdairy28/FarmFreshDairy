@@ -155,7 +155,7 @@ export function HomeStorefront({
 
         {/* Product grid */}
         {products.length === 0 ? (
-          <div className="text-center py-12 rounded-3xl bg-white/80 border border-earth-200 space-y-4">
+          <div className="text-center py-12 rounded-3xl surface-meadow border border-earth-200 space-y-4">
             <p className="text-earth-700 font-serif text-lg">Fresh products are being added to the marketplace. Check back soon.</p>
             <Link
               href="/products"

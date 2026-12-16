@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -7,7 +5,7 @@ import { ArrowRight, Clock, MapPin, MessageCircle, Phone, ShieldCheck, Sparkles 
 
 export function FinalCTA() {
   return (
-    <section className="relative py-28 md:py-32 bg-farm-950 text-white overflow-hidden border-t border-farm-800">
+    <section className="cv-auto relative py-28 md:py-32 bg-farm-950 text-white overflow-hidden border-t border-farm-800">
       {/* Background Hero Image with Deep Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <div data-parallax="0.09" className="absolute inset-0">

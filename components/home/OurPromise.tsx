@@ -1,11 +1,9 @@
-'use client';
-
 import React from 'react';
 import { HomepagePromise } from '@/lib/types';
 
 export function OurPromise({ data }: { data: HomepagePromise }) {
   return (
-    <section className="skin skin-pearl skin-dots py-24 border-y border-earth-200/70">
+    <section className="cv-auto skin skin-pearl skin-dots py-24 border-y border-earth-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           
@@ -30,7 +28,7 @@ export function OurPromise({ data }: { data: HomepagePromise }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-earth-300/60">
             {data.stats.map((stat, idx) => (
               <div key={idx} data-reveal="zoom" style={{ '--reveal-i': idx } as React.CSSProperties}>
-                <div className="group h-full p-6 rounded-2xl bg-cream-100/80 border border-earth-200/80 shadow-soft hover:-translate-y-1 hover:shadow-float hover:border-farm-300 transition-all duration-500">
+                <div className="group h-full p-6 rounded-2xl surface-card border border-earth-200/80 shadow-soft hover:-translate-y-1 hover:shadow-float hover:border-farm-300 transition-all duration-500">
                   <div className="font-serif text-4xl font-bold text-farm-800 mb-2 group-hover:scale-110 transition-transform duration-500">
                     {stat.number}
                   </div>

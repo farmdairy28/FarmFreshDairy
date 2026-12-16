@@ -133,7 +133,7 @@ export default async function CityPage({ params }: { params: { city: string } })
               </div>
             </div>
 
-            <div className="hero-rise lg:col-span-5 p-6 rounded-3xl bg-white border border-farm-200 shadow-soft" style={{ '--hero-delay': '300ms' } as React.CSSProperties}>
+            <div className="hero-rise lg:col-span-5 p-6 rounded-3xl surface-meadow border border-farm-200 shadow-soft" style={{ '--hero-delay': '300ms' } as React.CSSProperties}>
               <h2 className="font-serif text-xl font-bold text-earth-900 mb-4">Delivery in {city.name} at a glance</h2>
               <dl className="space-y-3">
                 {facts.map((f, i) => (
@@ -181,7 +181,7 @@ export default async function CityPage({ params }: { params: { city: string } })
               <li key={area.slug} data-reveal style={{ '--reveal-i': i % 6 } as React.CSSProperties}>
                 <Link
                   href={`/areas/${area.slug}`}
-                  className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-cream-50 border border-earth-200 hover:border-farm-400 hover:bg-white hover:shadow-soft hover:-translate-y-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  className="group flex items-center justify-between gap-3 p-4 rounded-2xl surface-card border border-earth-200 hover:border-farm-400 hover:shadow-soft hover:-translate-y-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 >
                   <span className="min-w-0">
                     <span className="block font-semibold text-earth-900 group-hover:text-farm-800 truncate">{area.shortName}</span>

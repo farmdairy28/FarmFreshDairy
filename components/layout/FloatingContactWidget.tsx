@@ -15,7 +15,7 @@ export function FloatingContactWidget() {
     <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3 pointer-events-auto">
       {/* Expanded Quick Contact Card */}
       {isOpen && (
-        <div className="w-80 rounded-2xl bg-white/95 backdrop-blur-md border border-farm-300 shadow-float p-5 animate-slide-up text-earth-900 mb-2">
+        <div className="w-80 rounded-2xl surface-panel border border-farm-300 shadow-float p-5 animate-slide-up text-earth-900 mb-2">
           <div className="flex items-center justify-between pb-3 border-b border-earth-100 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center">

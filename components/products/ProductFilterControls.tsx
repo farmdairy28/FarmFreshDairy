@@ -37,7 +37,7 @@ export function ProductFilterControls({ categories }: { categories: Category[] }
   };
 
   return (
-    <div className="p-6 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft mb-10 space-y-6">
+    <div className="p-6 rounded-3xl surface-mint border border-earth-200 shadow-soft mb-10 space-y-6">
       <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* Search Input */}
         <div className="md:col-span-6 relative">

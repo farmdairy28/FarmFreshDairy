@@ -48,7 +48,7 @@ export function ProductShowcase({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`skin py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28 ${className}`}
+      className={`cv-auto skin py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28 ${className}`}
     >
       {decorated && (
         <>
@@ -61,7 +61,7 @@ export function ProductShowcase({
         <SectionHeading id={headingId} eyebrow={eyebrow} title={title} description={description} action={action} badge={badge} />
 
         {products.length === 0 ? (
-          <div data-reveal="zoom" className="text-center py-14 rounded-3xl bg-white/70 border border-earth-200 space-y-4">
+          <div data-reveal="zoom" className="text-center py-14 rounded-3xl surface-meadow border border-earth-200 space-y-4">
             <p className="text-earth-700 font-serif text-lg">{emptyMessage}</p>
             <Link
               href="/products"

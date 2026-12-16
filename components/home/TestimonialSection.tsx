@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { Testimonial } from '@/lib/types';
 import { CustomerReviews } from '@/components/reviews/CustomerReviews';

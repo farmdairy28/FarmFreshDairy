@@ -5,6 +5,8 @@ const nextConfig = {
   compress: true,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Keep optimized images cached for 30 days instead of re-encoding them every minute
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
         protocol: 'https',
@@ -37,6 +39,15 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // Photos and icons in /public: cache for a week, refresh in the background after that
+      {
+        source: '/:file(favicon.ico|icon.png|apple-touch-icon.png)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+      {
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
       {
         source: '/:path*',
         headers: [

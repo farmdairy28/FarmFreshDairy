@@ -14,7 +14,7 @@ export async function Footer() {
   const categories = await getCategoriesCached();
 
   return (
-    <footer className="skin skin-aurora skin-drift text-cream-200 pt-20 pb-12 border-t border-farm-800">
+    <footer className="cv-auto skin skin-aurora skin-drift text-cream-200 pt-20 pb-12 border-t border-farm-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 pb-16 border-b border-farm-800">
           

@@ -24,7 +24,7 @@ export function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="drawer-in w-full sm:w-96 md:w-[28rem] bg-white shadow-2xl flex flex-col border-l border-farm-200">
+        <div className="drawer-in w-full sm:w-96 md:w-[28rem] surface-panel shadow-2xl flex flex-col border-l border-farm-200">
           
           {/* Header */}
           <div className="p-6 border-b border-farm-200 flex items-center justify-between bg-farm-50/70">
@@ -90,7 +90,7 @@ export function CartDrawer() {
                           {product.name}
                         </h3>
                         <span className="text-[10px] font-mono text-farm-700 font-bold uppercase">
-                          {product.currency} {product.price} / {product.unit}
+                          {product.currency || 'Rs.'} {product.price} / {product.unit}
                         </span>
                       </div>
                       <button
@@ -104,7 +104,7 @@ export function CartDrawer() {
 
                     <div className="flex items-center justify-between mt-3">
                       {/* Quantity Controls */}
-                      <div className="flex items-center border border-earth-300 rounded-full bg-white">
+                      <div className="flex items-center border border-earth-300 rounded-full surface-pill">
                         <button
                           onClick={() => updateQuantity(product.id, quantity - 1)}
                           className="p-1.5 hover:text-farm-700 transition-colors"
@@ -124,7 +124,7 @@ export function CartDrawer() {
 
                       {/* Subtotal */}
                       <span className="font-serif font-bold text-base text-farm-700">
-                        {product.currency} {product.price * quantity}
+                        {product.currency || 'Rs.'} {product.price * quantity}
                       </span>
                     </div>
                   </div>

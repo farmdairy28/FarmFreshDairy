@@ -89,7 +89,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
 
   if (items.length === 0) {
     return (
-      <div className="hero-rise text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-lg mx-auto">
+      <div className="hero-rise text-center py-20 surface-meadow rounded-3xl border border-earth-200 space-y-4 max-w-lg mx-auto">
         <h2 className="font-serif text-2xl font-bold text-earth-900">
           No items to checkout
         </h2>
@@ -110,7 +110,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
     <>
       {isSubmitting && (
         <div className="animate-fade-in fixed inset-0 z-50 bg-earth-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="animate-badge-pop bg-white text-earth-900 rounded-3xl p-8 max-w-sm w-full mx-auto shadow-2xl border border-farm-200 text-center space-y-4">
+          <div className="animate-badge-pop surface-meadow text-earth-900 rounded-3xl p-8 max-w-sm w-full mx-auto shadow-2xl border border-farm-200 text-center space-y-4">
             <div className="w-12 h-12 rounded-full border-4 border-farm-200 border-t-farm-700 animate-spin mx-auto"></div>
             <h2 className="font-serif text-2xl font-bold text-earth-900">
               Confirming Your Order...
@@ -133,7 +133,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
           </div>
         )}
 
-        <div className="hero-rise p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-6" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
+        <div className="hero-rise p-6 sm:p-8 rounded-3xl surface-mint border border-farm-200/70 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-6" style={{ '--hero-delay': '150ms' } as React.CSSProperties}>
           <h2 className="font-serif text-2xl font-bold text-earth-900">
             1. Contact Information
           </h2>
@@ -181,7 +181,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
           </div>
         </div>
 
-        <div className="hero-rise p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-6" style={{ '--hero-delay': '240ms' } as React.CSSProperties}>
+        <div className="hero-rise p-6 sm:p-8 rounded-3xl surface-sky border border-sky-100 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-6" style={{ '--hero-delay': '240ms' } as React.CSSProperties}>
           <h2 className="font-serif text-2xl font-bold text-earth-900">
             2. Delivery Address
           </h2>
@@ -236,7 +236,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                 className={`p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-2 ${
                   formData.delivery_slot === 'Morning'
                     ? 'bg-emerald-50/90 border-emerald-600 shadow-sm ring-2 ring-emerald-500/20'
-                    : 'bg-white border-earth-200 hover:bg-earth-50'
+                    : 'surface-card border-earth-200 hover:border-farm-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -259,7 +259,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                 className={`p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-2 ${
                   formData.delivery_slot === 'Evening'
                     ? 'bg-emerald-50/90 border-emerald-600 shadow-sm ring-2 ring-emerald-500/20'
-                    : 'bg-white border-earth-200 hover:bg-earth-50'
+                    : 'surface-card border-earth-200 hover:border-farm-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -306,7 +306,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
           </div>
         </div>
 
-        <div className="hero-rise p-6 sm:p-8 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-4" style={{ '--hero-delay': '330ms' } as React.CSSProperties}>
+        <div className="hero-rise p-6 sm:p-8 rounded-3xl surface-butter border border-gold-100 shadow-soft transition-shadow duration-500 focus-within:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.22)] focus-within:border-farm-300 space-y-4" style={{ '--hero-delay': '330ms' } as React.CSSProperties}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <h2 className="font-serif text-2xl font-bold text-earth-900">
               3. Payment &amp; Customer Plan
@@ -328,7 +328,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-start justify-between gap-3 ${
                 billingPlan === 'daily'
                   ? 'bg-emerald-50/90 border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
-                  : 'bg-white border-earth-200 hover:bg-earth-50/70'
+                  : 'surface-card border-earth-200 hover:border-farm-300'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -361,7 +361,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-start justify-between gap-3 ${
                 billingPlan === 'weekly'
                   ? 'bg-emerald-50/90 border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
-                  : 'bg-white border-earth-200 hover:bg-earth-50/70'
+                  : 'surface-card border-earth-200 hover:border-farm-300'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -394,7 +394,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
               className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-start justify-between gap-3 ${
                 billingPlan === 'monthly'
                   ? 'bg-emerald-50/90 border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
-                  : 'bg-white border-earth-200 hover:bg-earth-50/70'
+                  : 'surface-card border-earth-200 hover:border-farm-300'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -432,7 +432,7 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
       </div>
 
       {/* Order Summary Sidebar */}
-      <div className="hero-rise lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-white border border-farm-200 shadow-soft space-y-6 sticky top-32" style={{ '--hero-delay': '250ms' } as React.CSSProperties}>
+      <div className="hero-rise lg:col-span-5 p-6 sm:p-8 rounded-3xl surface-meadow border border-farm-200 shadow-soft space-y-6 sticky top-32" style={{ '--hero-delay': '250ms' } as React.CSSProperties}>
         <h2 className="font-serif font-bold text-2xl text-earth-900">
           Order Items ({items.length})
         </h2>
@@ -449,13 +449,13 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                     {product.name}
                   </div>
                   <div className="text-xs text-earth-500 font-mono">
-                    {quantity} × {product.currency} {product.price}
+                    {quantity} × {product.currency || 'Rs.'} {product.price}
                   </div>
                 </div>
               </div>
 
               <div className="font-serif font-bold text-sm text-farm-900">
-                {product.currency} {product.price * quantity}
+                {product.currency || 'Rs.'} {product.price * quantity}
               </div>
             </div>
           ))}

@@ -81,7 +81,7 @@ export function MilkReportSection() {
   ];
 
   return (
-    <section id="milk-report" className="skin skin-sky skin-drift py-24 border-t border-farm-200/80">
+    <section id="milk-report" className="cv-auto skin skin-sky skin-drift py-24 border-t border-farm-200/80 scroll-mt-28">
       {/* Decorative Sky Blue Splash Circles */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-farm-400/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20"></div>
@@ -117,7 +117,7 @@ export function MilkReportSection() {
         </div>
 
         {/* Feature Hero Card with Blue Splash Header */}
-        <div className="bg-white rounded-3xl border border-farm-200 shadow-float overflow-hidden mb-12">
+        <div className="surface-sky rounded-3xl border border-farm-200 shadow-float overflow-hidden mb-12">
           
           {/* Blue Header Banner */}
           <div className="bg-gradient-to-r from-farm-700 via-farm-600 to-farm-800 text-white p-6 sm:p-8 relative">

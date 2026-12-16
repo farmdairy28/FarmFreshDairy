@@ -33,7 +33,7 @@ const reasons: Array<{ icon: LucideIcon; title: string; description: string }> =
 
 export function WhyChooseUs() {
   return (
-    <section id="why-choose-us" className="skin skin-pearl skin-dots py-20 md:py-28 border-t border-earth-200/70">
+    <section id="why-choose-us" className="cv-auto skin skin-pearl skin-dots py-20 md:py-28 border-t border-earth-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
 
@@ -72,7 +72,7 @@ export function WhyChooseUs() {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {reasons.map(({ icon: Icon, title, description }, i) => (
                 <li key={title} data-reveal style={{ '--reveal-i': i } as React.CSSProperties}>
-                  <div className="group h-full p-6 rounded-3xl bg-cream-100 border border-earth-200 hover:border-farm-300 hover:bg-white hover:shadow-float hover:-translate-y-1 transition-all duration-500">
+                  <div className="group h-full p-6 rounded-3xl surface-card border border-earth-200 hover:border-farm-300 hover:shadow-float hover:-translate-y-1 transition-all duration-500">
                     <div className="w-11 h-11 rounded-2xl bg-farm-800 text-white flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
                       <Icon className="w-5 h-5 text-brand-yellow" aria-hidden="true" />
                     </div>

@@ -24,7 +24,7 @@ export function DeliverySection({
   const activeRegion = regions.find((r) => r.id === selectedRegionId) || regions[0];
 
   return (
-    <section id="delivery" className="skin skin-mint skin-drift py-20 md:py-28">
+    <section id="delivery" className="cv-auto skin skin-mint skin-drift py-20 md:py-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Title */}
@@ -65,7 +65,7 @@ export function DeliverySection({
 
         {/* Selected Region Area Cards */}
         {activeRegion && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-cream-100 border border-earth-200 shadow-soft max-w-4xl mx-auto">
+          <div className="p-6 sm:p-8 rounded-3xl surface-meadow border border-earth-200 shadow-soft max-w-4xl mx-auto">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-earth-200 gap-4 mb-6">
               <div>
                 <h3 className="font-serif text-2xl font-bold text-earth-900">
@@ -89,7 +89,7 @@ export function DeliverySection({
                 return (
                   <div
                     key={area.id}
-                    className="p-3.5 sm:p-4 rounded-xl bg-cream-50 border border-earth-200 flex items-center justify-between gap-2"
+                    className="p-3.5 sm:p-4 rounded-xl surface-card border border-earth-200 flex items-center justify-between gap-2"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Check className="w-4 h-4 text-farm-700 shrink-0" />

@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { Star, CheckCircle2, Quote, Sparkles, MapPin } from 'lucide-react';
 import { Testimonial } from '@/lib/types';
@@ -13,11 +11,15 @@ export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
   // Provide static SSR fallback array so container is never 0px tall or null
   const displayReviews = reviews && reviews.length > 0 ? reviews : INITIAL_TESTIMONIALS;
 
-  // Duplicate the array for a seamless, continuous infinite loop
-  const marqueeItems = [...displayReviews, ...displayReviews, ...displayReviews];
+  // Two identical copies: the strip scrolls by exactly one copy (-50%) and loops seamlessly.
+  // The second copy is hidden from screen readers so each review is announced once.
+  // Each copy holds at least 6 cards so it is wider than any screen, even with few reviews.
+  const copy: Testimonial[] = [];
+  while (copy.length < Math.max(6, displayReviews.length)) copy.push(...displayReviews);
+  const marqueeItems = [...copy, ...copy];
 
   return (
-    <section className="skin skin-butter py-20 border-t border-earth-200 min-h-[500px]">
+    <section className="cv-auto skin skin-butter py-20 border-t border-earth-200 min-h-[500px]">
       
       {/* Section Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
@@ -36,7 +38,7 @@ export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
           </div>
 
           {/* Social Proof Trust Badge */}
-          <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-farm-200 shadow-sm shrink-0 self-start md:self-auto">
+          <div className="flex items-center gap-3.5 p-3.5 rounded-2xl surface-butter border border-gold-100 shadow-sm shrink-0 self-start md:self-auto">
             <div className="flex items-center text-brand-yellow">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-current text-brand-yellow" />
@@ -61,7 +63,8 @@ export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
           {marqueeItems.map((review, idx) => (
             <div
               key={`${review.id}-${idx}`}
-              className="w-[310px] sm:w-[360px] md:w-[400px] shrink-0 mx-3 p-5 sm:p-6 rounded-3xl bg-white/95 border border-farm-200/90 shadow-soft hover:shadow-float hover:border-farm-400 transition-all duration-300 flex flex-col justify-between group backdrop-blur-xs transform hover:-translate-y-1"
+              aria-hidden={idx >= displayReviews.length ? true : undefined}
+              className="w-[310px] sm:w-[360px] md:w-[400px] shrink-0 mx-3 p-5 sm:p-6 rounded-3xl surface-card border border-farm-200/90 shadow-soft hover:shadow-float hover:border-farm-400 transition-all duration-300 flex flex-col justify-between group backdrop-blur-xs transform hover:-translate-y-1"
             >
               {/* Top Row: Stars + Verified Badge */}
               <div className="flex items-center justify-between gap-2 mb-3">

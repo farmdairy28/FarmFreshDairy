@@ -62,7 +62,7 @@ export function ContactForm() {
   };
 
   return (
-    <div className="p-8 sm:p-12 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft space-y-6">
+    <div className="p-8 sm:p-12 rounded-3xl surface-mint border border-earth-200 shadow-soft space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-2xl font-bold text-earth-900">
           Send Us a Message

@@ -93,7 +93,7 @@ export function CustomerReviews({
     : '5.0';
 
   return (
-    <section id="reviews" className="skin skin-butter skin-dots py-24 border-t border-earth-200 scroll-mt-24">
+    <section id="reviews" className="cv-auto skin skin-butter skin-dots py-24 border-t border-earth-200 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header with Title and Action */}
@@ -162,7 +162,7 @@ export function CustomerReviews({
 
         {/* Featured Review Hero Card */}
         {current && (
-          <div className="relative p-8 sm:p-12 md:p-14 rounded-3xl bg-cream-200/80 border border-earth-200 shadow-soft max-w-4xl mx-auto mb-16 transition-all">
+          <div className="relative p-8 sm:p-12 md:p-14 rounded-3xl surface-meadow border border-earth-200 shadow-soft max-w-4xl mx-auto mb-16 transition-all">
             <Quote className="absolute top-6 right-6 sm:top-8 sm:right-8 w-14 h-14 sm:w-16 sm:h-16 text-farm-300/30 pointer-events-none" />
 
             <div key={currentIndex} className="space-y-6 animate-fade-in">
@@ -224,8 +224,8 @@ export function CustomerReviews({
                     key={rev.id || idx}
                     onClick={() => setCurrentIndex(idx)}
                     className={`p-6 rounded-2xl border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-soft cursor-pointer flex flex-col justify-between space-y-4 ${isSelected
-                        ? 'bg-white border-farm-600 shadow-md ring-2 ring-farm-600/20'
-                        : 'bg-white/80 border-earth-200 hover:border-earth-400 hover:bg-white shadow-sm'
+                        ? 'surface-meadow border-farm-600 shadow-md ring-2 ring-farm-600/20'
+                        : 'surface-card border-earth-200 hover:border-earth-400 shadow-sm'
                       }`}
                   >
                     <div className="space-y-3">
@@ -270,7 +270,7 @@ export function CustomerReviews({
       {/* Review Submission Modal Dialog */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-earth-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-earth-200 space-y-6 max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-lg surface-meadow rounded-3xl p-6 sm:p-8 shadow-2xl border border-earth-200 space-y-6 max-h-[90vh] overflow-y-auto">
 
             {/* Close Button */}
             <button

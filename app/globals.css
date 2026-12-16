@@ -481,7 +481,7 @@
   background-image: var(--skin-mesh);
 }
 /* Slowly drifting gradient (compositor-only transform on an oversized layer) */
-.skin-drift::before { inset: -12%; animation: skin-drift 26s ease-in-out infinite alternate; will-change: transform; }
+.skin-drift::before { inset: -12%; animation: skin-drift 26s ease-in-out infinite alternate; }
 @keyframes skin-drift {
   0% { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
   50% { transform: translate3d(2%, 3%, 0) rotate(2deg) scale(1.04); }
@@ -571,7 +571,7 @@
    ========================================================================== */
 .card-lux {
   position: relative;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 55%, #F7FCF8 100%);
+  background: linear-gradient(160deg, #FFFFFF 0%, #F5FCF7 55%, #FFF9EA 100%);
   box-shadow: 0 1px 2px rgba(3, 38, 18, 0.04), 0 10px 28px -16px rgba(3, 38, 18, 0.16);
   transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo);
 }
@@ -618,3 +618,48 @@
 }
 /* Gradient hairline divider */
 .divider-fade { height: 1px; background: linear-gradient(90deg, transparent, rgba(134, 239, 172, 0.9) 20%, rgba(226, 232, 240, 1) 50%, rgba(255, 224, 102, 0.7) 80%, transparent); }
+
+/* Product gallery: hover zoom that follows the mouse, cross-fade between photos */
+.zoom-img { transition: transform 0.6s var(--ease-out-expo); transform-origin: var(--zx, 50%) var(--zy, 50%); }
+.zoom-frame.is-zooming .zoom-img { transform: scale(1.8); transition: transform 0.35s var(--ease-out-expo); }
+@keyframes gallery-swap {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+.gallery-swap { animation: gallery-swap 0.5s var(--ease-out-expo) both; }
+@media (hover: none) { .zoom-frame { cursor: default; } }
+@media (prefers-reduced-motion: reduce) {
+  .zoom-frame.is-zooming .zoom-img { transform: none; }
+  .gallery-swap { animation: none; }
+}
+
+/* Soft surface gradients (brand palette) used instead of flat white panels */
+.surface-meadow { background-image: linear-gradient(140deg, #F2FBF5 0%, #FBFEFC 45%, #FFF8E1 100%); }
+.surface-mint { background-image: linear-gradient(135deg, #F7FDF9 0%, #EEFBF3 55%, #E3F8EB 100%); }
+.surface-sky { background-image: linear-gradient(135deg, #F8FBFF 0%, #F0F6FD 55%, #E8F5EE 100%); }
+.surface-butter { background-image: linear-gradient(135deg, #FFFDF6 0%, #FFF8E6 55%, #FDF0C8 100%); }
+.surface-pill { background-image: linear-gradient(180deg, #FFFFFF 0%, #F3FAF5 100%); }
+/* Repeated cards (white → mint → cream) and tall panels (drawer, menus, popups) */
+.surface-card { background-image: linear-gradient(160deg, #FFFFFF 0%, #F5FCF7 55%, #FFF9EA 100%); }
+.surface-panel { background-image: linear-gradient(180deg, #FFFFFF 0%, #F4FBF6 55%, #FFF8E6 100%); }
+/* Header bar: translucent mint → white → butter so the blur still shows the page behind */
+.surface-header { background-image: linear-gradient(90deg, rgba(236, 253, 243, 0.94) 0%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 248, 225, 0.94) 100%); }
+
+/* Looping decorations pause while their section is off screen (ScrollEffects toggles .is-offscreen):
+   saves CPU/GPU and battery on phones. They resume where they left off when scrolled back. */
+.is-offscreen::before,
+.is-offscreen .bubble,
+.is-offscreen .ken-burns,
+.is-offscreen .animate-float,
+.is-offscreen .animate-float-slow,
+.is-offscreen .animate-drift,
+.is-offscreen .animate-drift-slow,
+.is-offscreen .animate-marquee,
+.is-offscreen .animate-marquee-smooth,
+.is-offscreen .shine-words .word > span { animation-play-state: paused !important; }
+
+/* Below-the-fold sections: the browser skips their style/layout/paint until they are near
+   the viewport (content stays in the DOM for SEO, find-in-page and screen readers).
+   `auto` in contain-intrinsic-size remembers the real height once rendered, so the
+   scrollbar doesn't jump. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }

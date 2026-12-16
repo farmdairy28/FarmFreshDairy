@@ -115,7 +115,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         </header>
 
         {count === 0 ? (
-          <div data-reveal="zoom" className="text-center py-20 rounded-3xl bg-cream-200/40 border border-earth-200 space-y-3 mb-16">
+          <div data-reveal="zoom" className="text-center py-20 rounded-3xl surface-meadow border border-earth-200 space-y-3 mb-16">
             <h2 className="font-serif text-2xl font-bold text-earth-800">New stock is on its way</h2>
             <p className="text-earth-600 text-sm max-w-md mx-auto">
               There are no {category.name.toLowerCase()} products available right now. Browse the rest of the marketplace in the meantime.
@@ -140,7 +140,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         )}
 
         {/* Delivery facts for this category, linking to the city pages */}
-        <section data-reveal="blur" aria-labelledby="category-delivery" className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6 sm:p-8 rounded-3xl bg-white border border-earth-200 shadow-soft mb-16">
+        <section data-reveal="blur" aria-labelledby="category-delivery" className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6 sm:p-8 rounded-3xl surface-meadow border border-earth-200 shadow-soft mb-16">
           <div className="lg:col-span-3">
             <h2 id="category-delivery" className="font-serif text-2xl font-bold text-earth-900">
               {category.name} delivery in Islamabad &amp; Rawalpindi

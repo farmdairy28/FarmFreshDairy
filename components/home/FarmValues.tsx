@@ -1,12 +1,10 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import { FarmValue } from '@/lib/types';
 
 export function FarmValues({ values }: { values: FarmValue[] }) {
   return (
-    <section className="py-24 bg-cream-50 border-t border-earth-200">
+    <section className="skin skin-butter py-24 border-t border-earth-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
@@ -29,7 +27,7 @@ export function FarmValues({ values }: { values: FarmValue[] }) {
           {values.map((val, i) => (
             <div key={val.id} data-reveal style={{ '--reveal-i': i } as React.CSSProperties}>
             <div
-              className="group h-full rounded-3xl bg-cream-100 p-8 border border-earth-200 shadow-soft hover:shadow-float hover:-translate-y-1.5 hover:border-farm-300 transition-all duration-500 flex flex-col justify-between"
+              className="group h-full rounded-3xl surface-card p-8 border border-earth-200 shadow-soft hover:shadow-float hover:-translate-y-1.5 hover:border-farm-300 transition-all duration-500 flex flex-col justify-between"
             >
               <div className="space-y-6">
                 {/* Number & Image */}

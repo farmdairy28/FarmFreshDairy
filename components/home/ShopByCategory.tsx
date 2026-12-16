@@ -25,7 +25,7 @@ export function ShopByCategory({
   if (rows.length === 0) return null;
 
   return (
-    <section id="shop-by-category" className="skin skin-sky py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28">
+    <section id="shop-by-category" className="cv-auto skin skin-sky py-20 md:py-24 border-t border-earth-200/70 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Fresh in every aisle"

@@ -40,7 +40,7 @@ export function CartToast() {
         setPaused(false);
         setResumes((n) => n + 1);
       }}
-      className="toast-in fixed z-[45] left-3 right-3 bottom-[5.25rem] sm:left-auto sm:right-6 sm:bottom-auto sm:top-28 sm:w-[23rem] rounded-2xl bg-white border border-farm-200 shadow-[0_24px_60px_-12px_rgba(8,72,36,0.35)] overflow-hidden"
+      className="toast-in fixed z-[45] left-3 right-3 bottom-[5.25rem] sm:left-auto sm:right-6 sm:bottom-auto sm:top-28 sm:w-[23rem] rounded-2xl surface-meadow border border-farm-200 shadow-[0_24px_60px_-12px_rgba(8,72,36,0.35)] overflow-hidden"
     >
       <div className="p-2.5 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
         <div className="relative w-11 h-11 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-earth-100 shrink-0">

@@ -120,7 +120,7 @@ Delivery Slot: ${slot}`;
 
   if (loading && !order) {
     return (
-      <div className="text-center py-20 bg-cream-200/50 rounded-3xl border border-earth-200 space-y-4 max-w-lg mx-auto">
+      <div className="text-center py-20 surface-meadow rounded-3xl border border-earth-200 space-y-4 max-w-lg mx-auto">
         <div className="w-12 h-12 rounded-full border-4 border-farm-200 border-t-farm-700 animate-spin mx-auto"></div>
         <p className="text-earth-700 text-sm font-semibold">Loading your order confirmation...</p>
       </div>
@@ -170,7 +170,7 @@ Delivery Slot: ${slot}`;
   ];
 
   return (
-    <div className="max-w-2xl mx-auto py-10 px-6 sm:px-10 rounded-3xl bg-white border border-farm-200 shadow-float space-y-6 animate-fade-in text-center">
+    <div className="max-w-2xl mx-auto py-10 px-6 sm:px-10 rounded-3xl surface-meadow border border-farm-200 shadow-float space-y-6 animate-fade-in text-center">
 
       {/* Animated Success Badge */}
       <div className="success-burst w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">

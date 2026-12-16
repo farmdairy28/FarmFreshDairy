@@ -40,7 +40,7 @@ export function FaqSection({
   };
 
   return (
-    <section id={id} className="skin skin-mint py-20 border-t border-earth-200/80 scroll-mt-28">
+    <section id={id} className="cv-auto skin skin-mint py-20 border-t border-earth-200/80 scroll-mt-28">
       {/* Schema.org FAQPage Structured Data */}
       {includeSchema && (
         <script
@@ -74,8 +74,8 @@ export function FaqSection({
                 key={idx}
                 className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                   isOpen
-                    ? 'bg-white border-farm-500 shadow-sm'
-                    : 'bg-cream-50/70 border-earth-200 hover:border-earth-300'
+                    ? 'surface-meadow border-farm-500 shadow-sm'
+                    : 'surface-card border-earth-200 hover:border-earth-300'
                 }`}
               >
                 <h3 className="m-0">

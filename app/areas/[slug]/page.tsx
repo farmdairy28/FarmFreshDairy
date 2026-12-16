@@ -164,7 +164,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
           
           {/* Card 1: Delivery Schedule */}
-          <div data-reveal style={{ '--reveal-i': 0 } as React.CSSProperties} className="group p-8 rounded-3xl bg-white border border-earth-200 shadow-soft space-y-4">
+          <div data-reveal style={{ '--reveal-i': 0 } as React.CSSProperties} className="group p-8 rounded-3xl surface-mint border border-farm-200/70 shadow-soft space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-farm-100 text-farm-800 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6">
               <Clock className="w-6 h-6 text-farm-700" />
             </div>
@@ -187,7 +187,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
           </div>
 
           {/* Card 2: Price & Purity Guarantee */}
-          <div data-reveal style={{ '--reveal-i': 1 } as React.CSSProperties} className="group p-8 rounded-3xl bg-white border border-earth-200 shadow-soft space-y-4">
+          <div data-reveal style={{ '--reveal-i': 1 } as React.CSSProperties} className="group p-8 rounded-3xl surface-sky border border-sky-100 shadow-soft space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6">
               <ShieldCheck className="w-6 h-6 text-amber-700" />
             </div>
@@ -214,7 +214,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
           </div>
 
           {/* Card 3: Key Landmarks Covered */}
-          <div data-reveal style={{ '--reveal-i': 2 } as React.CSSProperties} className="group p-8 rounded-3xl bg-white border border-earth-200 shadow-soft space-y-4">
+          <div data-reveal style={{ '--reveal-i': 2 } as React.CSSProperties} className="group p-8 rounded-3xl surface-butter border border-gold-100 shadow-soft space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6">
               <Truck className="w-6 h-6 text-emerald-700" />
             </div>
@@ -240,7 +240,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
 
         {/* Live product categories available in this zone */}
         {categories.length > 0 && (
-          <div data-reveal="blur" className="p-8 sm:p-12 rounded-3xl bg-cream-200/50 border border-earth-200 shadow-soft mb-16 space-y-8">
+          <div data-reveal="blur" className="p-8 sm:p-12 rounded-3xl surface-mint border border-earth-200 shadow-soft mb-16 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <span className="text-xs font-mono uppercase tracking-widest text-farm-700 font-bold">
@@ -265,7 +265,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
                 <li key={cat.id} data-reveal="zoom" style={{ '--reveal-i': i % 4 } as React.CSSProperties}>
                   <Link
                     href={categoryHref(cat)}
-                    className="group h-full p-5 rounded-2xl bg-white border border-earth-200 shadow-xs hover:border-farm-400 hover:shadow-soft hover:-translate-y-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-3"
+                    className="group h-full p-5 rounded-2xl surface-card border border-earth-200 shadow-xs hover:border-farm-400 hover:shadow-soft hover:-translate-y-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-3"
                   >
                     <span className="w-8 h-8 rounded-full bg-farm-800 text-white flex items-center justify-center shrink-0 font-bold text-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:rotate-[360deg]" aria-hidden="true">
                       ✓
@@ -284,7 +284,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
         </div>
 
         {/* Other Areas Navigation Grid for Internal Linking */}
-        <div data-reveal="blur" className="p-8 sm:p-12 rounded-3xl bg-white border border-earth-200 shadow-soft space-y-6">
+        <div data-reveal="blur" className="p-8 sm:p-12 rounded-3xl surface-meadow border border-earth-200 shadow-soft space-y-6">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-farm-600 font-bold">
               EXPLORE ALL COVERAGE REGIONS
@@ -299,7 +299,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
               <Link
                 key={other.slug}
                 href={`/areas/${other.slug}`}
-                className="p-4 rounded-2xl bg-cream-50 hover:bg-farm-50 border border-earth-200 hover:border-farm-300 hover:-translate-y-0.5 hover:shadow-soft transition-all duration-300 group flex items-center justify-between"
+                className="p-4 rounded-2xl surface-card hover:bg-none hover:bg-farm-50 border border-earth-200 hover:border-farm-300 hover:-translate-y-0.5 hover:shadow-soft transition-all duration-300 group flex items-center justify-between"
               >
                 <div>
                   <div className="text-xs font-mono text-farm-700 font-bold uppercase">

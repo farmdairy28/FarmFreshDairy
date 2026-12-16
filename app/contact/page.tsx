@@ -178,7 +178,7 @@ export default function ContactPage() {
         </div>
 
         {/* Free OpenStreetMap & Location Section */}
-        <div data-reveal="blur" className="mt-16 bg-white rounded-3xl p-6 sm:p-10 border border-earth-200 shadow-soft space-y-6">
+        <div data-reveal="blur" className="mt-16 surface-meadow rounded-3xl p-6 sm:p-10 border border-earth-200 shadow-soft space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-earth-200">
             <div>
               <span className="text-xs font-mono uppercase tracking-widest text-farm-600 font-bold">

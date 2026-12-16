@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
-import { GoogleAnalytics } from '@next/third-parties/google';
+import { GoogleAnalytics } from '@/components/seo/GoogleAnalytics';
 import './globals.css';
 import { CartProvider } from '@/lib/context/cart-context';
 import { Header } from '@/components/layout/Header';
@@ -50,17 +50,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   // No site-wide canonical: each indexable page declares its own. A root canonical
   // would be inherited by every page and point them all at the homepage.
+  // Small, correctly sized icons (each listed once): 32/48px .ico, 192px PNG, 180px Apple touch icon
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/favicon.png', type: 'image/png' },
-      { url: '/icon.png', type: 'image/png' },
+      { url: '/favicon.ico', sizes: '32x32 48x48' },
+      { url: '/icon.png', type: 'image/png', sizes: '192x192' },
     ],
-    apple: [
-      { url: '/apple-touch-icon.png' },
-      { url: '/apple-icon.png' },
-    ],
-    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
   openGraph: {
     title: DEFAULT_TITLE,

@@ -22,23 +22,40 @@ export function ScrollReveal() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!('IntersectionObserver' in window)) return;
 
+    // Everything is decided by IntersectionObserver entries (no getBoundingClientRect calls),
+    // so sections with `content-visibility: auto` are never forced to lay out early.
+    const viewportH = window.innerHeight || document.documentElement.clientHeight;
+    const classified = new WeakSet<Element>();
+    const pending: HTMLElement[] = [];
     let observer: IntersectionObserver | null = null;
-    let pending: HTMLElement[] = [];
 
-    // Wait a frame so the new route's content is in the DOM and laid out.
+    // Wait a frame so the new route's content is in the DOM.
     const frame = requestAnimationFrame(() => {
-      const viewportH = window.innerHeight || document.documentElement.clientHeight;
-      pending = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter((el) => {
-        if (el.classList.contains('is-revealed') || el.classList.contains('reveal-pending')) return false;
-        return el.getBoundingClientRect().top >= viewportH; // below the fold only
-      });
-      if (pending.length === 0) return;
+      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
+        (el) => !el.classList.contains('is-revealed') && !el.classList.contains('reveal-pending')
+      );
+      if (els.length === 0) return;
 
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
             const el = entry.target as HTMLElement;
+            if (!classified.has(el)) {
+              // First report: only hide what is still below the fold; anything on screen or
+              // already scrolled past stays as it is. A 0×0 box means its section is skipped by
+              // content-visibility (so it is off screen): that waits for its reveal too.
+              classified.add(el);
+              const box = entry.boundingClientRect;
+              const skipped = box.width === 0 && box.height === 0;
+              if (!entry.isIntersecting && (skipped || box.top >= viewportH)) {
+                el.classList.add('reveal-pending');
+                pending.push(el);
+              } else {
+                observer?.unobserve(el);
+              }
+              continue;
+            }
+            if (!entry.isIntersecting) continue;
             el.classList.add('is-revealed');
             el.classList.remove('reveal-pending');
             observer?.unobserve(el);
@@ -46,11 +63,7 @@ export function ScrollReveal() {
         },
         { rootMargin: '0px 0px -8% 0px', threshold: 0 }
       );
-
-      for (const el of pending) {
-        el.classList.add('reveal-pending');
-        observer.observe(el);
-      }
+      for (const el of els) observer.observe(el);
     });
 
     return () => {

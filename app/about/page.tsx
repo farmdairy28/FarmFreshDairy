@@ -77,6 +77,7 @@ export default async function AboutPage() {
                 src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=800&q=80"
                 alt="Pasture cows grazing freely in open sunshine - Farm Fresh Dairy Islamabad"
                 fill
+                priority
                 className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 sizes="(max-width: 768px) 100vw, 33vw"
               />
@@ -109,7 +110,7 @@ export default async function AboutPage() {
 
       {/* Story Narrative */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 space-y-8">
-        <div data-reveal="blur" className="p-8 sm:p-12 rounded-3xl bg-cream-200/60 border border-earth-200 shadow-soft space-y-6">
+        <div data-reveal="blur" className="p-8 sm:p-12 rounded-3xl surface-mint border border-earth-200 shadow-soft space-y-6">
           <h2 className="font-serif text-3xl font-bold text-earth-900">
             Why Honest Dairy Matters
           </h2>

@@ -87,8 +87,8 @@ export function Header() {
 
       <header
         className={`fixed top-[29px] left-0 right-0 z-40 transition-all duration-300 ${isScrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-farm-200/80 py-3 shadow-soft'
-            : 'bg-white/80 backdrop-blur-sm py-4 border-b border-farm-100'
+            ? 'surface-header backdrop-blur-md border-b border-farm-200/80 py-3 shadow-soft'
+            : 'surface-header backdrop-blur-sm py-4 border-b border-farm-100'
           }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -167,7 +167,7 @@ export function Header() {
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-white animate-fade-in">
+        <div className="fixed inset-0 z-50 lg:hidden flex flex-col surface-panel animate-fade-in">
           <div className="flex items-center justify-between px-6 py-5 border-b border-earth-200">
             <Link href="/" onClick={() => setMobileMenuOpen(false)}>
               <FarmFreshLogo />

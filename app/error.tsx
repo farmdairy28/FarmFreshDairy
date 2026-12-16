@@ -17,7 +17,7 @@ export default function GlobalError({
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-24 bg-cream-100">
-      <div className="max-w-md w-full text-center p-8 rounded-3xl bg-cream-200/60 border border-earth-200 shadow-soft space-y-6">
+      <div className="max-w-md w-full text-center p-8 rounded-3xl surface-meadow border border-earth-200 shadow-soft space-y-6">
         <div className="w-16 h-16 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center shadow-inner">
           <AlertCircle className="w-8 h-8" />
         </div>
