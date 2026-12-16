@@ -149,7 +149,7 @@ export function Header() {
                 href="/products"
                 className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-farm-600 hover:bg-farm-700 rounded-full transition-all shadow-sm hover:shadow"
               >
-                Order Milk
+                Place Order
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
 

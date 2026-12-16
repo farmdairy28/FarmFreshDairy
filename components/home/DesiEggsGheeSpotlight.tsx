@@ -1,14 +1,53 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Check, Egg, Flame } from 'lucide-react';
+import { ArrowRight, Check, Egg, Flame, Milk } from 'lucide-react';
 import { CategoryGroup, DESI_EGGS_TRAY_IMAGE, FARM_STAPLES, stapleHref } from '@/lib/marketplace';
 import { SectionHeading } from './SectionHeading';
 
+const milk = FARM_STAPLES.find((s) => s.key === 'milk')!;
 const eggs = FARM_STAPLES.find((s) => s.key === 'eggs')!;
 const ghee = FARM_STAPLES.find((s) => s.key === 'ghee')!;
 
-const spotlights = [
+type Spotlight = {
+  id: string;
+  icon: typeof Egg;
+  eyebrow: string;
+  title: string;
+  image: string;
+  alt: string;
+  /** Optional small photo pinned on the main image (e.g. a glass of milk over the cow). */
+  inset?: { src: string; alt: string };
+  chip: string;
+  staple: (typeof FARM_STAPLES)[number];
+  cta: string;
+  body: string[];
+  points: string[];
+};
+
+const spotlights: Spotlight[] = [
+  {
+    id: 'pure-cow-milk',
+    icon: Milk,
+    eyebrow: 'Khalis gaye ka doodh, straight from our farm',
+    title: 'Pure Cow Milk',
+    image: '/images/farm-cow.jpg',
+    alt: 'Healthy black-and-white dairy cow at the farm',
+    inset: { src: milk.image.replace('w=600', 'w=400'), alt: milk.alt },
+    chip: 'No water, no powder',
+    staple: milk,
+    cta: 'Order Cow Milk',
+    body: [
+      'Our pure cow milk comes from healthy, well-fed cows cared for on our own farm. It is collected fresh, chilled quickly and delivered to your door, without passing through middlemen.',
+      'Nothing is added and nothing is taken out: no water, no milk powder and no preservatives, so you get thick, creamy milk with the natural malai and taste of real gaye ka doodh.',
+    ],
+    points: [
+      'From healthy cows cared for on our own farm',
+      'No water, milk powder, preservatives or chemicals',
+      'Thick and creamy, with natural malai on top',
+      'Delivered fresh every day, morning or evening',
+    ],
+  },
   {
     id: 'desi-eggs',
     icon: Egg,
@@ -53,7 +92,7 @@ const spotlights = [
   },
 ];
 
-/** Homepage spotlight with content about desi eggs and pure desi ghee. */
+/** Homepage spotlight with content about pure cow milk, desi eggs and pure desi ghee. */
 export function DesiEggsGheeSpotlight({ categoryGroups }: { categoryGroups: CategoryGroup[] }) {
   return (
     <section
@@ -67,8 +106,8 @@ export function DesiEggsGheeSpotlight({ categoryGroups }: { categoryGroups: Cate
         <SectionHeading
           id="desi-eggs-ghee-heading"
           eyebrow="From the village to your kitchen"
-          title="Desi Eggs & Pure Desi Ghee"
-          description="Two kitchen essentials, the way they are meant to be: real desi eggs and khalis desi ghee, delivered fresh across Islamabad & Rawalpindi with your daily milk."
+          title="Pure Cow Milk, Desi Eggs & Desi Ghee"
+          description="Kitchen essentials, the way they are meant to be: pure cow milk, real desi eggs and khalis desi ghee, delivered fresh across Islamabad & Rawalpindi."
         />
 
         <div className="space-y-16 md:space-y-24">
@@ -96,6 +135,13 @@ export function DesiEggsGheeSpotlight({ categoryGroups }: { categoryGroups: Cate
                     </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-farm-950/40 via-transparent to-transparent" aria-hidden="true"></div>
                   </div>
+                  {item.inset && (
+                    <div
+                      className={`absolute top-4 ${reversed ? 'right-4' : 'left-4'} w-24 sm:w-32 lg:w-36 aspect-square rounded-2xl overflow-hidden border-4 border-white shadow-xl bg-white -rotate-3`}
+                    >
+                      <Image src={item.inset.src} alt={item.inset.alt} fill className="object-cover" sizes="(max-width: 640px) 96px, 144px" />
+                    </div>
+                  )}
                   <div
                     className={`animate-float-slow absolute -bottom-5 ${reversed ? 'left-5' : 'right-5'} px-4 py-2.5 rounded-2xl bg-farm-900 text-white shadow-xl border border-farm-700 flex items-center gap-2`}
                   >
