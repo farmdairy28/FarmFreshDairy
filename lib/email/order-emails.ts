@@ -16,6 +16,7 @@ import {
   getStatusEmailSubject,
 } from './templates/CustomerOrderStatusEmail';
 import { supportEmail } from './templates/layout';
+import { inlineRemoteImages } from './inline-images';
 
 export type EmailNotificationType =
   | 'CUSTOMER_ORDER_CONFIRMATION'
@@ -157,58 +158,134 @@ export async function sendOrderEmails({
     success: false,
   };
 
-  // -------------------------------------------------------------
-  // 1. CUSTOMER CONFIRMATION EMAIL
-  // -------------------------------------------------------------
-  if (!isValidEmail(customerEmail)) {
-    customerResult.skipped = true;
-    customerResult.error = 'No valid customer email provided.';
-    console.log(`[Email Dispatch] Customer email skipped (no email provided for order #${order.order_number})`);
-  } else {
+  // Customer and admin emails go out in parallel.
+  const sendCustomer = async () => {
+    // -------------------------------------------------------------
+    // 1. CUSTOMER CONFIRMATION EMAIL
+    // -------------------------------------------------------------
+    if (!isValidEmail(customerEmail)) {
+      customerResult.skipped = true;
+      customerResult.error = 'No valid customer email provided.';
+      console.log(`[Email Dispatch] Customer email skipped (no email provided for order #${order.order_number})`);
+    } else {
+      try {
+        const alreadySent = await hasNotificationBeenSent(order.id, 'CUSTOMER_ORDER_CONFIRMATION', customerEmail);
+
+        if (alreadySent) {
+          customerResult.skipped = true;
+          customerResult.success = true;
+          console.log(`[Email Dispatch] Customer email already sent previously for order #${order.order_number}`);
+        } else if (!resend) {
+          customerResult.error = 'Resend API key not configured.';
+          console.warn(`[Email Dispatch] Resend API key is missing. Skipping customer confirmation email to ${customerEmail}`);
+        } else {
+          const subject = getCustomerConfirmationSubject(order);
+          const html = generateCustomerOrderConfirmationHtml(order, items);
+          const text = generateCustomerOrderConfirmationText(order, items);
+
+          console.log(`[Email Dispatch] Sending customer confirmation email from "${fromEmail}" to "${customerEmail}"...`);
+          const inlined = await inlineRemoteImages(html);
+          const response = await resend.emails.send({
+            from: fromEmail,
+            to: customerEmail,
+            replyTo: supportEmail(),
+            subject,
+            html: inlined.html,
+            text,
+            attachments: inlined.attachments,
+          });
+
+          if (response.error) {
+            console.error(`[Email Dispatch Error] Resend customer email error:`, response.error);
+            customerResult.error = response.error.message;
+            await logNotificationAttempt(
+              order.id,
+              'CUSTOMER_ORDER_CONFIRMATION',
+              customerEmail,
+              'FAILED',
+              null,
+              response.error.message
+            );
+          } else if (response.data?.id) {
+            console.log(`[Email Dispatch Success] Customer email sent! Resend Message ID: ${response.data.id}`);
+            customerResult.success = true;
+            customerResult.messageId = response.data.id;
+            await logNotificationAttempt(
+              order.id,
+              'CUSTOMER_ORDER_CONFIRMATION',
+              customerEmail,
+              'SENT',
+              response.data.id,
+              null
+            );
+          }
+        }
+      } catch (err: any) {
+        console.error('[Customer Email Exception]:', err?.message || err);
+        customerResult.error = err?.message || 'Email delivery exception';
+        await logNotificationAttempt(
+          order.id,
+          'CUSTOMER_ORDER_CONFIRMATION',
+          customerEmail,
+          'FAILED',
+          null,
+          customerResult.error
+        );
+      }
+    }
+  };
+
+  const sendAdmin = async () => {
+    // -------------------------------------------------------------
+    // 2. ADMIN NEW ORDER NOTIFICATION EMAIL
+    // -------------------------------------------------------------
     try {
-      const alreadySent = await hasNotificationBeenSent(order.id, 'CUSTOMER_ORDER_CONFIRMATION', customerEmail);
+      const alreadySent = await hasNotificationBeenSent(order.id, 'ADMIN_NEW_ORDER', adminEmail);
 
       if (alreadySent) {
-        customerResult.skipped = true;
-        customerResult.success = true;
-        console.log(`[Email Dispatch] Customer email already sent previously for order #${order.order_number}`);
+        adminResult.skipped = true;
+        adminResult.success = true;
+        console.log(`[Email Dispatch] Admin alert already sent previously for order #${order.order_number}`);
       } else if (!resend) {
-        customerResult.error = 'Resend API key not configured.';
-        console.warn(`[Email Dispatch] Resend API key is missing. Skipping customer confirmation email to ${customerEmail}`);
+        adminResult.error = 'Resend API key not configured.';
+        console.warn(`[Email Dispatch] Resend API key is missing. Skipping admin alert email to ${adminEmail}`);
       } else {
-        const subject = getCustomerConfirmationSubject(order);
-        const html = generateCustomerOrderConfirmationHtml(order, items);
-        const text = generateCustomerOrderConfirmationText(order, items);
+        const subject = `${adminWarning ? '⚠️ Check order' : '🛒 New Order Received'} — #${order.order_number}`;
+        const html = generateAdminNewOrderHtml(order, items, adminWarning);
+        const text = generateAdminNewOrderText(order, items, adminWarning);
 
-        console.log(`[Email Dispatch] Sending customer confirmation email from "${fromEmail}" to "${customerEmail}"...`);
+        console.log(`[Email Dispatch] Sending admin order alert from "${fromEmail}" to "${adminEmail}"...`);
+        const inlined = await inlineRemoteImages(html);
         const response = await resend.emails.send({
           from: fromEmail,
-          to: customerEmail,
-          replyTo: supportEmail(),
+          to: adminEmail,
+          // Replying to the alert goes straight to the customer when they left an email.
+          ...(isValidEmail(customerEmail) ? { replyTo: customerEmail } : {}),
           subject,
-          html,
+          html: inlined.html,
           text,
+          attachments: inlined.attachments,
         });
 
         if (response.error) {
-          console.error(`[Email Dispatch Error] Resend customer email error:`, response.error);
-          customerResult.error = response.error.message;
+          console.error(`[Email Dispatch Error] Resend admin alert error:`, response.error);
+          adminResult.error = response.error.message;
           await logNotificationAttempt(
             order.id,
-            'CUSTOMER_ORDER_CONFIRMATION',
-            customerEmail,
+            'ADMIN_NEW_ORDER',
+            adminEmail,
             'FAILED',
             null,
             response.error.message
           );
         } else if (response.data?.id) {
-          console.log(`[Email Dispatch Success] Customer email sent! Resend Message ID: ${response.data.id}`);
-          customerResult.success = true;
-          customerResult.messageId = response.data.id;
+          console.log(`[Email Dispatch Success] Admin alert email sent! Resend Message ID: ${response.data.id}`);
+          adminResult.success = true;
+          adminResult.messageId = response.data.id;
           await logNotificationAttempt(
             order.id,
-            'CUSTOMER_ORDER_CONFIRMATION',
-            customerEmail,
+            'ADMIN_NEW_ORDER',
+            adminEmail,
             'SENT',
             response.data.id,
             null
@@ -216,85 +293,20 @@ export async function sendOrderEmails({
         }
       }
     } catch (err: any) {
-      console.error('[Customer Email Exception]:', err?.message || err);
-      customerResult.error = err?.message || 'Email delivery exception';
+      console.error('[Admin Email Exception]:', err?.message || err);
+      adminResult.error = err?.message || 'Admin email delivery exception';
       await logNotificationAttempt(
         order.id,
-        'CUSTOMER_ORDER_CONFIRMATION',
-        customerEmail,
+        'ADMIN_NEW_ORDER',
+        adminEmail,
         'FAILED',
         null,
-        customerResult.error
+        adminResult.error
       );
     }
-  }
+  };
 
-  // -------------------------------------------------------------
-  // 2. ADMIN NEW ORDER NOTIFICATION EMAIL
-  // -------------------------------------------------------------
-  try {
-    const alreadySent = await hasNotificationBeenSent(order.id, 'ADMIN_NEW_ORDER', adminEmail);
-
-    if (alreadySent) {
-      adminResult.skipped = true;
-      adminResult.success = true;
-      console.log(`[Email Dispatch] Admin alert already sent previously for order #${order.order_number}`);
-    } else if (!resend) {
-      adminResult.error = 'Resend API key not configured.';
-      console.warn(`[Email Dispatch] Resend API key is missing. Skipping admin alert email to ${adminEmail}`);
-    } else {
-      const subject = `${adminWarning ? '⚠️ Check order' : '🛒 New Order Received'} — #${order.order_number}`;
-      const html = generateAdminNewOrderHtml(order, items, adminWarning);
-      const text = generateAdminNewOrderText(order, items, adminWarning);
-
-      console.log(`[Email Dispatch] Sending admin order alert from "${fromEmail}" to "${adminEmail}"...`);
-      const response = await resend.emails.send({
-        from: fromEmail,
-        to: adminEmail,
-        // Replying to the alert goes straight to the customer when they left an email.
-        ...(isValidEmail(customerEmail) ? { replyTo: customerEmail } : {}),
-        subject,
-        html,
-        text,
-      });
-
-      if (response.error) {
-        console.error(`[Email Dispatch Error] Resend admin alert error:`, response.error);
-        adminResult.error = response.error.message;
-        await logNotificationAttempt(
-          order.id,
-          'ADMIN_NEW_ORDER',
-          adminEmail,
-          'FAILED',
-          null,
-          response.error.message
-        );
-      } else if (response.data?.id) {
-        console.log(`[Email Dispatch Success] Admin alert email sent! Resend Message ID: ${response.data.id}`);
-        adminResult.success = true;
-        adminResult.messageId = response.data.id;
-        await logNotificationAttempt(
-          order.id,
-          'ADMIN_NEW_ORDER',
-          adminEmail,
-          'SENT',
-          response.data.id,
-          null
-        );
-      }
-    }
-  } catch (err: any) {
-    console.error('[Admin Email Exception]:', err?.message || err);
-    adminResult.error = err?.message || 'Admin email delivery exception';
-    await logNotificationAttempt(
-      order.id,
-      'ADMIN_NEW_ORDER',
-      adminEmail,
-      'FAILED',
-      null,
-      adminResult.error
-    );
-  }
+  await Promise.all([sendCustomer(), sendAdmin()]);
 
   return { customerResult, adminResult };
 }
@@ -357,13 +369,15 @@ export async function sendStatusUpdateEmail({
     const text = generateCustomerOrderStatusText(order, newStatus);
 
     console.log(`[Status Email] Sending "${newStatus}" status email to "${customerEmail}"...`);
+    const inlined = await inlineRemoteImages(html);
     const response = await resend.emails.send({
       from: fromEmail,
       to: customerEmail,
       replyTo: supportEmail(),
       subject,
-      html,
+      html: inlined.html,
       text,
+      attachments: inlined.attachments,
     });
 
     if (response.error) {

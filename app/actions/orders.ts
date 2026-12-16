@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { Order, OrderItem, OrderStatus } from '@/lib/types';
 import { INITIAL_PRODUCTS, INITIAL_ORDERS } from '@/lib/supabase/mock-data';
 import { sendOrderEmails, sendStatusUpdateEmail } from '@/lib/email/order-emails';
+import { runAfterResponse } from '@/lib/run-after-response';
 import { revalidatePath } from 'next/cache';
 
 export interface CreateOrderInput {
@@ -67,6 +68,11 @@ function extractMissingColumn(errorMessage?: string | null): string | null {
   return null;
 }
 
+/** Live-schema differences learned at runtime, kept for the life of the server instance. */
+const ORDERS_MISSING_COLUMNS = new Set<string>();
+const ITEM_COLUMNS_DROPPED = new Set<string>();
+const ITEM_COLUMNS_ADDED = new Set<string>();
+
 /** Values an order line can supply, keyed by the column names different schemas use for them. */
 const ORDER_ITEM_COLUMN_VALUES: Record<string, (it: OrderItemRow) => unknown> = {
   product_price: (it) => it.product_price,
@@ -107,9 +113,18 @@ function extractNotNullColumn(errorMessage?: string | null): string | null {
  * Returns the final database error message, or null on success.
  */
 async function insertOrderItems(adminClient: any, rows: OrderItemRow[]): Promise<string | null> {
-  let payload: Record<string, unknown>[] = rows.map((r) => ({ ...r }));
-  const dropped = new Set<string>();
-  const added = new Set<string>();
+  // Start from the shape that worked last time on this server instance.
+  const dropped = ITEM_COLUMNS_DROPPED;
+  const added = ITEM_COLUMNS_ADDED;
+  let payload: Record<string, unknown>[] = rows.map((r, i) => {
+    const row: Record<string, unknown> = { ...r };
+    dropped.forEach((col) => delete row[col]);
+    added.forEach((col) => {
+      const valueFor = ORDER_ITEM_COLUMN_VALUES[col];
+      if (valueFor) row[col] = valueFor(rows[i]);
+    });
+    return row;
+  });
   let lastError = '';
 
   for (let attempt = 0; attempt < 12; attempt++) {
@@ -266,6 +281,8 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       let insertedOrder: any = null;
       let orderInsertError: any = null;
       let orderPayload = { ...newOrderRecord };
+      // Skip columns this server already found missing on the live table (saves a retry per order).
+      ORDERS_MISSING_COLUMNS.forEach((col) => delete orderPayload[col]);
 
       // Schema-resilient insertion loop (up to 10 iterations to gracefully omit any missing remote columns)
       for (let attempt = 0; attempt < 10; attempt++) {
@@ -285,6 +302,7 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
         const missingCol = extractMissingColumn(res.error?.message);
         if (missingCol && missingCol in orderPayload) {
           console.warn(`[Supabase Schema Notice]: Column '${missingCol}' does not exist on 'orders' table. Omitting and retrying...`);
+          ORDERS_MISSING_COLUMNS.add(missingCol);
           delete orderPayload[missingCol];
         } else {
           break;
@@ -332,20 +350,20 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
           console.log(`[DATABASE SUCCESS] Inserted ${itemsToInsert.length} order items for order ${orderId}`);
         }
 
-        // 3b. Decrement stock for purchased products in database
-        for (const item of input.items) {
-          if (isValidUUID(item.productId)) {
+        // 3b. Decrement stock for purchased products in database (all lines in parallel)
+        await Promise.all(
+          input.items.map(async (item) => {
+            if (!isValidUUID(item.productId)) return;
             const dbProd = verifiedProducts.find((p) => p.id === item.productId);
-            if (dbProd && typeof dbProd.stock === 'number') {
-              const newStock = Math.max(0, dbProd.stock - item.quantity);
-              const { error: stockError } = await adminClient
-                .from('products')
-                .update({ stock: newStock, updated_at: new Date().toISOString() })
-                .eq('id', item.productId);
-              if (stockError) console.error('[Stock update error]:', item.productId, stockError.message);
-            }
-          }
-        }
+            if (!dbProd || typeof dbProd.stock !== 'number') return;
+            const newStock = Math.max(0, dbProd.stock - item.quantity);
+            const { error: stockError } = await adminClient
+              .from('products')
+              .update({ stock: newStock, updated_at: new Date().toISOString() })
+              .eq('id', item.productId);
+            if (stockError) console.error('[Stock update error]:', item.productId, stockError.message);
+          })
+        );
       }
     } else {
       console.warn('[Supabase Notice]: Database client offline. Order created in memory.');
@@ -379,19 +397,20 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       // Invariant catch for non-Next.js runtime contexts
     }
 
-    // 4. Trigger server-side transactional email notifications immediately
-    console.log(`[EMAIL DISPATCH] Initiating confirmation emails for order #${completedOrder.order_number}...`);
-    try {
+    // 4. Emails go out after the response, so the customer is not kept waiting on the
+    //    photo lookup, image downloads and two email API calls.
+    const warningForAdmin = itemsSaveWarning
+      ? `The items of this order could not be saved to the database, so they are listed in the order notes instead. Database error: ${itemsSaveWarning}`
+      : undefined;
+    runAfterResponse('Order emails', async () => {
+      console.log(`[EMAIL DISPATCH] Sending confirmation emails for order #${completedOrder.order_number}...`);
       // Product photos for the customer email. Optional: any failure just means no thumbnails.
       let emailItems: OrderItem[] = orderItemsSnapshot;
       if (adminClient && completedOrder.customer_email) {
         try {
           const ids = orderItemsSnapshot.map((it) => it.product_id).filter(isValidUUID);
           if (ids.length) {
-            const { data: imgs } = await adminClient
-              .from('product_images')
-              .select('*')
-              .in('product_id', ids);
+            const { data: imgs } = await adminClient.from('product_images').select('*').in('product_id', ids);
             const best = new Map<string, { url: string; rank: number }>();
             for (const img of imgs || []) {
               const link = img?.url || img?.image_url;
@@ -407,17 +426,9 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
         }
       }
 
-      const emailResults = await sendOrderEmails({
-        order: completedOrder,
-        items: emailItems,
-        adminWarning: itemsSaveWarning
-          ? `The items of this order could not be saved to the database, so they are listed in the order notes instead. Database error: ${itemsSaveWarning}`
-          : undefined,
-      });
+      const emailResults = await sendOrderEmails({ order: completedOrder, items: emailItems, adminWarning: warningForAdmin });
       console.log(`[EMAIL DISPATCH COMPLETE] Customer Email Status: ${emailResults.customerResult.success ? 'SUCCESS' : emailResults.customerResult.error || 'SKIPPED'}, Admin Alert Status: ${emailResults.adminResult.success ? 'SUCCESS' : emailResults.adminResult.error || 'FAILED'}`);
-    } catch (emailErr) {
-      console.error('[Order Email Trigger Handled Error]:', emailErr);
-    }
+    });
 
     return {
       success: true,
@@ -487,18 +498,17 @@ export async function updateOrderStatusAction(
     } catch (e) {}
 
     // 3. Send lifecycle status notification email if order has valid email
+    //    (after the response, so the admin panel updates without waiting for the email)
     if (existingOrder && existingOrder.status !== status) {
-      try {
-        const updatedOrderRecord = { ...existingOrder, status };
+      const updatedOrderRecord = { ...existingOrder, status };
+      runAfterResponse('Status email', async () => {
         console.log(`[STATUS EMAIL] Sending status update email for order #${existingOrder.order_number} to "${status}"...`);
         const result = await sendStatusUpdateEmail({
           order: updatedOrderRecord,
           newStatus: status,
         });
         console.log(`[STATUS EMAIL RESULT] Result: ${result.success ? 'SUCCESS' : result.error || 'SKIPPED'}`);
-      } catch (emailErr) {
-        console.error('[Status Email Trigger Error]:', emailErr);
-      }
+      });
     }
 
     return { success: true };
