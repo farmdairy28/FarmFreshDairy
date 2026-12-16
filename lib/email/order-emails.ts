@@ -125,6 +125,29 @@ async function logNotificationAttempt(
 }
 
 /**
+ * Sends the email with its inline images. If the provider rejects it (for example an attachment
+ * problem), the same email is sent again without attachments, using normal image links, so the
+ * customer always gets it no matter how many products the order has.
+ */
+async function sendWithInlineFallback(
+  resend: NonNullable<ReturnType<typeof getResendClient>>,
+  payload: Parameters<NonNullable<ReturnType<typeof getResendClient>>['emails']['send']>[0] & { html: string },
+  plainHtml?: string
+) {
+  const hasAttachments = Array.isArray((payload as any).attachments) && (payload as any).attachments.length > 0;
+  try {
+    const first = await resend.emails.send(payload);
+    if (!first.error || !hasAttachments) return first;
+    console.warn('[Email] Send with inline images failed, retrying without them:', first.error.message);
+  } catch (err: any) {
+    if (!hasAttachments) throw err;
+    console.warn('[Email] Send with inline images threw, retrying without them:', err?.message || err);
+  }
+  const { attachments: _drop, ...rest } = payload as any;
+  return resend.emails.send({ ...rest, html: plainHtml || rest.html });
+}
+
+/**
  * Sends customer order confirmation and admin alert emails.
  * Guarantees idempotency and safe error isolation (never crashes order flow).
  */
@@ -185,7 +208,7 @@ export async function sendOrderEmails({
 
           console.log(`[Email Dispatch] Sending customer confirmation email from "${fromEmail}" to "${customerEmail}"...`);
           const inlined = await inlineRemoteImages(html);
-          const response = await resend.emails.send({
+          const response = await sendWithInlineFallback(resend, {
             from: fromEmail,
             to: customerEmail,
             replyTo: supportEmail(),
@@ -193,7 +216,7 @@ export async function sendOrderEmails({
             html: inlined.html,
             text,
             attachments: inlined.attachments,
-          });
+          }, html);
 
           if (response.error) {
             console.error(`[Email Dispatch Error] Resend customer email error:`, response.error);
@@ -256,7 +279,7 @@ export async function sendOrderEmails({
 
         console.log(`[Email Dispatch] Sending admin order alert from "${fromEmail}" to "${adminEmail}"...`);
         const inlined = await inlineRemoteImages(html);
-        const response = await resend.emails.send({
+        const response = await sendWithInlineFallback(resend, {
           from: fromEmail,
           to: adminEmail,
           // Replying to the alert goes straight to the customer when they left an email.
@@ -265,7 +288,7 @@ export async function sendOrderEmails({
           html: inlined.html,
           text,
           attachments: inlined.attachments,
-        });
+        }, html);
 
         if (response.error) {
           console.error(`[Email Dispatch Error] Resend admin alert error:`, response.error);
@@ -370,7 +393,7 @@ export async function sendStatusUpdateEmail({
 
     console.log(`[Status Email] Sending "${newStatus}" status email to "${customerEmail}"...`);
     const inlined = await inlineRemoteImages(html);
-    const response = await resend.emails.send({
+    const response = await sendWithInlineFallback(resend, {
       from: fromEmail,
       to: customerEmail,
       replyTo: supportEmail(),
@@ -378,7 +401,7 @@ export async function sendStatusUpdateEmail({
       html: inlined.html,
       text,
       attachments: inlined.attachments,
-    });
+    }, html);
 
     if (response.error) {
       console.error(`[Status Email Error] Resend status email error:`, response.error);

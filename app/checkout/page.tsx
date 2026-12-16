@@ -3,6 +3,10 @@ import { getDeliveryRegions } from '@/lib/supabase/api';
 import { CheckoutClient } from './checkout-client';
 import { SplitWords } from '@/components/motion/SplitWords';
 
+// The order action sends the confirmation emails after responding (waitUntil); give the
+// function enough time to finish them even for large orders. 60s is the Vercel Hobby maximum.
+export const maxDuration = 60;
+
 export const metadata = {
   title: 'Checkout',
   description: 'Complete your farm products delivery order.',
