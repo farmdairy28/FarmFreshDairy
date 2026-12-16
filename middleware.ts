@@ -77,8 +77,12 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    // Verify admin authorization
-    const isAuthorized = isAuthorizedAdminEmail(user.email);
+    // Verify admin authorization: same rule as getAdminIdentity (whitelisted email, or profile role 'admin')
+    let isAuthorized = isAuthorizedAdminEmail(user.email);
+    if (!isAuthorized) {
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      isAuthorized = profile?.role?.trim().toLowerCase() === 'admin';
+    }
     if (!isAuthorized) {
       const unauthorizedUrl = new URL('/admin/login', request.url);
       unauthorizedUrl.searchParams.set('error', 'unauthorized');

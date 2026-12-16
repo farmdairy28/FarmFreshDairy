@@ -101,7 +101,10 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
 
     let verifiedProducts: Array<{ id: string; name: string; price: number; stock: number; is_active: boolean }> = [];
 
-    if (dbProducts && dbProducts.length > 0) {
+    if (adminClient) {
+      // Database configured: only real products can be ordered (a stale cart with demo items must not
+      // place an order at demo prices). A failed lookup is an error, not a reason to use demo data.
+      if (!dbProducts) return { success: false, error: 'Could not check the products in your cart. Please try again.' };
       verifiedProducts = dbProducts;
     } else {
       verifiedProducts = INITIAL_PRODUCTS.filter((p) => productIds.includes(p.id));
@@ -263,7 +266,10 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
         }
 
         if (itemsInsertError) {
+          // An order without its items is useless to the admin: undo it and tell the customer
           console.error('[DATABASE ORDER ITEMS INSERT ERROR]:', itemsInsertError);
+          await adminClient.from('orders').delete().eq('id', insertedOrder.id);
+          return { success: false, error: 'Your order could not be saved. Please try again or order on WhatsApp.' };
         } else {
           console.log(`[DATABASE SUCCESS] Inserted ${itemsToInsert.length} order items for order ${orderId}`);
         }
@@ -274,10 +280,11 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
             const dbProd = verifiedProducts.find((p) => p.id === item.productId);
             if (dbProd && typeof dbProd.stock === 'number') {
               const newStock = Math.max(0, dbProd.stock - item.quantity);
-              await adminClient
+              const { error: stockError } = await adminClient
                 .from('products')
                 .update({ stock: newStock, updated_at: new Date().toISOString() })
                 .eq('id', item.productId);
+              if (stockError) console.error('[Stock update error]:', item.productId, stockError.message);
             }
           }
         }
@@ -352,7 +359,6 @@ export async function updateOrderStatusAction(
 
   try {
     const adminClient = createAdminClient();
-    const paymentStatus = status === 'Delivered' ? 'Paid' : 'Pending';
 
     let existingOrder: Order | null = null;
 
@@ -372,20 +378,22 @@ export async function updateOrderStatusAction(
         existingOrder = orderData as Order;
       }
 
-      // 2. Update status in database
-      const { error } = await adminClient
+      // 2. Update status in database. Delivering marks the order paid; other changes leave the
+      //    payment status alone (cancelling a paid order must not quietly turn it back to Pending).
+      const update: Record<string, string> = { status, updated_at: new Date().toISOString() };
+      if (status === 'Delivered') update.payment_status = 'Paid';
+      const { data: updated, error } = await adminClient
         .from('orders')
-        .update({
-          status,
-          payment_status: paymentStatus,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', orderId);
+        .update(update)
+        .eq('id', orderId)
+        .select('id')
+        .maybeSingle();
 
       if (error) {
         console.error('Order status update error:', error);
         return { success: false, error: error.message };
       }
+      if (!updated) return { success: false, error: 'Order not found. It may have been deleted.' };
     }
 
     try {

@@ -3,6 +3,11 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  experimental: {
+    // Product photo uploads go through a server action (default limit 1 MB). The admin form resizes
+    // photos first; this leaves room for a full 5 MB original (Vercel's request cap is 4.5 MB).
+    serverActions: { bodySizeLimit: '4mb' },
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     // Keep optimized images cached for 30 days instead of re-encoding them every minute

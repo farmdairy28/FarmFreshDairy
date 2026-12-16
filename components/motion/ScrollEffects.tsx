@@ -14,6 +14,10 @@ import { usePathname } from 'next/navigation';
  *   is only known once rendered and the first jump can land short; this re-aims until layout settles
  * One passive scroll listener, batched into a single animation frame. Transform only.
  */
+// Keep in sync with the `.is-offscreen …` pause rule in globals.css
+const LOOPING =
+  '.bubble, .ken-burns, .animate-float, .animate-float-slow, .animate-drift, .animate-drift-slow, .animate-marquee, .animate-marquee-smooth, .shine-words';
+
 export function ScrollEffects() {
   const pathname = usePathname();
   const barRef = useRef<HTMLDivElement>(null);
@@ -22,7 +26,10 @@ export function ScrollEffects() {
   // it only ever stops motion, so it is fine with reduced-motion too)
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('main section, main .skin, footer'));
+    // Only sections that actually loop something: toggling the class restyles the whole section
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main section, main .skin, footer')).filter(
+      (s) => s.querySelector(LOOPING)
+    );
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
@@ -135,15 +142,17 @@ export function ScrollEffects() {
       const doc = document.documentElement;
       const viewportH = window.innerHeight;
       const max = doc.scrollHeight - viewportH;
-      if (barRef.current) {
-        const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-        barRef.current.style.transform = `scaleX(${progress})`;
-      }
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      // Read every rect first, then write, so the writes never force a style recalc mid-loop
+      const visible: { el: HTMLElement; speed: number; rect: DOMRect }[] = [];
       for (const { el, speed } of targets) {
         const frameEl = el.parentElement ?? el;
         if (!near.has(frameEl)) continue;
         const rect = frameEl.getBoundingClientRect();
         if (rect.bottom < -100 || rect.top > viewportH + 100) continue;
+        visible.push({ el, speed, rect });
+      }
+      for (const { el, speed, rect } of visible) {
         // -1 as the frame enters at the bottom, 0 centred, +1 as it leaves at the top
         const travel = (viewportH + rect.height) / 2;
         const p = Math.max(-1, Math.min(1, (viewportH / 2 - (rect.top + rect.height / 2)) / travel));
@@ -152,6 +161,7 @@ export function ScrollEffects() {
         const y = p * limit;
         el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(1.2)`;
       }
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
     };
 
     const request = () => {

@@ -12,6 +12,7 @@ import { FloatingContactWidget } from '@/components/layout/FloatingContactWidget
 import { BRAND, DEFAULT_OG_IMAGE, TITLE_BRAND } from '@/lib/seo/site';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { ScrollEffects } from '@/components/motion/ScrollEffects';
+import { PublicOnly } from '@/components/layout/PublicOnly';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -100,14 +101,19 @@ export default function RootLayout({
         </noscript>
         <CartProvider>
           <JsonLd />
-          <Header />
+          <PublicOnly>
+            <Header />
+          </PublicOnly>
           <main className="flex-1">{children}</main>
-          <Footer />
-          <CartDrawer />
-          <CartToast />
-          <FloatingContactWidget />
-          <ScrollReveal />
-          <ScrollEffects />
+          {/* The admin panel has its own layout: no shop header, footer, cart or widgets there */}
+          <PublicOnly>
+            <Footer />
+            <CartDrawer />
+            <CartToast />
+            <FloatingContactWidget />
+            <ScrollReveal />
+            <ScrollEffects />
+          </PublicOnly>
         </CartProvider>
         <GoogleAnalytics gaId={gaId} />
       </body>

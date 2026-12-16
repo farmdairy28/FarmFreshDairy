@@ -84,16 +84,9 @@ export async function saveCategoryAction(
         }
 
         if (updateError || !savedCategoryRecord) {
+          // Report it: a pretend success here left the admin thinking the change was saved
           console.error('[DB Category Update Error]:', updateError);
-          // Fallback to local record if DB fails
-          savedCategoryRecord = {
-            id: categoryData.id,
-            name: baseCategoryPayload.name,
-            slug: baseCategoryPayload.slug,
-            description: baseCategoryPayload.description,
-            sort_order: baseCategoryPayload.sort_order,
-            is_active: baseCategoryPayload.is_active,
-          };
+          return { success: false, error: `Could not save the category: ${updateError?.message || 'category not found'}` };
         }
       } else {
         // INSERT NEW RECORD WITH RETRY
@@ -132,16 +125,14 @@ export async function saveCategoryAction(
         }
 
         if (insertError || !savedCategoryRecord) {
+          // Report it: a category that only lived in server memory could never hold products
           console.error('[DB Category Insert Error]:', insertError);
-          // If insert failed due to DB connection or permissions, fall back to memory
-          const newId = categoryData.id || `cat-${Date.now()}`;
-          savedCategoryRecord = {
-            id: newId,
-            name: baseCategoryPayload.name,
-            slug: baseCategoryPayload.slug,
-            description: baseCategoryPayload.description,
-            sort_order: baseCategoryPayload.sort_order,
-            is_active: baseCategoryPayload.is_active,
+          const msg = insertError?.message || 'unknown error';
+          return {
+            success: false,
+            error: /duplicate|unique/i.test(msg)
+              ? 'A category with this name or slug already exists.'
+              : `Could not save the category: ${msg}`,
           };
         }
       }

@@ -1,13 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Layers, Plus, Save, Edit, Trash2, CheckCircle2, XCircle, RefreshCw, X, AlertCircle } from 'lucide-react';
+import { Layers, Plus, Save, Edit, Trash2, Eye, EyeOff, RefreshCw, X, AlertCircle, CheckCircle2, ArrowRight, Package } from 'lucide-react';
 import { Category } from '@/lib/types';
-import { getAdminCategoriesAction } from '@/app/actions/admin-data';
+import Link from 'next/link';
+import { getAdminCategoriesAction, getAdminProductsAction } from '@/app/actions/admin-data';
 import { saveCategoryAction, deleteCategoryAction } from '@/app/actions/categories';
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [productCounts, setProductCounts] = useState<Record<string, number>>({});
+  const [uncategorizedCount, setUncategorizedCount] = useState(0);
   const [editingCategory, setEditingCategory] = useState<Partial<Category> | null>(null);
   
   // Form fields
@@ -16,6 +19,7 @@ export default function AdminCategoriesPage() {
   const [description, setDescription] = useState('');
   const [sortOrder, setSortOrder] = useState(1);
   const [isActive, setIsActive] = useState(true);
+  const [slugTouched, setSlugTouched] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -24,9 +28,21 @@ export default function AdminCategoriesPage() {
 
   const fetchCats = async () => {
     setFetching(true);
-    const res = await getAdminCategoriesAction();
+    const [res, productsRes] = await Promise.all([getAdminCategoriesAction(), getAdminProductsAction()]);
     if (res.success) setCategories(res.data);
     else setErrorMessage(res.error);
+    if (productsRes.success) {
+      const known = new Set((res.success ? res.data : []).map((c) => c.id));
+      const counts: Record<string, number> = {};
+      let none = 0;
+      for (const p of productsRes.data) {
+        // A product pointing at a deleted category is effectively uncategorized.
+        if (p.category_id && (!res.success || known.has(p.category_id))) counts[p.category_id] = (counts[p.category_id] || 0) + 1;
+        else none += 1;
+      }
+      setProductCounts(counts);
+      setUncategorizedCount(none);
+    }
     setFetching(false);
   };
 
@@ -36,7 +52,7 @@ export default function AdminCategoriesPage() {
 
   const handleNameChange = (val: string) => {
     setName(val);
-    if (!editingCategory?.id) {
+    if (!editingCategory?.id && !slugTouched) {
       setSlug(val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''));
     }
   };
@@ -48,6 +64,7 @@ export default function AdminCategoriesPage() {
     setDescription(cat.description || '');
     setSortOrder(cat.sort_order || 1);
     setIsActive(cat.is_active !== undefined ? cat.is_active : true);
+    setSlugTouched(true);
     setErrorMessage('');
     setSuccessMessage('');
   };
@@ -59,8 +76,8 @@ export default function AdminCategoriesPage() {
     setDescription('');
     setSortOrder(categories.length + 1);
     setIsActive(true);
+    setSlugTouched(false);
     setErrorMessage('');
-    setSuccessMessage('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -83,8 +100,8 @@ export default function AdminCategoriesPage() {
     setLoading(false);
 
     if (res.success) {
-      setSuccessMessage(editingCategory ? 'Category updated successfully!' : 'Category created successfully!');
       cancelEdit();
+      setSuccessMessage(editingCategory ? `"${payload.name}" updated.` : `"${payload.name}" created. It now appears as a tab in the shop.`);
       fetchCats();
     } else {
       setErrorMessage(res.error || 'Failed to save category.');
@@ -119,219 +136,279 @@ export default function AdminCategoriesPage() {
     fetchCats();
   };
 
-  return (
-    <div className="space-y-8 max-w-6xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">Category Management</h2>
-          <p className="text-xs text-slate-500 font-mono">Create, customize, and manage dairy product categories</p>
-        </div>
+  const inputCls =
+    'w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-slate-400';
+  const labelCls = 'block text-[11px] font-semibold text-slate-600 uppercase tracking-wide mb-1.5';
+  const totalProducts = Object.values(productCounts).reduce((a, b) => a + b, 0) + uncategorizedCount;
+  const hiddenCount = categories.filter((c) => c.is_active === false).length;
 
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">Categories</h2>
+          <p className="text-sm text-slate-500">Each active category becomes a tab on the shop page.</p>
+        </div>
         <button
           onClick={fetchCats}
           disabled={fetching}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-slate-700 text-xs font-semibold transition-colors disabled:opacity-60 self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${fetching ? 'animate-spin' : ''}`} />
-          Refresh Categories
+          Refresh
         </button>
       </div>
 
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Categories', value: categories.length, tone: 'text-slate-900' },
+          { label: 'Hidden', value: hiddenCount, tone: hiddenCount ? 'text-slate-500' : 'text-slate-900' },
+          { label: 'Products', value: totalProducts, tone: 'text-slate-900' },
+          { label: 'Uncategorized', value: uncategorizedCount, tone: uncategorizedCount ? 'text-amber-600' : 'text-slate-900' },
+        ].map((s) => (
+          <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="text-xs font-medium text-slate-500">{s.label}</div>
+            <div className={`mt-1 text-2xl font-bold ${s.tone}`}>{fetching ? '–' : s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {uncategorizedCount > 0 && !fetching && (
+        <Link
+          href="/admin/products?category=none"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100 transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            {uncategorizedCount} product{uncategorizedCount === 1 ? ' is' : 's are'} not in any category, so {uncategorizedCount === 1 ? 'it only shows' : 'they only show'} under &ldquo;All&rdquo; in the shop.
+          </span>
+          <span className="inline-flex items-center gap-1 font-semibold shrink-0">Assign <ArrowRight className="w-4 h-4" /></span>
+        </Link>
+      )}
+
       {/* Notifications */}
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-          <span>{errorMessage}</span>
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <span className="flex-1">{errorMessage}</span>
+          <button onClick={() => setErrorMessage('')} aria-label="Dismiss" className="text-red-500 hover:text-red-700"><X className="w-4 h-4" /></button>
         </div>
       )}
-
       {successMessage && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{successMessage}</span>
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <span className="flex-1">{successMessage}</span>
+          <button onClick={() => setSuccessMessage('')} aria-label="Dismiss" className="text-emerald-600 hover:text-emerald-800"><X className="w-4 h-4" /></button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Category Form */}
-        <form onSubmit={handleSubmit} className="lg:col-span-5 p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4 sticky top-6">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+        <form
+          onSubmit={handleSubmit}
+          className={`lg:col-span-5 rounded-2xl bg-white border shadow-sm lg:sticky lg:top-0 overflow-hidden ${editingCategory ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200'}`}
+        >
+          <div className={`flex items-center justify-between px-5 py-3.5 border-b ${editingCategory ? 'bg-amber-50 border-amber-200' : 'bg-slate-50/70 border-slate-100'}`}>
+            <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
               {editingCategory ? <Edit className="w-4 h-4 text-amber-600" /> : <Plus className="w-4 h-4 text-emerald-600" />}
-              {editingCategory ? 'Edit Category' : 'Add New Category'}
+              {editingCategory ? `Editing "${editingCategory.name}"` : 'New category'}
             </h3>
             {editingCategory && (
-              <button
-                type="button"
-                onClick={cancelEdit}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1"
-              >
+              <button type="button" onClick={cancelEdit} className="text-xs font-semibold text-slate-500 hover:text-slate-800 inline-flex items-center gap-1">
                 <X className="w-3.5 h-3.5" />
                 Cancel
               </button>
             )}
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Category Name *
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => handleNameChange(e.target.value)}
-              placeholder="e.g. Fresh Milk, Desi Ghee, Organic Eggs"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Slug (URL Identifier) *
-            </label>
-            <input
-              type="text"
-              required
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder="e.g. fresh-milk"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Sort Order
-            </label>
-            <input
-              type="number"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(Number(e.target.value))}
-              placeholder="1"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Description
-            </label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief description of products in this category..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            ></textarea>
-          </div>
-
-          <div className="pt-1">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800">
+          <div className="p-5 space-y-4">
+            <div>
+              <label htmlFor="cat-name" className={labelCls}>Name *</label>
               <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+                id="cat-name"
+                type="text"
+                required
+                maxLength={60}
+                value={name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                placeholder="e.g. Fresh Milk, Desi Ghee, Organic Eggs"
+                className={inputCls}
               />
-              Category is Active & Visible
-            </label>
-          </div>
+            </div>
 
-          <div className="pt-2 flex items-center gap-3">
+            <div>
+              <label htmlFor="cat-slug" className={labelCls}>URL slug *</label>
+              <div className="flex items-stretch rounded-xl border border-slate-300 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 overflow-hidden bg-white">
+                <span className="px-3 flex items-center bg-slate-50 text-slate-400 text-xs font-mono border-r border-slate-200">/categories/</span>
+                <input
+                  id="cat-slug"
+                  type="text"
+                  required
+                  value={slug}
+                  onChange={(e) => {
+                    setSlugTouched(true);
+                    setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
+                  }}
+                  placeholder="fresh-milk"
+                  className="flex-1 min-w-0 px-3 py-2.5 text-sm font-mono text-slate-900 focus:outline-none placeholder:text-slate-400"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-1">
+                <label htmlFor="cat-order" className={labelCls}>Position</label>
+                <input
+                  id="cat-order"
+                  type="number"
+                  min={1}
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(Number(e.target.value))}
+                  className={`${inputCls} font-mono`}
+                />
+              </div>
+              <p className="col-span-2 self-end pb-2.5 text-xs text-slate-500">Lower numbers appear first in the shop tabs.</p>
+            </div>
+
+            <div>
+              <label htmlFor="cat-desc" className={labelCls}>Description</label>
+              <textarea
+                id="cat-desc"
+                rows={3}
+                maxLength={200}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Short line about what's in this category"
+                className={inputCls}
+              />
+              <div className="mt-1 text-right text-[11px] text-slate-400">{description.length}/200</div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isActive}
+              onClick={() => setIsActive((v) => !v)}
+              className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-3 text-left hover:border-slate-300"
+            >
+              <span>
+                <span className="block text-sm font-semibold text-slate-800">Show in shop</span>
+                <span className="block text-xs text-slate-500">{isActive ? 'Visible as a tab on the shop page.' : 'Tab hidden. Its products still appear under "All".'}</span>
+              </span>
+              <span className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${isActive ? 'bg-emerald-600' : 'bg-slate-300'}`}>
+                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${isActive ? 'translate-x-5' : 'translate-x-0.5'}`} />
+              </span>
+            </button>
+
             <button
               type="submit"
-              disabled={loading}
-              className={`w-full py-2.5 rounded-xl text-white font-bold text-xs uppercase transition-colors shadow-sm flex items-center justify-center gap-2 ${
+              disabled={loading || !name.trim()}
+              className={`w-full py-2.5 rounded-xl text-white font-semibold text-sm transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-60 ${
                 editingCategory ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'
               }`}
             >
               <Save className="w-4 h-4" />
-              {loading ? 'Saving...' : editingCategory ? 'Update Category' : 'Save Category'}
+              {loading ? 'Saving…' : editingCategory ? 'Save changes' : 'Create category'}
             </button>
           </div>
         </form>
 
         {/* Existing Categories List */}
-        <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/70">
+            <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
               <Layers className="w-4 h-4 text-emerald-600" />
-              Existing Categories ({categories.length})
+              All categories
+              <span className="text-xs font-medium text-slate-500">({categories.length})</span>
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">Auto-synced with store</span>
+            <span className="text-[11px] text-slate-400">Sorted by position</span>
           </div>
 
           {fetching ? (
-            <div className="py-12 text-center text-xs text-slate-400 font-mono">Loading categories...</div>
+            <div className="divide-y divide-slate-100">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="px-5 py-4 flex items-center gap-3 animate-pulse">
+                  <div className="h-9 w-9 rounded-lg bg-slate-100" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-40 rounded bg-slate-100" />
+                    <div className="h-2.5 w-64 rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : categories.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400 font-mono">No categories yet. Add your first category on the left!</div>
+            <div className="py-14 text-center">
+              <Layers className="w-8 h-8 text-slate-300 mx-auto" />
+              <p className="mt-2 text-sm text-slate-600">No categories yet.</p>
+              <p className="text-xs text-slate-400">Create your first one with the form.</p>
+            </div>
           ) : (
-            <div className="space-y-3">
-              {categories.map((c) => {
-                const isCurrentEdit = editingCategory?.id === c.id;
-                return (
-                  <div
-                    key={c.id}
-                    className={`p-4 rounded-xl border transition-all ${
-                      isCurrentEdit
-                        ? 'bg-amber-50/50 border-amber-300 ring-1 ring-amber-300'
-                        : 'bg-slate-50 border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="space-y-1 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900 text-sm">{c.name}</span>
-                          <span className="text-[10px] font-mono bg-slate-200 text-slate-700 px-2 py-0.5 rounded">
-                            Order: {c.sort_order || 1}
-                          </span>
+            <ul className="divide-y divide-slate-100">
+              {[...categories]
+                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                .map((c) => {
+                  const isCurrentEdit = editingCategory?.id === c.id;
+                  const count = productCounts[c.id] || 0;
+                  const hidden = c.is_active === false;
+                  return (
+                    <li
+                      key={c.id}
+                      className={`px-5 py-4 flex items-start gap-3 transition-colors ${isCurrentEdit ? 'bg-amber-50/60' : 'hover:bg-slate-50/70'}`}
+                    >
+                      <div className={`h-9 w-9 shrink-0 rounded-lg grid place-items-center text-xs font-bold font-mono ${hidden ? 'bg-slate-100 text-slate-400' : 'bg-emerald-50 text-emerald-700'}`}>
+                        {c.sort_order || 1}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`font-semibold text-sm ${hidden ? 'text-slate-500' : 'text-slate-900'}`}>{c.name}</span>
+                          {hidden && (
+                            <span className="text-[10px] font-semibold uppercase tracking-wide bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">Hidden</span>
+                          )}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono">slug: /{c.slug}</div>
-                        {c.description && (
-                          <p className="text-xs text-slate-600 pt-1 line-clamp-2">{c.description}</p>
-                        )}
+                        <div className="text-[11px] text-slate-400 font-mono truncate">/categories/{c.slug}</div>
+                        {c.description && <p className="text-xs text-slate-600 mt-1 line-clamp-2">{c.description}</p>}
+                        <Link
+                          href={`/admin/products?category=${c.id}`}
+                          className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold hover:underline ${count ? 'text-emerald-700' : 'text-slate-400'}`}
+                          title="Show these products"
+                        >
+                          <Package className="w-3.5 h-3.5" />
+                          {count} product{count === 1 ? '' : 's'}
+                        </Link>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {/* Active Toggle */}
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => toggleActive(c)}
-                          title="Toggle active status"
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold transition-colors ${
-                            c.is_active
-                              ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                              : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
-                          }`}
+                          title={hidden ? 'Show in shop' : 'Hide from shop'}
+                          aria-label={hidden ? `Show ${c.name} in shop` : `Hide ${c.name} from shop`}
+                          className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                         >
-                          {c.is_active ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-                          {c.is_active ? 'Active' : 'Hidden'}
+                          {hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4 text-emerald-600" />}
                         </button>
-
-                        {/* Edit Button */}
                         <button
                           onClick={() => startEdit(c)}
-                          className="p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent hover:border-slate-200 transition-colors"
-                          title="Edit Category"
+                          className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                          title="Edit category"
+                          aria-label={`Edit ${c.name}`}
                         >
-                          <Edit className="w-3.5 h-3.5" />
+                          <Edit className="w-4 h-4" />
                         </button>
-
-                        {/* Delete Button */}
                         <button
                           onClick={() => handleDelete(c.id, c.name)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
-                          title="Delete Category"
+                          className="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                          title="Delete category"
+                          aria-label={`Delete ${c.name}`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    </li>
+                  );
+                })}
+            </ul>
           )}
         </div>
       </div>

@@ -10,27 +10,28 @@ export interface UploadResult {
   error?: string;
 }
 
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'jfif'];
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+// Matches the 'product-images' bucket (supabase/migrations/20260905_create_storage_bucket.sql):
+// 5 MB, JPEG/PNG/WEBP/GIF. The admin form resizes photos to WebP before uploading.
+const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'jfif', 'png', 'webp', 'gif'];
+const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const BUCKET_NAME = 'product-images';
 
 function resolveMimeType(fileName: string, mimeType?: string): string | null {
   const normalizedMime = (mimeType || '').toLowerCase().trim();
   const ext = (fileName.split('.').pop() || '').toLowerCase().trim();
 
-  if (normalizedMime.startsWith('image/')) {
-    if (normalizedMime.includes('png') || normalizedMime.includes('x-png')) return 'image/png';
-    if (normalizedMime.includes('webp')) return 'image/webp';
-    if (normalizedMime.includes('gif')) return 'image/gif';
-    if (normalizedMime.includes('avif')) return 'image/avif';
-    return 'image/jpeg';
-  }
+  // Only formats every browser shows (HEIC, SVG etc. used to be relabelled as JPEG and then broke)
+  const byMime: Record<string, string> = {
+    'image/jpeg': 'image/jpeg', 'image/jpg': 'image/jpeg', 'image/pjpeg': 'image/jpeg',
+    'image/png': 'image/png', 'image/x-png': 'image/png',
+    'image/webp': 'image/webp', 'image/gif': 'image/gif',
+  };
+  if (byMime[normalizedMime]) return byMime[normalizedMime];
 
-  if (ALLOWED_EXTENSIONS.includes(ext)) {
+  if (!normalizedMime && ALLOWED_EXTENSIONS.includes(ext)) {
     if (ext === 'png') return 'image/png';
     if (ext === 'webp') return 'image/webp';
     if (ext === 'gif') return 'image/gif';
-    if (ext === 'avif') return 'image/avif';
     return 'image/jpeg';
   }
 
@@ -53,7 +54,7 @@ async function ensureBucketExists(adminClient: any): Promise<boolean> {
     const { error: createError } = await adminClient.storage.createBucket(BUCKET_NAME, {
       public: true,
       fileSizeLimit: MAX_FILE_SIZE_BYTES,
-      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/jpg', 'image/gif', 'image/avif'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/jpg', 'image/gif'],
     });
 
     if (createError) {
@@ -84,12 +85,12 @@ export async function uploadProductImageAction(formData: FormData): Promise<Uplo
 
   const finalMimeType = resolveMimeType(file.name, file.type);
   if (!finalMimeType) {
-    return { success: false, error: `Invalid image file format. Allowed: JPG, PNG, WEBP, GIF, AVIF.` };
+    return { success: false, error: 'This image format is not supported. Please use a JPG, PNG, WEBP or GIF photo.' };
   }
 
   // Validate File Size
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    return { success: false, error: 'File size exceeds 10MB limit.' };
+    return { success: false, error: 'The image is larger than 5 MB. Please choose a smaller photo.' };
   }
 
   try {

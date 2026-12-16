@@ -31,7 +31,8 @@ export const CheckoutSchema = z.object({
 export const CategorySchema = z.object({
   name: z.string().min(2, 'Category name must be at least 2 characters'),
   slug: z.string().min(2, 'Slug is required'),
-  description: z.string().optional(),
+  // Saved as null when empty, so it comes back as null on the next edit
+  description: z.string().optional().nullable(),
   sort_order: z.coerce.number().optional().default(1),
   is_active: z.boolean().default(true),
 });

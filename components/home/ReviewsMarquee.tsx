@@ -1,15 +1,15 @@
 import React from 'react';
 import { Star, CheckCircle2, Quote, Sparkles, MapPin } from 'lucide-react';
 import { Testimonial } from '@/lib/types';
-import { INITIAL_TESTIMONIALS } from '@/lib/supabase/mock-data';
 
 interface ReviewsMarqueeProps {
   reviews?: Testimonial[];
 }
 
 export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
-  // Provide static SSR fallback array so container is never 0px tall or null
-  const displayReviews = reviews && reviews.length > 0 ? reviews : INITIAL_TESTIMONIALS;
+  // Only real reviews from the admin panel: no reviews, no strip (demo reviews could not be managed)
+  const displayReviews = reviews || [];
+  if (displayReviews.length === 0) return null;
 
   // Two identical copies: the strip scrolls by exactly one copy (-50%) and loops seamlessly.
   // The second copy is hidden from screen readers so each review is announced once.
@@ -64,7 +64,7 @@ export function ReviewsMarquee({ reviews = [] }: ReviewsMarqueeProps) {
             <div
               key={`${review.id}-${idx}`}
               aria-hidden={idx >= displayReviews.length ? true : undefined}
-              className="w-[310px] sm:w-[360px] md:w-[400px] shrink-0 mx-3 p-5 sm:p-6 rounded-3xl surface-card border border-farm-200/90 shadow-soft hover:shadow-float hover:border-farm-400 transition-all duration-300 flex flex-col justify-between group backdrop-blur-xs transform hover:-translate-y-1"
+              className="w-[310px] sm:w-[360px] md:w-[400px] shrink-0 mx-3 p-5 sm:p-6 rounded-3xl surface-card border border-farm-200/90 shadow-soft hover:shadow-float hover:border-farm-400 transition-all duration-300 flex flex-col justify-between group transform hover:-translate-y-1"
             >
               {/* Top Row: Stars + Verified Badge */}
               <div className="flex items-center justify-between gap-2 mb-3">

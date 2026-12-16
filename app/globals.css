@@ -92,18 +92,18 @@
 
 [data-reveal].reveal-pending {
   opacity: 0;
-  transform: translate3d(0, 32px, 0);
+  transform: translateY(32px);
 }
 [data-reveal='fade'].reveal-pending { transform: none; }
-[data-reveal='zoom'].reveal-pending { transform: scale(0.92) translate3d(0, 16px, 0); }
-[data-reveal='left'].reveal-pending { transform: translate3d(-40px, 0, 0); }
-[data-reveal='right'].reveal-pending { transform: translate3d(40px, 0, 0); }
+[data-reveal='zoom'].reveal-pending { transform: scale(0.92) translateY(16px); }
+[data-reveal='left'].reveal-pending { transform: translateX(-40px); }
+[data-reveal='right'].reveal-pending { transform: translateX(40px); }
 @media (max-width: 639px) {
   /* Shorter slide on phones */
-  [data-reveal='left'].reveal-pending { transform: translate3d(-24px, 0, 0); }
-  [data-reveal='right'].reveal-pending { transform: translate3d(24px, 0, 0); }
+  [data-reveal='left'].reveal-pending { transform: translateX(-24px); }
+  [data-reveal='right'].reveal-pending { transform: translateX(24px); }
 }
-[data-reveal='blur'].reveal-pending { transform: translate3d(0, 20px, 0); filter: blur(10px); }
+[data-reveal='blur'].reveal-pending { transform: translateY(20px); filter: blur(10px); }
 
 [data-reveal='clip'].reveal-pending { opacity: 1; transform: scale(1.04); clip-path: inset(0 0 100% 0 round 1.5rem); }
 
@@ -370,7 +370,7 @@
 }
 .words-in .word > span { animation: word-up 0.85s var(--ease-out-expo) both; animation-delay: calc(var(--wi, 0) * 55ms + var(--words-delay, 0ms)); }
 /* Scroll-triggered version, inside a [data-reveal] block (e.g. section headings) */
-.reveal-pending .word > span { transform: translate3d(0, 108%, 0) rotate(5deg); }
+.reveal-pending .word > span { transform: translateY(108%) rotate(5deg); }
 .is-revealed .word > span { transition: transform 1s var(--ease-out-expo); transition-delay: calc(var(--wi, 0) * 65ms + 120ms); }
 
 /* A wave of light that travels across words (used on the hero's yellow line) */
@@ -480,13 +480,9 @@
   background-color: var(--skin-base, #F8FAF8);
   background-image: var(--skin-mesh);
 }
-/* Slowly drifting gradient (compositor-only transform on an oversized layer) */
-.skin-drift::before { inset: -12%; animation: skin-drift 26s ease-in-out infinite alternate; }
-@keyframes skin-drift {
-  0% { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
-  50% { transform: translate3d(2%, 3%, 0) rotate(2deg) scale(1.04); }
-  100% { transform: translate3d(3%, -3%, 0) rotate(-1.5deg) scale(1.02); }
-}
+/* Wider gradient field. Kept static on purpose: an animated layer at z-index -1 sits under the whole
+   page, so the browser has to promote everything above it to its own layer, which made scrolling heavy. */
+.skin-drift::before { inset: -12%; }
 /* Fine dot texture that fades out towards the middle */
 .skin-dots::after {
   content: '';
@@ -561,9 +557,6 @@
     linear-gradient(160deg, #084824 0%, #032612 100%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skin-drift::before { animation: none; }
-}
 
 /* ==========================================================================
    Premium product card (ProductCard): hairline gradient border that lights up
@@ -608,11 +601,9 @@
 }
 /* Photo frame backdrop while loading / for transparent product shots */
 .card-photo-bg { background: radial-gradient(120% 90% at 25% 15%, #F0FDF4 0%, #ECFDF5 35%, #E2E8F0 100%); }
-/* Glass badge on photos */
+/* Badge on photos (no backdrop blur: one per card adds up while scrolling a grid) */
 .glass-chip {
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(10px) saturate(1.4);
-  backdrop-filter: blur(10px) saturate(1.4);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 4px 14px -6px rgba(3, 38, 18, 0.25);
 }
@@ -642,12 +633,12 @@
 /* Repeated cards (white → mint → cream) and tall panels (drawer, menus, popups) */
 .surface-card { background-image: linear-gradient(160deg, #FFFFFF 0%, #F5FCF7 55%, #FFF9EA 100%); }
 .surface-panel { background-image: linear-gradient(180deg, #FFFFFF 0%, #F4FBF6 55%, #FFF8E6 100%); }
-/* Header bar: translucent mint → white → butter so the blur still shows the page behind */
-.surface-header { background-image: linear-gradient(90deg, rgba(236, 253, 243, 0.94) 0%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 248, 225, 0.94) 100%); }
+/* Header bar: mint → white → butter, opaque, no backdrop blur: a blur behind a fixed bar is
+   recomputed on every scroll frame. */
+.surface-header { background-image: linear-gradient(90deg, #ECFDF3 0%, #FFFFFF 50%, #FFF8E1 100%); }
 
 /* Looping decorations pause while their section is off screen (ScrollEffects toggles .is-offscreen):
    saves CPU/GPU and battery on phones. They resume where they left off when scrolled back. */
-.is-offscreen::before,
 .is-offscreen .bubble,
 .is-offscreen .ken-burns,
 .is-offscreen .animate-float,

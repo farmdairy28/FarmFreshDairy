@@ -18,7 +18,8 @@ export function Header() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -87,8 +88,8 @@ export function Header() {
 
       <header
         className={`fixed top-[29px] left-0 right-0 z-40 transition-all duration-300 ${isScrolled
-            ? 'surface-header backdrop-blur-md border-b border-farm-200/80 py-3 shadow-soft'
-            : 'surface-header backdrop-blur-sm py-4 border-b border-farm-100'
+            ? 'surface-header border-b border-farm-200/80 py-3 shadow-soft'
+            : 'surface-header py-4 border-b border-farm-100'
           }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

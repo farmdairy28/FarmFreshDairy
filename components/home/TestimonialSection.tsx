@@ -1,10 +1,10 @@
 import React from 'react';
 import { Testimonial } from '@/lib/types';
 import { CustomerReviews } from '@/components/reviews/CustomerReviews';
-import { INITIAL_TESTIMONIALS } from '@/lib/supabase/mock-data';
 
 export function TestimonialSection({ testimonials }: { testimonials: Testimonial[] }) {
-  const displayReviews = testimonials && testimonials.length > 0 ? testimonials : INITIAL_TESTIMONIALS;
+  // Real reviews only; with none the section still offers "Write a review" so the first one can come in
+  const displayReviews = testimonials || [];
 
   return (
     <CustomerReviews
