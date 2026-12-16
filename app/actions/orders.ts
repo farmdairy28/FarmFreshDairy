@@ -2,7 +2,7 @@
 
 import { adminGuard } from '@/lib/auth/require-admin';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { Order, OrderStatus } from '@/lib/types';
+import { Order, OrderItem, OrderStatus } from '@/lib/types';
 import { INITIAL_PRODUCTS, INITIAL_ORDERS } from '@/lib/supabase/mock-data';
 import { sendOrderEmails, sendStatusUpdateEmail } from '@/lib/email/order-emails';
 import { revalidatePath } from 'next/cache';
@@ -324,9 +324,34 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
     // 4. Trigger server-side transactional email notifications immediately
     console.log(`[EMAIL DISPATCH] Initiating confirmation emails for order #${completedOrder.order_number}...`);
     try {
+      // Product photos for the customer email. Optional: any failure just means no thumbnails.
+      let emailItems: OrderItem[] = orderItemsSnapshot;
+      if (adminClient && completedOrder.customer_email) {
+        try {
+          const ids = orderItemsSnapshot.map((it) => it.product_id).filter(isValidUUID);
+          if (ids.length) {
+            const { data: imgs } = await adminClient
+              .from('product_images')
+              .select('*')
+              .in('product_id', ids);
+            const best = new Map<string, { url: string; rank: number }>();
+            for (const img of imgs || []) {
+              const link = img?.url || img?.image_url;
+              if (!img?.product_id || !link) continue;
+              const rank = (img.is_primary ? 0 : 1000) + (Number(img.sort_order) || 0);
+              const cur = best.get(img.product_id);
+              if (!cur || rank < cur.rank) best.set(img.product_id, { url: link, rank });
+            }
+            emailItems = orderItemsSnapshot.map((it) => ({ ...it, product_image: best.get(it.product_id)?.url }));
+          }
+        } catch (imgErr) {
+          console.warn('[Order Email] Could not load product photos:', imgErr);
+        }
+      }
+
       const emailResults = await sendOrderEmails({
         order: completedOrder,
-        items: orderItemsSnapshot,
+        items: emailItems,
       });
       console.log(`[EMAIL DISPATCH COMPLETE] Customer Email Status: ${emailResults.customerResult.success ? 'SUCCESS' : emailResults.customerResult.error || 'SKIPPED'}, Admin Alert Status: ${emailResults.adminResult.success ? 'SUCCESS' : emailResults.adminResult.error || 'FAILED'}`);
     } catch (emailErr) {

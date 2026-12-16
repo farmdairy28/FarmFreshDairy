@@ -1,181 +1,190 @@
 import { Order, OrderItem } from '@/lib/types';
-import { renderEmailHeader } from './EmailHeader';
-import { renderEmailFooter } from './EmailFooter';
 import { escapeHtml, formatCurrency } from './sanitize';
 import { isFreeDeliveryArea } from '@/lib/constants';
+import {
+  C,
+  FONT,
+  SERIF,
+  PHONE_DISPLAY,
+  renderEmailDocument,
+  renderTimeline,
+  renderInfoCard,
+  renderSectionTitle,
+  renderHelpBlock,
+  siteUrl,
+  supportEmail,
+} from './layout';
 
-export function generateCustomerOrderConfirmationHtml(order: Order, items?: OrderItem[]): string {
-  const safeCustomerName = escapeHtml(order.customer_name);
-  const safeOrderNumber = escapeHtml(order.order_number);
-  const safeAddress = escapeHtml(order.delivery_address);
-  const safeArea = escapeHtml(order.area_name);
-  const safeCity = escapeHtml(order.city || 'Islamabad');
-  const safePhone = escapeHtml(order.customer_phone);
-  const safeNotes = escapeHtml(order.delivery_notes || '');
-  const orderDate = new Date(order.created_at || Date.now()).toLocaleDateString('en-PK', {
+/** How delivery is charged for this order, in words shared by the HTML and plain-text versions. */
+export function describeDelivery(order: Order): { label: string; isRider: boolean } {
+  if (isFreeDeliveryArea(order.area_name)) return { label: 'FREE', isRider: false };
+  if (order.delivery_fee && order.delivery_fee > 0) return { label: formatCurrency(order.delivery_fee), isRider: false };
+  return { label: 'Rider charges, paid to the rider', isRider: true };
+}
+
+export function formatOrderDate(order: Order): string {
+  return new Date(order.created_at || Date.now()).toLocaleDateString('en-PK', {
     weekday: 'short',
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   });
+}
 
-  const orderItemsList = (items && items.length > 0 ? items : order.items) || [];
+function itemImage(item: OrderItem): string | undefined {
+  const src = item.product_image || item.product?.primary_image;
+  return src && /^https:\/\//i.test(src) ? src : undefined;
+}
 
-  const itemsRows = orderItemsList
-    .map((item) => {
-      const name = escapeHtml(item.product_name);
-      const qty = item.quantity;
-      const price = formatCurrency(item.product_price);
-      const subtotal = formatCurrency(item.subtotal || item.product_price * qty);
+export function getCustomerConfirmationSubject(order: Order): string {
+  return `Thank you! We've received your order #${order.order_number}`;
+}
 
+export function generateCustomerOrderConfirmationHtml(order: Order, items?: OrderItem[]): string {
+  const name = escapeHtml(order.customer_name);
+  const firstName = escapeHtml((order.customer_name || '').trim().split(/\s+/)[0] || order.customer_name);
+  const orderNo = escapeHtml(order.order_number);
+  const slot = escapeHtml(order.delivery_slot || 'Morning');
+  const payment = escapeHtml(order.payment_method || 'Cash on Delivery');
+  const area = escapeHtml(order.area_name);
+  const city = escapeHtml(order.city || 'Islamabad');
+  const notes = escapeHtml(order.delivery_notes || '');
+  const delivery = describeDelivery(order);
+  const list = (items && items.length > 0 ? items : order.items) || [];
+  const itemCount = list.reduce((n, it) => n + (Number(it.quantity) || 0), 0);
+  const totalText = formatCurrency(order.total_amount);
+
+  const itemRows = list
+    .map((item, i) => {
+      const img = itemImage(item);
+      const initial = escapeHtml((item.product_name || '?').trim().charAt(0).toUpperCase());
+      const lineTotal = formatCurrency(item.subtotal || item.product_price * item.quantity);
+      const thumb = img
+        ? `<img src="${escapeHtml(img)}" width="56" height="56" alt="" style="display: block; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid ${C.line};">`
+        : `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="56" height="56" align="center" valign="middle" style="width: 56px; height: 56px; border-radius: 10px; background-color: ${C.mint}; color: ${C.green700}; font-family: ${SERIF}; font-size: 22px; font-weight: 700;">${initial}</td></tr></table>`;
+      const border = i ? `border-top: 1px solid ${C.line};` : '';
       return `
         <tr>
-          <td style="padding: 12px 0; border-bottom: 1px solid #EFEFEF; color: #2C3E35; font-size: 14px;">
-            <strong style="color: #1B4D3E;">${name}</strong>
-            <div style="font-size: 12px; color: #7A8B83; margin-top: 2px;">
-              ${price} × ${qty}
-            </div>
+          <td width="68" valign="middle" style="padding: 12px 12px 12px 0; ${border}">${thumb}</td>
+          <td valign="middle" style="padding: 12px 0; ${border} font-family: ${FONT};">
+            <div style="font-size: 14px; font-weight: 700; color: ${C.ink};">${escapeHtml(item.product_name)}</div>
+            <div style="margin-top: 3px; font-size: 12px; color: ${C.muted};">${formatCurrency(item.product_price)} &times; ${item.quantity}</div>
           </td>
-          <td style="padding: 12px 0; border-bottom: 1px solid #EFEFEF; text-align: right; font-weight: bold; color: #1B4D3E; font-size: 14px; font-family: monospace;">
-            ${subtotal}
-          </td>
-        </tr>
-      `;
+          <td align="right" valign="middle" style="padding: 12px 0 12px 12px; ${border} font-family: ${FONT}; font-size: 14px; font-weight: 700; color: ${C.ink}; white-space: nowrap;">${lineTotal}</td>
+        </tr>`;
     })
     .join('');
 
-  return `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Thank You for Your Order! — #${safeOrderNumber}</title>
-    </head>
-    <body style="margin: 0; padding: 0; background-color: #F4F8F5; font-family: 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased;">
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F4F8F5; padding: 32px 16px;">
-        <tr>
-          <td align="center">
-            <table width="100%" max-width="600" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid #E5ECE8; box-shadow: 0 4px 12px rgba(0,0,0,0.04); overflow: hidden;">
-              
-              <!-- Header -->
-              <tr>
-                <td>
-                  ${renderEmailHeader('Order Confirmation')}
-                </td>
-              </tr>
+  const totalLine = delivery.isRider
+    ? `${totalText} <span style="font-size: 12px; font-weight: 600; color: ${C.muted};">+ rider charges</span>`
+    : totalText;
 
-              <!-- Content Body -->
-              <tr>
-                <td style="padding: 32px 28px;">
-                  
-                  <!-- Greeting & Status Badge -->
-                  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 24px;">
-                    <tr>
-                      <td>
-                        <span style="display: inline-block; background-color: #E7F3ED; color: #1B4D3E; font-size: 11px; font-weight: bold; font-family: monospace; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-bottom: 12px;">
-                          ✓ Order Successfully Received
-                        </span>
-                        <h2 style="margin: 0 0 8px 0; color: #1A2621; font-family: Georgia, serif; font-size: 22px;">
-                          Thank You, ${safeCustomerName}!
-                        </h2>
-                        <p style="margin: 0; color: #4A5B53; font-size: 14px; line-height: 1.6;">
-                          We have received your order <strong>#${safeOrderNumber}</strong> and our team is preparing your pure, chilled dairy dispatch.
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
+  const body = `
+    <!-- Greeting -->
+    <div style="text-align: center;">
+      <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: ${C.mint}; color: ${C.green700}; font-family: ${FONT}; font-size: 12px; font-weight: 700;">&#10003; Order received</span>
+      <h1 style="margin: 14px 0 8px; font-family: ${SERIF}; font-size: 26px; line-height: 1.25; color: ${C.ink};">Thank you, ${firstName}!</h1>
+      <p style="margin: 0 auto; max-width: 440px; font-family: ${FONT}; font-size: 15px; line-height: 1.6; color: ${C.body};">
+        We've received your order <strong style="color: ${C.ink};">#${orderNo}</strong>. Our team is getting it ready, and we'll email you again when it is confirmed and when it is on the way.
+      </p>
+    </div>
 
-                  <!-- Order Meta Box -->
-                  <table width="100%" cellpadding="12" cellspacing="0" border="0" style="background-color: #F9FBFA; border: 1px solid #E7EFEA; border-radius: 12px; margin-bottom: 24px; font-size: 13px;">
-                    <tr>
-                      <td style="color: #61736A;">Order Number:</td>
-                      <td style="font-family: monospace; font-weight: bold; color: #1B4D3E; text-align: right;">#${safeOrderNumber}</td>
-                    </tr>
-                    <tr>
-                      <td style="color: #61736A;">Order Date:</td>
-                      <td style="font-weight: 600; color: #2C3E35; text-align: right;">${orderDate}</td>
-                    </tr>
-                    <tr>
-                      <td style="color: #61736A;">Payment / Plan:</td>
-                      <td style="font-weight: 600; color: #2C3E35; text-align: right;">${escapeHtml(order.payment_method || 'Cash on Delivery (COD)')}</td>
-                    </tr>
-                    <tr>
-                      <td style="color: #61736A;">Delivery Slot:</td>
-                      <td style="font-weight: 600; color: #1B4D3E; text-align: right;">${escapeHtml((order as any).delivery_slot || 'Morning')} Delivery</td>
-                    </tr>
-                  </table>
+    <div style="height: 24px; line-height: 24px;">&nbsp;</div>
+    ${renderTimeline(0)}
 
-                  <!-- Items Summary Table -->
-                  <h3 style="margin: 0 0 12px 0; color: #1A2621; font-size: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Helvetica Neue', Arial, sans-serif;">
-                    Purchased Items
-                  </h3>
+    <div style="height: 24px; line-height: 24px;">&nbsp;</div>
+    ${renderInfoCard([
+      ['Order number', `<span style="color: ${C.green800};">#${orderNo}</span>`],
+      ['Order date', escapeHtml(formatOrderDate(order))],
+      ['Delivery slot', `${slot} delivery`],
+      ['Payment', payment],
+    ])}
 
-                  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px;">
-                    ${itemsRows}
-                  </table>
+    <!-- Items -->
+    <div style="height: 28px; line-height: 28px;">&nbsp;</div>
+    ${renderSectionTitle(`Your order (${itemCount} item${itemCount === 1 ? '' : 's'})`)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${itemRows}
+    </table>
 
-                  <!-- Totals Breakdown -->
-                  <table width="100%" cellpadding="6" cellspacing="0" border="0" style="margin-bottom: 28px; font-size: 14px;">
-                    <tr>
-                      <td style="color: #61736A;">Subtotal:</td>
-                      <td style="text-align: right; font-family: monospace; color: #2C3E35;">
-                        ${formatCurrency(order.subtotal)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="color: #61736A;">Chilled Delivery:</td>
-                      <td style="text-align: right; font-family: monospace; color: #1B4D3E; font-weight: bold;">
-                        ${isFreeDeliveryArea(order.area_name) ? 'FREE Doorstep Delivery' : (order.delivery_fee && order.delivery_fee > 0 ? formatCurrency(order.delivery_fee) : 'Via Rider (Pay on delivery)')}
-                      </td>
-                    </tr>
-                    <tr style="border-top: 2px solid #1B4D3E;">
-                      <td style="padding-top: 10px; font-size: 16px; font-weight: bold; color: #1A2621;">
-                        Total Payable:
-                      </td>
-                      <td style="padding-top: 10px; text-align: right; font-size: 18px; font-weight: bold; color: #1B4D3E; font-family: monospace;">
-                        ${formatCurrency(order.total_amount)}
-                      </td>
-                    </tr>
-                  </table>
+    <!-- Totals -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 8px; border-top: 1px solid ${C.line};">
+      <tr>
+        <td style="padding: 12px 0 4px; font-family: ${FONT}; font-size: 14px; color: ${C.muted};">Subtotal</td>
+        <td align="right" style="padding: 12px 0 4px; font-family: ${FONT}; font-size: 14px; color: ${C.ink};">${formatCurrency(order.subtotal)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 4px 0 12px; font-family: ${FONT}; font-size: 14px; color: ${C.muted};">Delivery</td>
+        <td align="right" style="padding: 4px 0 12px; font-family: ${FONT}; font-size: 14px; font-weight: 700; color: ${delivery.isRider ? C.amberText : C.green600};">${escapeHtml(delivery.label)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 14px 0; border-top: 2px solid ${C.ink}; font-family: ${FONT}; font-size: 16px; font-weight: 700; color: ${C.ink};">Total to pay</td>
+        <td align="right" style="padding: 14px 0; border-top: 2px solid ${C.ink}; font-family: ${FONT}; font-size: 20px; font-weight: 800; color: ${C.green800}; white-space: nowrap;">${totalLine}</td>
+      </tr>
+    </table>
+    ${
+      delivery.isRider
+        ? `<div style="margin-top: 4px; padding: 10px 14px; border-radius: 10px; background-color: ${C.amberBg}; font-family: ${FONT}; font-size: 12px; line-height: 1.6; color: ${C.amberText};">Delivery to ${area} is by rider. The rider's charge is paid to them in cash at your door, on top of the total above.</div>`
+        : ''
+    }
 
-                  <!-- Delivery Information Box -->
-                  <table width="100%" cellpadding="16" cellspacing="0" border="0" style="background-color: #FFFFFF; border: 1px solid #E5ECE8; border-left: 4px solid #1B4D3E; border-radius: 8px; margin-bottom: 24px; font-size: 13px; line-height: 1.6;">
-                    <tr>
-                      <td>
-                        <strong style="color: #1B4D3E; font-size: 14px; display: block; margin-bottom: 6px;">
-                          🚚 Delivery Address & Details:
-                        </strong>
-                        <div style="color: #2C3E35;">
-                          <strong>Recipient:</strong> ${safeCustomerName} (${safePhone})<br />
-                          <strong>Area:</strong> ${safeArea}, ${safeCity}<br />
-                          <strong>Address:</strong> ${safeAddress}
-                          ${safeNotes ? `<br /><strong>Delivery Notes:</strong> <em style="color: #8C5310;">"${safeNotes}"</em>` : ''}
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
+    <!-- Delivery -->
+    <div style="height: 28px; line-height: 28px;">&nbsp;</div>
+    ${renderSectionTitle('Delivering to')}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border: 1px solid ${C.line}; border-left: 4px solid ${C.green600}; border-radius: 10px;">
+      <tr>
+        <td style="padding: 14px 16px; font-family: ${FONT}; font-size: 14px; line-height: 1.65; color: ${C.body};">
+          <strong style="color: ${C.ink};">${name}</strong> &middot; ${escapeHtml(order.customer_phone)}<br>
+          ${escapeHtml(order.delivery_address)}<br>
+          ${area}, ${city}
+          ${notes ? `<div style="margin-top: 8px; font-size: 13px; color: ${C.amberText};"><strong>Note:</strong> ${notes}</div>` : ''}
+        </td>
+      </tr>
+    </table>
 
-                  <p style="margin: 0; color: #5B6B64; font-size: 13px; line-height: 1.6; text-align: center;">
-                    We'll contact you when your pure milk delivery is out on the route.<br />
-                    Have questions? WhatsApp us at <strong style="color: #1B4D3E;">0310-9361932</strong>.
-                  </p>
-
-                </td>
-              </tr>
-
-              <!-- Footer -->
-              <tr>
-                <td>
-                  ${renderEmailFooter()}
-                </td>
-              </tr>
-
-            </table>
-          </td>
-        </tr>
-      </table>
-    </body>
-    </html>
+    <div style="height: 28px; line-height: 28px;">&nbsp;</div>
+    ${renderHelpBlock(order.order_number)}
   `;
+
+  return renderEmailDocument({
+    title: `Order #${orderNo} received`,
+    preheader: `Order #${orderNo} received: ${itemCount} item${itemCount === 1 ? '' : 's'}, ${totalText}${delivery.isRider ? ' + rider charges' : ''}. ${slot} delivery to ${area}.`,
+    eyebrow: 'Order confirmation',
+    body,
+  });
+}
+
+/** Plain-text version (sent alongside the HTML; improves deliverability and accessibility). */
+export function generateCustomerOrderConfirmationText(order: Order, items?: OrderItem[]): string {
+  const list = (items && items.length > 0 ? items : order.items) || [];
+  const delivery = describeDelivery(order);
+  const lines = [
+    `Thank you, ${order.customer_name}!`,
+    '',
+    `We've received your order #${order.order_number}. We'll email you again when it is confirmed and when it is on the way.`,
+    '',
+    `Order number: #${order.order_number}`,
+    `Order date: ${formatOrderDate(order)}`,
+    `Delivery slot: ${order.delivery_slot || 'Morning'} delivery`,
+    `Payment: ${order.payment_method || 'Cash on Delivery'}`,
+    '',
+    'YOUR ORDER',
+    ...list.map((it) => `- ${it.product_name}: ${formatCurrency(it.product_price)} x ${it.quantity} = ${formatCurrency(it.subtotal || it.product_price * it.quantity)}`),
+    '',
+    `Subtotal: ${formatCurrency(order.subtotal)}`,
+    `Delivery: ${delivery.label}`,
+    `Total to pay: ${formatCurrency(order.total_amount)}${delivery.isRider ? ' + rider charges (paid to the rider)' : ''}`,
+    '',
+    'DELIVERING TO',
+    `${order.customer_name}, ${order.customer_phone}`,
+    order.delivery_address,
+    `${order.area_name}, ${order.city || 'Islamabad'}`,
+    ...(order.delivery_notes ? [`Note: ${order.delivery_notes}`] : []),
+    '',
+    `Need to change something? WhatsApp or call ${PHONE_DISPLAY}, or reply to this email.`,
+    '',
+    'Farm Fresh Dairy Products',
+    `${siteUrl()} | ${supportEmail()}`,
+  ];
+  return lines.join('\n');
 }

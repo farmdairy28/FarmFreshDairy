@@ -1,146 +1,157 @@
 import { Order, OrderStatus } from '@/lib/types';
-import { renderEmailHeader } from './EmailHeader';
-import { renderEmailFooter } from './EmailFooter';
 import { escapeHtml, formatCurrency } from './sanitize';
+import {
+  C,
+  FONT,
+  SERIF,
+  PHONE_DISPLAY,
+  renderEmailDocument,
+  renderTimeline,
+  renderInfoCard,
+  renderHelpBlock,
+  renderButton,
+  siteUrl,
+  supportEmail,
+} from './layout';
+import { describeDelivery } from './CustomerOrderConfirmationEmail';
 
 export function getStatusEmailSubject(orderNumber: string, status: OrderStatus): string {
   switch (status) {
     case 'Confirmed':
-      return `Your Farm Fresh Dairy Order #${orderNumber} is Confirmed`;
+      return `Your order #${orderNumber} is confirmed`;
     case 'Out for Delivery':
-      return `Your Farm Fresh Dairy Order #${orderNumber} is Out for Delivery 🚚`;
+      return `Your order #${orderNumber} is on the way`;
     case 'Delivered':
-      return `Your Farm Fresh Dairy Order #${orderNumber} Has Been Delivered`;
+      return `Your order #${orderNumber} has been delivered`;
     case 'Cancelled':
-      return `Update Regarding Your Farm Fresh Dairy Order #${orderNumber}`;
+      return `Your order #${orderNumber} has been cancelled`;
     default:
-      return `Status Update for Your Farm Fresh Dairy Order #${orderNumber}`;
+      return `Update on your order #${orderNumber}`;
+  }
+}
+
+type StatusCopy = {
+  badge: string;
+  badgeBg: string;
+  badgeColor: string;
+  heading: string;
+  message: string;
+  step: number | null;
+};
+
+function statusCopy(status: OrderStatus, slot: string): StatusCopy {
+  switch (status) {
+    case 'Confirmed':
+      return {
+        badge: 'Confirmed',
+        badgeBg: C.mint,
+        badgeColor: C.green700,
+        heading: 'Your order is confirmed',
+        message: `Good news: our farm team has confirmed your order and booked it for ${slot.toLowerCase()} delivery. We'll let you know when it leaves the farm.`,
+        step: 1,
+      };
+    case 'Out for Delivery':
+      return {
+        badge: 'Out for delivery',
+        badgeBg: '#E8F0FE',
+        badgeColor: '#1D4ED8',
+        heading: 'Your order is on the way',
+        message: 'Our rider is on the route with your chilled order. Please keep your phone close in case the rider needs directions.',
+        step: 2,
+      };
+    case 'Delivered':
+      return {
+        badge: 'Delivered',
+        badgeBg: C.mint,
+        badgeColor: C.green700,
+        heading: 'Delivered. Enjoy!',
+        message: 'Your order has been delivered. Thank you for choosing pure, farm-fresh dairy for your family.',
+        step: 3,
+      };
+    case 'Cancelled':
+      return {
+        badge: 'Cancelled',
+        badgeBg: C.redBg,
+        badgeColor: C.redText,
+        heading: 'Your order has been cancelled',
+        message: `If you did not ask for this, or you'd like to order again, message or call us on ${PHONE_DISPLAY} and we'll sort it out.`,
+        step: null,
+      };
+    default:
+      return {
+        badge: status,
+        badgeBg: C.mint,
+        badgeColor: C.green700,
+        heading: 'Your order has been updated',
+        message: `Your order status is now: ${status}.`,
+        step: status === 'Processing' ? 1 : status === 'Pending' ? 0 : null,
+      };
   }
 }
 
 export function generateCustomerOrderStatusHtml(order: Order, newStatus: OrderStatus): string {
-  const safeCustomerName = escapeHtml(order.customer_name);
-  const safeOrderNumber = escapeHtml(order.order_number);
-  const safeStatus = escapeHtml(newStatus);
-  const safeTotal = formatCurrency(order.total_amount);
+  const orderNo = escapeHtml(order.order_number);
+  const firstName = escapeHtml((order.customer_name || '').trim().split(/\s+/)[0] || order.customer_name);
+  const slot = order.delivery_slot || 'Morning';
+  const copy = statusCopy(newStatus, slot);
+  const delivery = describeDelivery(order);
+  const total = `${formatCurrency(order.total_amount)}${delivery.isRider ? ' + rider charges' : ''}`;
 
-  let statusHeading = '';
-  let statusMessage = '';
-  let statusBadgeColor = '#1B4D3E';
-  let statusBgColor = '#E7F3ED';
+  const extraCta =
+    newStatus === 'Delivered' || newStatus === 'Cancelled'
+      ? `<div style="text-align: center; margin-top: 22px;">${renderButton(`${siteUrl()}/products`, newStatus === 'Delivered' ? 'Order again' : 'Visit the shop')}</div>`
+      : '';
 
-  switch (newStatus) {
-    case 'Confirmed':
-      statusHeading = 'Order Confirmed & Slotted for Delivery';
-      statusMessage = 'Great news! Your pure milk delivery has been confirmed by our farm team and scheduled for dispatch.';
-      statusBadgeColor = '#065F46';
-      statusBgColor = '#D1FAE5';
-      break;
-    case 'Out for Delivery':
-      statusHeading = 'Your Chilled Dairy is on the Way!';
-      statusMessage = 'Our chilled delivery driver is out on the route. Please keep your collection vessels or doorstep area ready for delivery.';
-      statusBadgeColor = '#1E40AF';
-      statusBgColor = '#DBEAFE';
-      break;
-    case 'Delivered':
-      statusHeading = 'Order Successfully Delivered!';
-      statusMessage = 'Your fresh farm milk and dairy products have been delivered. Thank you for choosing 100% pure, natural milk for your family!';
-      statusBadgeColor = '#065F46';
-      statusBgColor = '#D1FAE5';
-      break;
-    case 'Cancelled':
-      statusHeading = 'Order Update — Cancelled';
-      statusMessage = 'Your order has been cancelled. If you did not request this cancellation or would like to re-order, please contact our dispatch desk at 0310-9361932.';
-      statusBadgeColor = '#991B1B';
-      statusBgColor = '#FEE2E2';
-      break;
-    default:
-      statusHeading = `Order Status: ${safeStatus}`;
-      statusMessage = `Your order status has been updated to ${safeStatus}.`;
-      break;
-  }
+  const body = `
+    <div style="text-align: center;">
+      <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: ${copy.badgeBg}; color: ${copy.badgeColor}; font-family: ${FONT}; font-size: 12px; font-weight: 700;">Status: ${escapeHtml(copy.badge)}</span>
+      <h1 style="margin: 14px 0 8px; font-family: ${SERIF}; font-size: 26px; line-height: 1.25; color: ${C.ink};">${escapeHtml(copy.heading)}</h1>
+      <p style="margin: 0 auto; max-width: 440px; font-family: ${FONT}; font-size: 15px; line-height: 1.6; color: ${C.body};">
+        Hi ${firstName},<br>${escapeHtml(copy.message).replace(PHONE_DISPLAY, `<strong style="white-space: nowrap; color: ${C.green800};">${PHONE_DISPLAY}</strong>`)}
+      </p>
+    </div>
 
-  return `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>${getStatusEmailSubject(safeOrderNumber, newStatus)}</title>
-    </head>
-    <body style="margin: 0; padding: 0; background-color: #F4F8F5; font-family: 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased;">
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F4F8F5; padding: 32px 16px;">
-        <tr>
-          <td align="center">
-            <table width="100%" max-width="600" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid #E5ECE8; box-shadow: 0 4px 12px rgba(0,0,0,0.04); overflow: hidden;">
-              
-              <!-- Header -->
-              <tr>
-                <td>
-                  ${renderEmailHeader('Order Status Notification')}
-                </td>
-              </tr>
+    ${copy.step !== null ? `<div style="height: 24px; line-height: 24px;">&nbsp;</div>${renderTimeline(copy.step)}` : ''}
 
-              <!-- Content Body -->
-              <tr>
-                <td style="padding: 32px 28px;">
-                  
-                  <div style="margin-bottom: 24px;">
-                    <span style="display: inline-block; background-color: ${statusBgColor}; color: ${statusBadgeColor}; font-size: 11px; font-weight: bold; font-family: monospace; text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 12px;">
-                      Status: ${safeStatus}
-                    </span>
-                    <h2 style="margin: 0 0 8px 0; color: #1A2621; font-family: Georgia, serif; font-size: 22px;">
-                      ${statusHeading}
-                    </h2>
-                    <p style="margin: 0; color: #4A5B53; font-size: 14px; line-height: 1.6;">
-                      Hi ${safeCustomerName},
-                    </p>
-                    <p style="margin: 8px 0 0 0; color: #4A5B53; font-size: 14px; line-height: 1.6;">
-                      ${statusMessage}
-                    </p>
-                  </div>
+    <div style="height: 24px; line-height: 24px;">&nbsp;</div>
+    ${renderInfoCard([
+      ['Order number', `<span style="color: ${C.green800};">#${orderNo}</span>`],
+      ['Total', escapeHtml(total)],
+      ['Delivery', `${escapeHtml(slot)} &middot; ${escapeHtml(order.area_name)}`],
+      ['Payment', escapeHtml(order.payment_method || 'Cash on Delivery')],
+    ])}
+    ${extraCta}
 
-                  <!-- Order Info Card -->
-                  <table width="100%" cellpadding="14" cellspacing="0" border="0" style="background-color: #F8FAF9; border: 1px solid #E5ECE8; border-radius: 12px; margin-bottom: 24px; font-size: 13px; line-height: 1.6;">
-                    <tr>
-                      <td>
-                        <table width="100%" cellpadding="4" cellspacing="0" border="0">
-                          <tr>
-                            <td style="color: #61736A;">Order Number:</td>
-                            <td style="font-family: monospace; font-weight: bold; color: #1B4D3E; text-align: right;">#${safeOrderNumber}</td>
-                          </tr>
-                          <tr>
-                            <td style="color: #61736A;">Total Amount:</td>
-                            <td style="font-family: monospace; font-weight: bold; color: #1B4D3E; text-align: right;">${safeTotal}</td>
-                          </tr>
-                          <tr>
-                            <td style="color: #61736A;">Delivery Route:</td>
-                            <td style="font-weight: 600; color: #2C3E35; text-align: right;">${escapeHtml(order.area_name)}</td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                  </table>
-
-                  <p style="margin: 0; color: #5B6B64; font-size: 13px; line-height: 1.6; text-align: center;">
-                    If you have questions about this update, WhatsApp or call us at <strong style="color: #1B4D3E;">0310-9361932</strong>.
-                  </p>
-
-                </td>
-              </tr>
-
-              <!-- Footer -->
-              <tr>
-                <td>
-                  ${renderEmailFooter()}
-                </td>
-              </tr>
-
-            </table>
-          </td>
-        </tr>
-      </table>
-    </body>
-    </html>
+    <div style="height: 28px; line-height: 28px;">&nbsp;</div>
+    ${renderHelpBlock(order.order_number, newStatus === 'Cancelled' || newStatus === 'Delivered' ? 'Questions about your order?' : undefined)}
   `;
+
+  return renderEmailDocument({
+    title: escapeHtml(getStatusEmailSubject(order.order_number, newStatus)),
+    preheader: `Order #${orderNo}: ${escapeHtml(copy.heading)}.`,
+    eyebrow: 'Order update',
+    body,
+  });
+}
+
+export function generateCustomerOrderStatusText(order: Order, newStatus: OrderStatus): string {
+  const slot = order.delivery_slot || 'Morning';
+  const copy = statusCopy(newStatus, slot);
+  const delivery = describeDelivery(order);
+  return [
+    `${copy.heading}`,
+    '',
+    `Hi ${order.customer_name},`,
+    copy.message,
+    '',
+    `Order number: #${order.order_number}`,
+    `Status: ${copy.badge}`,
+    `Total: ${formatCurrency(order.total_amount)}${delivery.isRider ? ' + rider charges' : ''}`,
+    `Delivery: ${slot}, ${order.area_name}`,
+    '',
+    `Questions? WhatsApp or call ${PHONE_DISPLAY}, or reply to this email.`,
+    '',
+    'Farm Fresh Dairy Products',
+    `${siteUrl()} | ${supportEmail()}`,
+  ].join('\n');
 }

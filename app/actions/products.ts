@@ -27,9 +27,24 @@ function isCategoryError(message?: string | null): boolean {
   return m.includes('category_id') || (m.includes('foreign key') && m.includes('categor'));
 }
 
+/** The photo link of a product_images row: live tables use `url`, newer schemas use `image_url`. */
+function imageRowUrl(row: any): string {
+  return String(row?.url || row?.image_url || '');
+}
+
+/** Column named in a PostgREST "missing column" error, e.g. "column product_images.image_url does not exist". */
+function missingColumnName(message?: string | null): string | null {
+  if (!message) return null;
+  const m =
+    message.match(/column\s+(?:"?[a-z_]+"?\.)?"?([a-z_]+)"?\s+(?:of relation "[^"]+"\s+)?does not exist/i) ||
+    message.match(/Could not find the '([^']+)' column/i);
+  return m ? m[1] : null;
+}
+
 /**
  * Makes `primaryImage` the product's main photo. Inserts the new row before removing the old ones,
- * so a failed write never leaves the product without a photo. Returns an error message or null.
+ * so a failed write never leaves the product without a photo. Works with either photo column name
+ * (`url` or `image_url`) and skips optional columns the table does not have. Returns an error or null.
  */
 async function syncProductImage(adminClient: any, productId: string, primaryImage: string, altText: string): Promise<string | null> {
   const cleanUrl = primaryImage.trim();
@@ -37,23 +52,52 @@ async function syncProductImage(adminClient: any, productId: string, primaryImag
 
   const { data: existing, error: readError } = await adminClient
     .from('product_images')
-    .select('id, image_url, is_primary')
+    .select('*')
     .eq('product_id', productId);
   if (readError) return readError.message;
-  if ((existing || []).length === 1 && existing[0].image_url === cleanUrl && existing[0].is_primary) return null;
+  const rows: any[] = existing || [];
+  if (rows.length === 1 && imageRowUrl(rows[0]) === cleanUrl && rows[0].is_primary !== false) return null;
 
-  const { data: inserted, error: insertError } = await adminClient
-    .from('product_images')
-    .insert({ product_id: productId, image_url: cleanUrl, is_primary: true, sort_order: 0, alt_text: altText.slice(0, 200) })
-    .select('id')
-    .single();
-  if (insertError || !inserted) return insertError?.message || 'Could not save the image.';
+  // Prefer the column the existing rows already use; otherwise start with `url` (the live schema).
+  const urlColumn = rows.some((r) => r && 'image_url' in r && !('url' in r)) ? 'image_url' : 'url';
+  const payload: Record<string, unknown> = {
+    product_id: productId,
+    [urlColumn]: cleanUrl,
+    is_primary: true,
+    sort_order: 0,
+    alt_text: altText.slice(0, 200),
+  };
+  const triedUrlColumns = new Set<string>([urlColumn]);
+
+  let insertedId: string | null = null;
+  let lastError = '';
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { data, error } = await adminClient.from('product_images').insert(payload).select('id').single();
+    if (!error && data?.id) {
+      insertedId = data.id;
+      break;
+    }
+    lastError = error?.message || 'Could not save the image.';
+    const missing = missingColumnName(lastError);
+    if (missing === 'url' || missing === 'image_url') {
+      const other = missing === 'url' ? 'image_url' : 'url';
+      if (triedUrlColumns.has(other)) break;
+      delete payload[missing];
+      payload[other] = cleanUrl;
+      triedUrlColumns.add(other);
+    } else if (missing && missing in payload && missing !== 'product_id') {
+      delete payload[missing];
+    } else {
+      break;
+    }
+  }
+  if (!insertedId) return lastError;
 
   const { error: cleanupError } = await adminClient
     .from('product_images')
     .delete()
     .eq('product_id', productId)
-    .neq('id', inserted.id);
+    .neq('id', insertedId);
   if (cleanupError) console.error('[syncProductImage cleanup]:', cleanupError.message);
   return null;
 }

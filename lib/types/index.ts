@@ -116,6 +116,8 @@ export interface OrderItem {
   quantity: number;
   subtotal: number;
   product?: Product;
+  /** Primary photo URL, attached for emails (not stored on order_items). */
+  product_image?: string;
 }
 
 export type OrderStatus = 'Pending' | 'Confirmed' | 'Processing' | 'Out for Delivery' | 'Delivered' | 'Cancelled';

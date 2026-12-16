@@ -4,9 +4,18 @@ if (typeof window !== 'undefined') {
 import { Order, OrderItem, OrderStatus } from '@/lib/types';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getResendClient, getFromEmail, getAdminOrderEmail } from './resend';
-import { generateCustomerOrderConfirmationHtml } from './templates/CustomerOrderConfirmationEmail';
-import { generateAdminNewOrderHtml } from './templates/AdminNewOrderEmail';
-import { generateCustomerOrderStatusHtml, getStatusEmailSubject } from './templates/CustomerOrderStatusEmail';
+import {
+  generateCustomerOrderConfirmationHtml,
+  generateCustomerOrderConfirmationText,
+  getCustomerConfirmationSubject,
+} from './templates/CustomerOrderConfirmationEmail';
+import { generateAdminNewOrderHtml, generateAdminNewOrderText } from './templates/AdminNewOrderEmail';
+import {
+  generateCustomerOrderStatusHtml,
+  generateCustomerOrderStatusText,
+  getStatusEmailSubject,
+} from './templates/CustomerOrderStatusEmail';
+import { supportEmail } from './templates/layout';
 
 export type EmailNotificationType =
   | 'CUSTOMER_ORDER_CONFIRMATION'
@@ -164,15 +173,18 @@ export async function sendOrderEmails({
         customerResult.error = 'Resend API key not configured.';
         console.warn(`[Email Dispatch] Resend API key is missing. Skipping customer confirmation email to ${customerEmail}`);
       } else {
-        const subject = `Thank You for Your Order! — Order #${order.order_number}`;
+        const subject = getCustomerConfirmationSubject(order);
         const html = generateCustomerOrderConfirmationHtml(order, items);
+        const text = generateCustomerOrderConfirmationText(order, items);
 
         console.log(`[Email Dispatch] Sending customer confirmation email from "${fromEmail}" to "${customerEmail}"...`);
         const response = await resend.emails.send({
           from: fromEmail,
           to: customerEmail,
+          replyTo: supportEmail(),
           subject,
           html,
+          text,
         });
 
         if (response.error) {
@@ -230,13 +242,17 @@ export async function sendOrderEmails({
     } else {
       const subject = `🛒 New Order Received — #${order.order_number}`;
       const html = generateAdminNewOrderHtml(order, items);
+      const text = generateAdminNewOrderText(order, items);
 
       console.log(`[Email Dispatch] Sending admin order alert from "${fromEmail}" to "${adminEmail}"...`);
       const response = await resend.emails.send({
         from: fromEmail,
         to: adminEmail,
+        // Replying to the alert goes straight to the customer when they left an email.
+        ...(isValidEmail(customerEmail) ? { replyTo: customerEmail } : {}),
         subject,
         html,
+        text,
       });
 
       if (response.error) {
@@ -335,13 +351,16 @@ export async function sendStatusUpdateEmail({
     const fromEmail = getFromEmail();
     const subject = getStatusEmailSubject(order.order_number, newStatus);
     const html = generateCustomerOrderStatusHtml(order, newStatus);
+    const text = generateCustomerOrderStatusText(order, newStatus);
 
     console.log(`[Status Email] Sending "${newStatus}" status email to "${customerEmail}"...`);
     const response = await resend.emails.send({
       from: fromEmail,
       to: customerEmail,
+      replyTo: supportEmail(),
       subject,
       html,
+      text,
     });
 
     if (response.error) {

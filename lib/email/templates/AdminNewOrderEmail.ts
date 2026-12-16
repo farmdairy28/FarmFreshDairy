@@ -171,3 +171,30 @@ export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[]): st
     </html>
   `;
 }
+
+/** Plain-text version of the admin alert. */
+export function generateAdminNewOrderText(order: Order, items?: OrderItem[]): string {
+  const list = (items && items.length > 0 ? items : order.items) || [];
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
+  return [
+    `New order #${order.order_number}`,
+    '',
+    `Customer: ${order.customer_name}`,
+    `Phone: ${order.customer_phone}`,
+    `Email: ${order.customer_email || 'Not provided'}`,
+    `Payment: ${order.payment_method || 'Cash on Delivery'}`,
+    `Delivery slot: ${order.delivery_slot || 'Morning'}`,
+    `Area: ${order.area_name}, ${order.city || 'Islamabad'}`,
+    `Address: ${order.delivery_address}`,
+    `Notes: ${order.delivery_notes || 'None'}`,
+    '',
+    'ITEMS',
+    ...list.map((it) => `- ${it.product_name}: ${formatCurrency(it.product_price)} x ${it.quantity} = ${formatCurrency(it.subtotal || it.product_price * it.quantity)}`),
+    '',
+    `Subtotal: ${formatCurrency(order.subtotal)}`,
+    `Delivery: ${isFreeDeliveryArea(order.area_name) ? 'Free' : 'Via rider (rider charges apply)'}`,
+    `Total: ${formatCurrency(order.total_amount)}`,
+    '',
+    `Open admin orders: ${appUrl}/admin/orders`,
+  ].join('\n');
+}
