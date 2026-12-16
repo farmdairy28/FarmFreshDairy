@@ -4,7 +4,7 @@ import { renderEmailFooter } from './EmailFooter';
 import { escapeHtml, formatCurrency } from './sanitize';
 import { isFreeDeliveryArea } from '@/lib/constants';
 
-export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[]): string {
+export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[], warning?: string): string {
   const safeCustomerName = escapeHtml(order.customer_name);
   const safeCustomerEmail = escapeHtml(order.customer_email || 'Not Provided');
   const safeOrderNumber = escapeHtml(order.order_number);
@@ -70,6 +70,11 @@ export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[]): st
               <!-- Content Body -->
               <tr>
                 <td style="padding: 32px 28px;">
+                  ${
+                    warning
+                      ? `<div style="margin-bottom: 20px; padding: 14px 16px; border-radius: 10px; background-color: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 13px; line-height: 1.6;"><strong>Action needed:</strong> ${escapeHtml(warning)}</div>`
+                      : ''
+                  }
                   
                   <!-- Alert Badge -->
                   <div style="margin-bottom: 20px;">
@@ -173,12 +178,13 @@ export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[]): st
 }
 
 /** Plain-text version of the admin alert. */
-export function generateAdminNewOrderText(order: Order, items?: OrderItem[]): string {
+export function generateAdminNewOrderText(order: Order, items?: OrderItem[], warning?: string): string {
   const list = (items && items.length > 0 ? items : order.items) || [];
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.farmfreshdairyproducts.com').replace(/\/$/, '');
   return [
     `New order #${order.order_number}`,
     '',
+    ...(warning ? [`ACTION NEEDED: ${warning}`, ''] : []),
     `Customer: ${order.customer_name}`,
     `Phone: ${order.customer_phone}`,
     `Email: ${order.customer_email || 'Not provided'}`,

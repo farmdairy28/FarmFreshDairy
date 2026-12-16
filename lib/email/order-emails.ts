@@ -130,9 +130,12 @@ async function logNotificationAttempt(
 export async function sendOrderEmails({
   order,
   items,
+  adminWarning,
 }: {
   order: Order;
   items?: OrderItem[];
+  /** Shown at the top of the admin alert, e.g. when the order items could not be saved. */
+  adminWarning?: string;
 }): Promise<{
   customerResult: EmailSendResult;
   adminResult: EmailSendResult;
@@ -240,9 +243,9 @@ export async function sendOrderEmails({
       adminResult.error = 'Resend API key not configured.';
       console.warn(`[Email Dispatch] Resend API key is missing. Skipping admin alert email to ${adminEmail}`);
     } else {
-      const subject = `🛒 New Order Received — #${order.order_number}`;
-      const html = generateAdminNewOrderHtml(order, items);
-      const text = generateAdminNewOrderText(order, items);
+      const subject = `${adminWarning ? '⚠️ Check order' : '🛒 New Order Received'} — #${order.order_number}`;
+      const html = generateAdminNewOrderHtml(order, items, adminWarning);
+      const text = generateAdminNewOrderText(order, items, adminWarning);
 
       console.log(`[Email Dispatch] Sending admin order alert from "${fromEmail}" to "${adminEmail}"...`);
       const response = await resend.emails.send({

@@ -67,6 +67,79 @@ function extractMissingColumn(errorMessage?: string | null): string | null {
   return null;
 }
 
+/** Values an order line can supply, keyed by the column names different schemas use for them. */
+const ORDER_ITEM_COLUMN_VALUES: Record<string, (it: OrderItemRow) => unknown> = {
+  product_price: (it) => it.product_price,
+  price: (it) => it.product_price,
+  unit_price: (it) => it.product_price,
+  item_price: (it) => it.product_price,
+  subtotal: (it) => it.subtotal,
+  total: (it) => it.subtotal,
+  total_price: (it) => it.subtotal,
+  line_total: (it) => it.subtotal,
+  amount: (it) => it.subtotal,
+  product_name: (it) => it.product_name,
+  name: (it) => it.product_name,
+  item_name: (it) => it.product_name,
+  title: (it) => it.product_name,
+  quantity: (it) => it.quantity,
+  qty: (it) => it.quantity,
+};
+
+type OrderItemRow = {
+  order_id: string;
+  product_id: string | null;
+  product_name: string;
+  product_price: number;
+  quantity: number;
+  subtotal: number;
+};
+
+/** Column named in a Postgres NOT NULL violation, e.g. 'null value in column "price" of relation "order_items"'. */
+function extractNotNullColumn(errorMessage?: string | null): string | null {
+  const m = (errorMessage || '').match(/null value in column ["']([^"']+)["']/i);
+  return m ? m[1] : null;
+}
+
+/**
+ * Inserts order lines, adapting to the live table's column names: drops columns the table does not
+ * have and fills required columns that use another name (price/unit_price, total/line_total, ...).
+ * Returns the final database error message, or null on success.
+ */
+async function insertOrderItems(adminClient: any, rows: OrderItemRow[]): Promise<string | null> {
+  let payload: Record<string, unknown>[] = rows.map((r) => ({ ...r }));
+  const dropped = new Set<string>();
+  const added = new Set<string>();
+  let lastError = '';
+
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const { error } = await adminClient.from('order_items').insert(payload);
+    if (!error) return null;
+    lastError = [error.message, error.details, error.hint].filter(Boolean).join(' ');
+
+    const missing = extractMissingColumn(error.message);
+    if (missing && !dropped.has(missing) && payload.some((p) => missing in p)) {
+      dropped.add(missing);
+      payload = payload.map((p) => {
+        const copy = { ...p };
+        delete copy[missing];
+        return copy;
+      });
+      continue;
+    }
+
+    const required = extractNotNullColumn(error.message);
+    const valueFor = required ? ORDER_ITEM_COLUMN_VALUES[required] : undefined;
+    if (required && valueFor && !added.has(required)) {
+      added.add(required);
+      payload = payload.map((p, i) => ({ ...p, [required]: valueFor(rows[i]) }));
+      continue;
+    }
+    break;
+  }
+  return lastError || 'Could not save the order items.';
+}
+
 export async function submitOrderAction(input: CreateOrderInput): Promise<OrderActionResult> {
   if (!input.items || input.items.length === 0) {
     return { success: false, error: 'Cannot checkout with an empty cart.' };
@@ -156,6 +229,7 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
     const totalAmount = calculatedSubtotal;
     const orderNumber = generateOrderNumber();
     let orderId = `ord-${Date.now()}`;
+    let itemsSaveWarning: string | null = null;
 
     const deliverySlot = input.delivery_slot === 'Evening' ? 'Evening' : 'Morning';
     const paymentMethod = input.payment_method?.trim() || 'Cash on Delivery';
@@ -238,38 +312,22 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
           subtotal: it.subtotal,
         }));
 
-        let itemsPayload: any[] = [...itemsToInsert];
-        let itemsInsertError: any = null;
-
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const res = await adminClient
-            .from('order_items')
-            .insert(itemsPayload);
-
-          if (!res.error) {
-            itemsInsertError = null;
-            break;
-          }
-
-          itemsInsertError = res.error;
-          const missingCol = extractMissingColumn(res.error?.message);
-          if (missingCol) {
-            console.warn(`[Supabase Schema Notice]: Column '${missingCol}' does not exist on 'order_items' table. Omitting and retrying...`);
-            itemsPayload = itemsPayload.map((item) => {
-              const copy = { ...item };
-              delete copy[missingCol];
-              return copy;
-            });
-          } else {
-            break;
-          }
-        }
+        const itemsInsertError = await insertOrderItems(adminClient, itemsToInsert);
 
         if (itemsInsertError) {
-          // An order without its items is useless to the admin: undo it and tell the customer
+          // Never lose a customer's order because the item rows could not be written: keep the order,
+          // record the items on the order itself so the admin still sees them, and flag it in the admin email.
           console.error('[DATABASE ORDER ITEMS INSERT ERROR]:', itemsInsertError);
-          await adminClient.from('orders').delete().eq('id', insertedOrder.id);
-          return { success: false, error: 'Your order could not be saved. Please try again or order on WhatsApp.' };
+          itemsSaveWarning = itemsInsertError;
+          const itemsSummary = orderItemsSnapshot
+            .map((it) => `${it.quantity} x ${it.product_name} (Rs. ${it.product_price})`)
+            .join(', ');
+          const notesWithItems = [combinedNotes, `Items: ${itemsSummary}`].filter(Boolean).join(' | ');
+          const { error: notesError } = await adminClient
+            .from('orders')
+            .update({ delivery_notes: notesWithItems })
+            .eq('id', insertedOrder.id);
+          if (notesError) console.error('[Order items fallback note]:', notesError.message);
         } else {
           console.log(`[DATABASE SUCCESS] Inserted ${itemsToInsert.length} order items for order ${orderId}`);
         }
@@ -352,6 +410,9 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       const emailResults = await sendOrderEmails({
         order: completedOrder,
         items: emailItems,
+        adminWarning: itemsSaveWarning
+          ? `The items of this order could not be saved to the database, so they are listed in the order notes instead. Database error: ${itemsSaveWarning}`
+          : undefined,
       });
       console.log(`[EMAIL DISPATCH COMPLETE] Customer Email Status: ${emailResults.customerResult.success ? 'SUCCESS' : emailResults.customerResult.error || 'SKIPPED'}, Admin Alert Status: ${emailResults.adminResult.success ? 'SUCCESS' : emailResults.adminResult.error || 'FAILED'}`);
     } catch (emailErr) {
