@@ -16,6 +16,7 @@ import {
   optionSize,
   snapCustomAmount,
 } from '@/lib/sizes';
+import { rupees, useSelectedSize } from '@/components/products/SelectedSizeContext';
 
 export function ProductDetailClient({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
@@ -31,13 +32,23 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [customAmount, setCustomAmount] = useState<number>(config?.custom?.min ?? 1);
   const [customText, setCustomText] = useState<string>(String(config?.custom?.min ?? 1));
 
-  const size: CartSize | null = !config
-    ? null
-    : sizeId === CUSTOM_SIZE_ID
-      ? customSize(product, customAmount)
-      : sizeId
-        ? optionSize(product, sizeId)
-        : null;
+  const size: CartSize | null = useMemo(
+    () =>
+      !config
+        ? null
+        : sizeId === CUSTOM_SIZE_ID
+          ? customSize(product, customAmount)
+          : sizeId
+            ? optionSize(product, sizeId)
+            : null,
+    [config, sizeId, customAmount, product]
+  );
+
+  // Keep the price panel above the description on the same size and price
+  const setSharedSize = useSelectedSize()?.setSize;
+  useEffect(() => {
+    setSharedSize?.(size);
+  }, [setSharedSize, size]);
   const unitPrice = size ? size.price : product.price;
 
   // Direction of the last change, so the number rolls up (more) or down (fewer)
@@ -84,7 +95,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   }`}
                 >
                   <span className="font-bold text-sm leading-tight">{o.label}</span>
-                  <span className={`text-xs font-mono ${active ? 'text-white/85' : 'text-farm-700'}`}>Rs. {o.price}</span>
+                  <span className={`text-xs font-mono ${active ? 'text-white/85' : 'text-farm-700'}`}>{rupees(o.price)}</span>
                 </button>
               );
             })}
@@ -149,12 +160,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <Plus className="relative z-[1] w-4 h-4" strokeWidth={2.5} />
                 </button>
                 <span className="ml-auto whitespace-nowrap text-sm font-bold text-farm-900">
-                  {formatAmount(customAmount, product.unit, product.name)} = Rs. {size?.price ?? '—'}
+                  {formatAmount(customAmount, product.unit, product.name)} = {size ? rupees(size.price) : '—'}
                 </span>
               </div>
               <p className="text-[11px] text-earth-500 font-mono">
                 From {formatAmount(rule.min, product.unit, product.name)} to {formatAmount(rule.max, product.unit, product.name)}, in steps of{' '}
-                {formatAmount(rule.step, product.unit, product.name)} · Rs. {product.price} per {unitWord}
+                {formatAmount(rule.step, product.unit, product.name)} · {rupees(product.price)} per {unitWord}
               </p>
             </div>
           )}
@@ -166,7 +177,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         <span className="text-xs font-mono text-earth-600">
           Total{' '}
           <span key={total} className="bump inline-block font-bold text-farm-900 text-sm">
-            Rs. {total}
+            {rupees(total)}
           </span>
         </span>
       </div>
@@ -231,7 +242,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <span className="relative z-[1]" aria-live="polite">
             {justAdded
               ? `Added ${quantity}${size ? ` × ${size.label}` : ''} to cart`
-              : `Add To Cart — ${product.currency || 'Rs.'} ${total}`}
+              : `Add To Cart — ${rupees(total)}`}
           </span>
         </button>
       </div>

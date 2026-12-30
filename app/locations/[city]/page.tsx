@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, Check, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { getAllProductsCached, getCategoriesCached } from '@/lib/supabase/cached';
-import { groupProductsByCategory, selectFeaturedProducts } from '@/lib/marketplace';
-import { BUSINESS, absoluteUrl, clampText, humanList } from '@/lib/seo/site';
+import { groupProductsByCategory, productInCategory, selectFeaturedProducts } from '@/lib/marketplace';
+import { BUSINESS, absoluteUrl, clampText, fitTitle, humanList } from '@/lib/seo/site';
+import { formatRs, lowestPrice, priceText, productPriceSummary } from '@/lib/seo/pricing';
+import type { Category } from '@/lib/types';
 import { CITY_LOCATIONS, CitySlug, cityHref } from '@/lib/seo/locations';
 import { cityFaqs } from '@/lib/seo/faqs';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
@@ -28,26 +30,38 @@ function getCity(slug: string) {
   return CITY_LOCATIONS[slug as CitySlug];
 }
 
+/** "Fresh Milk, Desi Ghee & Desi Eggs" from the live categories (first `max`). */
+function categoryPhrase(categories: Category[], max: number): string {
+  const names = categories.slice(0, max).map((c) => c.name.trim()).filter(Boolean);
+  if (names.length <= 1) return names[0] || '';
+  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
+}
+
 export async function generateMetadata({ params }: { params: { city: string } }): Promise<Metadata> {
   const city = getCity(params.city);
   if (!city) notFound(); // normally already handled by layout.tsx (real 404 status)
 
-  const { categories } = await loadCatalogue();
+  const { categories, products } = await loadCatalogue();
   const url = absoluteUrl(cityHref(city.slug));
-  const title = `Farm Products in ${city.name} – Home Delivery`;
+  const title = fitTitle(
+    ...[3, 2, 1].map((n) => categoryPhrase(categories, n)).filter(Boolean).map((p) => `${p} Delivery in ${city.name}`),
+    `Farm Products in ${city.name} – Home Delivery`
+  );
   const range = categories.length > 0 ? humanList(categories.map((c) => c.name.toLowerCase()), 4) : 'fresh farm products';
+  const from = lowestPrice(products);
+  const fromText = from ? ` from ${formatRs(from)}` : '';
   const description = clampText(
     city.slug === 'islamabad'
-      ? `Order ${range} online in Islamabad. Free delivery in Shahzad Town, I-8 & I-9, morning or evening slots, cash on delivery.`
-      : `Order ${range} online for home delivery in Rawalpindi, including Saddar, Cantt, Westridge and Bahria Town. Cash on delivery.`
+      ? `Order ${range} online in Islamabad${fromText}. Free delivery in Shahzad Town, I-8 & I-9, morning or evening slots, cash on delivery.`
+      : `Order ${range} online in Rawalpindi${fromText}. Home delivery in Saddar, Cantt, Westridge, Chaklala & Bahria Town. Cash on delivery.`
   );
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'website', images: [{ url: absoluteUrl('/images/farm-cow.jpg') }] },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title: title.absolute, description, url, type: 'website', images: [{ url: absoluteUrl('/images/farm-cow.jpg') }] },
+    twitter: { card: 'summary_large_image', title: title.absolute, description },
   };
 }
 
@@ -62,6 +76,15 @@ export default async function CityPage({ params }: { params: { city: string } })
   const url = absoluteUrl(cityHref(city.slug));
   const categoryNames = categories.map((c) => c.name);
   const isIslamabad = city.slug === 'islamabad';
+  const heading = categoryPhrase(categories, 3);
+
+  // Live price list: same prices the shop and checkout charge, grouped by category.
+  const priceRows = categories.flatMap((category) =>
+    products
+      .filter((p) => productInCategory(p, category))
+      .map((p) => ({ product: p, category, summary: productPriceSummary(p) }))
+      .filter((row): row is typeof row & { summary: NonNullable<typeof row.summary> } => row.summary !== null)
+  );
 
   const serviceSchema = {
     '@context': 'https://schema.org',
@@ -73,7 +96,12 @@ export default async function CityPage({ params }: { params: { city: string } })
     provider: { '@id': absoluteUrl('/#organization') },
     areaServed: [
       { '@type': 'City', name: city.name, containedInPlace: { '@type': 'Country', name: 'Pakistan' } },
-      ...city.areas.map((a) => ({ '@type': 'Place', name: `${a.shortName}, ${a.city}` })),
+      ...city.areas.map((a) => ({
+        '@type': 'Place',
+        name: `${a.shortName}, ${city.name}`,
+        url: absoluteUrl(`/areas/${a.slug}`),
+        containedInPlace: { '@type': 'City', name: city.name },
+      })),
     ],
     ...(categoryNames.length > 0 && {
       hasOfferCatalog: {
@@ -112,7 +140,7 @@ export default async function CityPage({ params }: { params: { city: string } })
                 {city.name}, Pakistan
               </span>
               <h1 className="words-in font-serif text-4xl sm:text-5xl font-bold tracking-tight text-earth-900 leading-tight">
-                <SplitWords text={`Fresh Farm Products in ${city.name}`} />
+                <SplitWords text={heading ? `${heading} Delivery in ${city.name}` : `Fresh Farm Products in ${city.name}`} />
               </h1>
               <p className="hero-rise text-earth-700 text-base sm:text-lg leading-relaxed" style={{ '--hero-delay': '120ms' } as React.CSSProperties}>
                 {BUSINESS.name} delivers {categoryNames.length > 0 ? humanList(categoryNames) : 'fresh farm products'} to homes in {city.name}.{' '}
@@ -164,6 +192,49 @@ export default async function CityPage({ params }: { params: { city: string } })
         title={`Featured products for ${city.name}`}
         products={featured}
       />
+
+      {priceRows.length > 0 && (
+        <section aria-labelledby="city-prices" className="py-20 border-t border-earth-200/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div data-reveal="blur">
+              <h2 id="city-prices" className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-earth-900 mb-3">
+                {heading ? `${heading} prices in ${city.name}` : `Farm product prices in ${city.name}`}
+              </h2>
+              <p className="text-earth-600 text-sm sm:text-base mb-8 max-w-2xl">
+                Today&apos;s prices for home delivery in {city.name}, the same as in our shop and at checkout.{' '}
+                {isIslamabad ? `Delivery is free in ${humanList([...BUSINESS.freeDeliveryZones])}.` : 'Rider delivery charges are added as per rider.'}
+              </p>
+            </div>
+            <div data-reveal className="overflow-x-auto rounded-3xl border border-earth-200 surface-card shadow-soft">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">{`Farm product prices in ${city.name}`}</caption>
+                <thead className="bg-farm-50 text-earth-700">
+                  <tr>
+                    <th scope="col" className="px-5 py-3 font-semibold">Product</th>
+                    <th scope="col" className="px-5 py-3 font-semibold hidden sm:table-cell">Category</th>
+                    <th scope="col" className="px-5 py-3 font-semibold">Price</th>
+                    <th scope="col" className="px-5 py-3 font-semibold hidden md:table-cell">Sizes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-earth-100">
+                  {priceRows.map(({ product, category, summary }) => (
+                    <tr key={product.id} className="hover:bg-farm-50/60 transition-colors">
+                      <th scope="row" className="px-5 py-3 font-semibold text-earth-900">
+                        <Link href={`/products/${product.slug}`} className="hover:text-farm-800 underline-offset-4 hover:underline">
+                          {product.name}
+                        </Link>
+                      </th>
+                      <td className="px-5 py-3 text-earth-700 hidden sm:table-cell">{category.name}</td>
+                      <td className="px-5 py-3 font-mono font-bold text-farm-900 whitespace-nowrap">{priceText(summary)}</td>
+                      <td className="px-5 py-3 text-earth-600 hidden md:table-cell">{summary.low === summary.high ? '—' : summary.detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Areas served, linking to the detailed area pages */}
       <section aria-labelledby="areas-served" className="skin skin-mint skin-dots py-20 border-t border-earth-200/70">

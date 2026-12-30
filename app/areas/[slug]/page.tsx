@@ -17,8 +17,11 @@ import {
 import { DELIVERY_AREAS, getAreaBySlug } from '@/lib/seo/deliveryAreas';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
-import { getCategoriesCached } from '@/lib/supabase/cached';
-import { categoryHref } from '@/lib/marketplace';
+import { getAllProductsCached, getCategoriesCached } from '@/lib/supabase/cached';
+import { categoryHref, productInCategory } from '@/lib/marketplace';
+import { formatRs, productPriceSummary } from '@/lib/seo/pricing';
+import { areaFaqs } from '@/lib/seo/faqs';
+import type { Category, Product } from '@/lib/types';
 import { absoluteUrl, clampText, fitTitle, humanList } from '@/lib/seo/site';
 import { cityHref, getCityForArea } from '@/lib/seo/locations';
 import { FaqSection } from '@/components/home/FaqSection';
@@ -43,10 +46,14 @@ export async function generateMetadata({
   if (!area) notFound();
 
   const areaUrl = absoluteUrl(`/areas/${area.slug}`);
+  // "Rawalpindi Cantt / Saddar" already names its city, so it is not repeated.
+  const place = area.shortName.includes(area.city) ? area.shortName : `${area.shortName}, ${area.city}`;
   const title = fitTitle(
-    `Farm Products & Milk Delivery in ${area.shortName}, ${area.city}`,
-    `Farm Products Delivery in ${area.shortName}, ${area.city}`,
-    `Farm Products Delivery in ${area.shortName}`,
+    `Fresh Milk & Farm Products Delivery in ${place}`,
+    `Fresh Milk Delivery in ${place}`,
+    `Milk Delivery in ${place}`,
+    `Fresh Milk Delivery in ${area.shortName}`,
+    `Milk Delivery in ${area.shortName}`,
     `Delivery in ${area.shortName}`
   );
   const description = clampText(
@@ -62,11 +69,23 @@ export async function generateMetadata({
   };
 }
 
+/** "Pure Cow Milk: Rs. 250/litre" from the live milk product, so the page never shows an old price. */
+function milkHeading(categories: Category[], products: Product[]): string {
+  const milkCategories = categories.filter((c) => /milk/i.test(`${c.slug} ${c.name}`));
+  const milk =
+    products.find((p) => milkCategories.some((c) => productInCategory(p, c))) ||
+    products.find((p) => /milk/i.test(`${p.slug} ${p.name}`));
+  const summary = milk ? productPriceSummary(milk) : null;
+  if (!milk || !summary) return 'Pure Cow Milk';
+  if (summary.low === summary.high) return `Pure Cow Milk: ${formatRs(summary.low)}${milk.unit ? `/${milk.unit}` : ''}`;
+  return `Pure Cow Milk: from ${formatRs(summary.low)}`;
+}
+
 export default async function AreaDeliveryPage({ params }: { params: { slug: string } }) {
   const area = getAreaBySlug(params.slug);
   if (!area) notFound();
 
-  const categories = await getCategoriesCached();
+  const [categories, products] = await Promise.all([getCategoriesCached(), getAllProductsCached().catch(() => [] as Product[])]);
   const city = getCityForArea(area);
   const areaUrl = absoluteUrl(`/areas/${area.slug}`);
 
@@ -79,7 +98,11 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
     serviceType: 'Farm products home delivery',
     url: areaUrl,
     provider: { '@id': absoluteUrl('/#organization') },
-    areaServed: { '@type': 'Place', name: `${area.name}, ${area.city}` },
+    areaServed: {
+      '@type': 'Place',
+      name: `${area.name}, ${area.city}`,
+      containedInPlace: { '@type': 'City', name: area.city, containedInPlace: { '@type': 'Country', name: 'Pakistan' } },
+    },
   };
 
   const otherAreas = DELIVERY_AREAS.filter((a) => a.slug !== area.slug);
@@ -192,7 +215,7 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
               <ShieldCheck className="w-6 h-6 text-amber-700" />
             </div>
             <h2 className="font-serif text-2xl font-bold text-earth-900">
-              Pure Cow Milk: Rs. 250/L
+              {milkHeading(categories, products)}
             </h2>
             <ul className="space-y-2 text-xs text-earth-700">
               <li className="flex items-center gap-2">
@@ -280,7 +303,11 @@ export default async function AreaDeliveryPage({ params }: { params: { slug: str
 
         {/* FAQ Section */}
         <div data-reveal="fade" className="mb-16">
-          <FaqSection includeSchema={false} />
+          <FaqSection
+            faqs={areaFaqs(area, categories)}
+            title={`Delivery in ${area.shortName}: FAQs`}
+            description={`Delivery charges, timings and how to order in ${area.name}, ${area.city}.`}
+          />
         </div>
 
         {/* Other Areas Navigation Grid for Internal Linking */}

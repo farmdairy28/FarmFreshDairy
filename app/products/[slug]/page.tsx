@@ -11,6 +11,7 @@ import { ProductJsonLd } from '@/components/seo/ProductJsonLd';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { absoluteUrl, clampText, fitTitle } from '@/lib/seo/site';
 import { categoryHref } from '@/lib/marketplace';
+import { priceText, productPriceSummary } from '@/lib/seo/pricing';
 import { SplitWords } from '@/components/motion/SplitWords';
 import { ProductDetailHero } from '@/components/products/ProductDetailHero';
 
@@ -24,13 +25,17 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
   const productUrl = absoluteUrl(`/products/${product.slug}`);
   const title = fitTitle(
+    `${product.name} – Delivery in Islamabad & Rawalpindi`,
+    `${product.name} in Islamabad & Rawalpindi`,
     `${product.name} – Home Delivery in Islamabad`,
     `${product.name} in Islamabad`,
     product.name
   );
-  const unit = product.unit ? `/${product.unit}` : '';
+  const summary = productPriceSummary(product);
+  const price = summary ? ` ${priceText(summary)}.` : '';
+  const intro = (product.short_description || product.full_description || product.name).trim().replace(/([^.!?])$/, '$1.');
   const description = clampText(
-    `${product.short_description || product.full_description || product.name} Rs. ${product.price}${unit}. Order online for home delivery in Islamabad & Rawalpindi, cash on delivery.`
+    `${intro}${price} Order online for home delivery in Islamabad & Rawalpindi, cash on delivery.`
   );
   const image = absoluteUrl(product.primary_image || '/images/logo.png');
 

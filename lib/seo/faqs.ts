@@ -1,6 +1,6 @@
 import { Category } from '@/lib/types';
 import { BUSINESS, humanList } from './site';
-import { DELIVERY_AREAS } from './deliveryAreas';
+import { DELIVERY_AREAS, DeliveryAreaSEO } from './deliveryAreas';
 
 import type { FAQItem } from './faqs-dairy';
 
@@ -35,7 +35,7 @@ export function marketplaceFaqs(categories: Category[]): FAQItem[] {
     },
     {
       question: 'Where can I buy fresh farm products in Islamabad?',
-      answer: `Order online at farmfreshdairyproducts.com, on WhatsApp or by calling ${BUSINESS.phoneDisplay}. Our farm hub is on ${BUSINESS.streetAddress}, Islamabad, and we deliver to homes across Islamabad, with free doorstep delivery in ${freeZones}.`,
+      answer: `Order online at www.farmfreshdairyproducts.com, on WhatsApp or by calling ${BUSINESS.phoneDisplay}. Our farm hub is on ${BUSINESS.streetAddress}, Islamabad, and we deliver to homes across Islamabad, with free doorstep delivery in ${freeZones}.`,
     },
     {
       question: 'Do you deliver fresh farm products in Rawalpindi?',
@@ -87,6 +87,31 @@ export function cityFaqs(city: 'Islamabad' | 'Rawalpindi', categories: Category[
     {
       question: 'When are orders delivered in Rawalpindi?',
       answer: `You choose a delivery slot at checkout: ${slots}.`,
+    },
+  ];
+}
+
+/** Questions for one delivery-area page, built from that area's own delivery facts. */
+export function areaFaqs(area: DeliveryAreaSEO, categories: Category[]): FAQItem[] {
+  const free = area.deliveryType === 'Free Doorstep Delivery';
+  return [
+    {
+      question: `Do you deliver fresh milk and farm products in ${area.shortName}, ${area.city}?`,
+      answer: `Yes. We deliver ${categorySentence(categories)} to homes and offices in ${area.name}, ${area.city}, including ${humanList(area.landmarks)}.`,
+    },
+    {
+      question: `How much is delivery to ${area.shortName}?`,
+      answer: free
+        ? `Doorstep delivery to ${area.shortName} is free, whatever the order size.`
+        : `${area.shortName} is served by our rider from the farm in Chak Shahzad, and delivery charges are as per rider. Message us on WhatsApp or call ${BUSINESS.phoneDisplay} to confirm the charge before you order.`,
+    },
+    {
+      question: `When do orders arrive in ${area.shortName}?`,
+      answer: `Our usual rider timings in ${area.shortName} are ${area.deliveryTimeMorning} in the morning and ${area.deliveryTimeEvening} in the evening. You choose the morning or evening slot at checkout.`,
+    },
+    {
+      question: `How do I order and pay in ${area.shortName}?`,
+      answer: `Order on our website, on WhatsApp or by phone at ${BUSINESS.phoneDisplay}, with your ${area.shortName} address. Payment is cash on delivery.`,
     },
   ];
 }

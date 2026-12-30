@@ -1,6 +1,7 @@
 import React from 'react';
 import { Product } from '@/lib/types';
 import { absoluteUrl, SITE_URL, TARGET_CITIES } from '@/lib/seo/site';
+import { productPriceSummary } from '@/lib/seo/pricing';
 import { JsonLdScript } from './JsonLdScript';
 
 /**
@@ -22,7 +23,7 @@ export function ProductJsonLd({ product }: { product: Product }) {
     )
   );
 
-  const price = Number(product.price);
+  const summary = productPriceSummary(product);
   const inStock = (product.stock === undefined || product.stock > 0) && product.availability !== false;
 
   const schema: Record<string, unknown> = {
@@ -37,17 +38,20 @@ export function ProductJsonLd({ product }: { product: Product }) {
     category: product.category?.name || undefined,
   };
 
-  if (Number.isFinite(price) && price > 0) {
-    schema.offers = {
-      '@type': 'Offer',
+  if (summary) {
+    const common = {
       url,
       priceCurrency: 'PKR',
-      price,
       availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@id': `${SITE_URL}/#organization` },
       areaServed: TARGET_CITIES.map((name) => ({ '@type': 'City', name })),
     };
+    // Products sold in several sizes (½ kg, 1 kg, custom...) list their live price range.
+    schema.offers =
+      summary.low === summary.high
+        ? { '@type': 'Offer', price: summary.low, ...common }
+        : { '@type': 'AggregateOffer', lowPrice: summary.low, highPrice: summary.high, offerCount: summary.offers, ...common };
   }
 
   return <JsonLdScript data={schema} />;

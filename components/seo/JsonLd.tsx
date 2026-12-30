@@ -39,7 +39,12 @@ export async function JsonLd() {
     hasMap: BUSINESS.googleMapsUrl,
     areaServed: [
       ...TARGET_CITIES.map((city) => ({ '@type': 'City', name: city, containedInPlace: { '@type': 'Country', name: 'Pakistan' } })),
-      ...DELIVERY_AREAS.map((a) => ({ '@type': 'Place', name: `${a.shortName}, ${a.city}` })),
+      ...DELIVERY_AREAS.map((a) => ({
+        '@type': 'Place',
+        name: `${a.shortName}, ${a.city}`,
+        url: absoluteUrl(`/areas/${a.slug}`),
+        containedInPlace: { '@type': 'City', name: a.city },
+      })),
     ],
     sameAs: BUSINESS.sameAs,
     contactPoint: {

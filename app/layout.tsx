@@ -75,6 +75,13 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE.url],
   },
   ...(Object.keys(verification).length > 0 && { verification }),
+  // Regional hints for search engines that read them (Bing); matches BUSINESS.geo in lib/seo/site.ts.
+  other: {
+    'geo.region': 'PK-IS',
+    'geo.placename': 'Islamabad',
+    'geo.position': '33.66913;73.13563',
+    ICBM: '33.66913, 73.13563',
+  },
   robots: {
     index: true,
     follow: true,

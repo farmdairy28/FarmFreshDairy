@@ -18,6 +18,8 @@ This file covers what the code cannot do on its own: account verification, Googl
 | City pages (Islamabad, Rawalpindi) | `lib/seo/locations.ts`, `app/locations/[city]` |
 | Delivery-area pages | `lib/seo/deliveryAreas.ts`, `app/areas/[slug]` |
 | Category landing pages | `app/categories/[slug]` |
+| Live prices for titles, price lists and Offer/AggregateOffer schema | `lib/seo/pricing.ts` |
+| Old indexed URLs redirected (308) to the closest live page | `lib/seo/legacy.ts` |
 | robots.txt / sitemap.xml | `app/robots.ts`, `app/sitemap.ts` |
 | Verification tokens, AI-training crawler switch | `.env` (see `.env.example`, section 6) |
 
@@ -83,7 +85,7 @@ The SEO work did not invent any business details. However, some claims that **al
 | Delivery to **Rawalpindi** (Saddar, Cantt, Westridge, Bahria Town) with "charges as per rider" | `lib/seo/deliveryAreas.ts`, `lib/seo/locations.ts`, `/locations/rawalpindi` |
 | Street address "Park Road, Chak Shahzad / Shahzad Town" and the map coordinates | `lib/seo/site.ts` |
 | Postcode (deliberately left out of structured data until confirmed) | — |
-| "Pure Cow Milk: Rs. 250/L" (hard-coded; may differ from the live product price) | `app/areas/[slug]/page.tsx` |
+| Area pages now show the live milk price from the product record (no hard-coded price) | `app/areas/[slug]/page.tsx` |
 | "100% Negative for urea, formalin & water", "Certified chemical-free", "Certified 100% adulterant-free". If certified, name the lab or certificate on the page; if not, reword. | area pages, `/about`, `/contact` |
 | "4°C rapid chilling", "touchless milking", "non-GMO forage" | `/process`, `/about` |
 | Free-delivery zones (Shahzad Town, I-8, I-9) and slots (6–9 AM, 4:30–7:30 PM) | `lib/seo/site.ts` |

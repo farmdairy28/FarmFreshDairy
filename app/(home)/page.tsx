@@ -28,6 +28,7 @@ import { TestimonialSection } from '@/components/home/TestimonialSection';
 import { FinalCTA } from '@/components/home/FinalCTA';
 import { BRAND, DEFAULT_OG_IMAGE, SITE_URL, clampText } from '@/lib/seo/site';
 import { DAIRY_FAQS, marketplaceFaqs } from '@/lib/seo/faqs';
+import { formatRs, lowestPrice } from '@/lib/seo/pricing';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0; // Real-time dynamic fetch on request
@@ -40,18 +41,28 @@ const loadCatalogue = cache(async () => {
   return { products, categories };
 });
 
+/** "Fresh Milk & Desi Ghee Delivery in Islamabad & Rawalpindi" from the two main live categories. */
+function homeTitle(names: string[]): string {
+  const lead = names.slice(0, 2).map((n) => n.trim()).filter(Boolean);
+  if (lead.length === 0) return HOME_TITLE;
+  const title = `${lead.join(' & ')} Delivery in Islamabad & Rawalpindi`;
+  return title.length <= 65 ? title : HOME_TITLE;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const { categories } = await loadCatalogue();
+  const { categories, products } = await loadCatalogue();
   const names = categories.slice(0, 4).map((c) => c.name);
   const range = names.length > 0 ? `${names.join(', ')}${categories.length > names.length ? ' and more' : ''}` : 'fresh farm products';
-  const description = clampText(`Shop ${range} online from Farm Fresh Dairy Products, delivered to your door in Islamabad & Rawalpindi. Free delivery in Shahzad Town, I-8 & I-9. Cash on delivery.`);
+  const from = lowestPrice(products);
+  const description = clampText(`Shop ${range} online${from ? ` from ${formatRs(from)}` : ''}, delivered to your door in Islamabad & Rawalpindi. Free delivery in Shahzad Town, I-8 & I-9. Cash on delivery.`);
+  const pageTitle = homeTitle(names);
 
   return {
-    title: { absolute: HOME_TITLE },
+    title: { absolute: pageTitle },
     description,
     alternates: { canonical: SITE_URL },
     openGraph: {
-      title: HOME_TITLE,
+      title: pageTitle,
       description,
       url: SITE_URL,
       siteName: BRAND,
@@ -61,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: HOME_TITLE,
+      title: pageTitle,
       description,
       images: [DEFAULT_OG_IMAGE.url],
     },

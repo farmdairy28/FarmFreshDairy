@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, Truck, Clock, BadgePercent, MapPin } from 'lucide-react';
+import { ShieldCheck, Truck, Clock, MapPin } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { BUSINESS } from '@/lib/seo/site';
 import { categoryHref } from '@/lib/marketplace';
@@ -8,7 +8,9 @@ import { CITY_LOCATIONS, CITY_SLUGS, cityHref } from '@/lib/seo/locations';
 import { SplitWords } from '@/components/motion/SplitWords';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { ProductDetailClient } from '@/app/products/[slug]/product-detail-client';
-import { getSizeConfig } from '@/lib/sizes';
+import { defaultSize, getSizeConfig } from '@/lib/sizes';
+import { ProductPricePanel } from '@/components/products/ProductPricePanel';
+import { SelectedSizeProvider } from '@/components/products/SelectedSizeContext';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=80';
 
@@ -22,15 +24,10 @@ const GUARANTEES = [
 export function ProductDetailHero({ product }: { product: Product }) {
   const category = product.category && product.category.slug ? product.category : null;
   const inStock = product.stock > 0;
-  // Products with sizes show "From Rs. X" (cheapest size) and the list of sizes
+  // Products with sizes: the price panel follows the size picked in the purchase box
   const sizes = getSizeConfig(product);
-  const fromPrice = sizes?.options.length ? Math.min(...sizes.options.map((o) => o.price)) : null;
-  const sizeSummary = sizes
-    ? [...sizes.options.map((o) => o.label), ...(sizes.custom ? [`Custom (Rs. ${product.price} per ${product.unit})`] : [])].join(' · ')
-    : '';
   const compareAt = product.compare_at_price ?? 0;
   const hasDiscount = !sizes && compareAt > product.price;
-  const discountDiff = hasDiscount ? compareAt - product.price : 0;
   const discountPct = hasDiscount ? Math.round((1 - product.price / compareAt) * 100) : 0;
 
   // Main photo first, then any extra photos (duplicates removed)
@@ -67,6 +64,7 @@ export function ProductDetailHero({ product }: { product: Product }) {
       </div>
 
       {/* Product Info & Interactive Client Form */}
+      <SelectedSizeProvider initial={defaultSize(product)}>
       <div className="lg:col-span-6 space-y-7">
         <div className="space-y-4">
           <div className="hero-rise flex flex-wrap items-center gap-2.5">
@@ -107,37 +105,7 @@ export function ProductDetailHero({ product }: { product: Product }) {
           style={{ '--hero-delay': '120ms' } as React.CSSProperties}
         >
           <span className="pointer-events-none absolute -top-16 -right-10 w-44 h-44 rounded-full bg-brand-yellow/20 blur-2xl" aria-hidden="true"></span>
-          <div className="relative flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-earth-500 mb-1">Price</div>
-              <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="inline-flex items-baseline gap-1 text-farm-950">
-                  {fromPrice !== null && <span className="text-sm font-semibold text-earth-600 mr-1">From</span>}
-                  <span className="text-base font-bold text-farm-700">Rs.</span>
-                  <span className="font-serif text-4xl sm:text-5xl font-bold tracking-tight tabular-nums">{fromPrice ?? product.price}</span>
-                </span>
-                {hasDiscount && (
-                  <span className="text-base text-earth-400 line-through font-mono">Rs. {product.compare_at_price}</span>
-                )}
-              </div>
-              <div className="mt-1 text-xs text-earth-600 font-mono">
-                {sizes ? (
-                  sizeSummary
-                ) : (
-                  <>
-                    per {product.unit}
-                    {product.weight_volume ? ` · ${product.weight_volume}` : ''}
-                  </>
-                )}
-              </div>
-            </div>
-            {hasDiscount && (
-              <span className="inline-flex items-center gap-1.5 bg-farm-800 text-white text-xs font-mono font-bold px-3.5 py-2 rounded-2xl shadow-md">
-                <BadgePercent className="w-4 h-4 text-brand-yellow" aria-hidden="true" />
-                You save Rs. {discountDiff}
-              </span>
-            )}
-          </div>
+          <ProductPricePanel product={product} />
         </div>
 
         <p className="hero-rise text-earth-700 text-base leading-relaxed" style={{ '--hero-delay': '180ms' } as React.CSSProperties}>
@@ -190,6 +158,7 @@ export function ProductDetailHero({ product }: { product: Product }) {
         </div>
 
       </div>
+      </SelectedSizeProvider>
 
     </div>
   );
