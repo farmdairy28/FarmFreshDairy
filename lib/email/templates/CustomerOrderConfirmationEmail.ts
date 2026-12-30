@@ -1,6 +1,7 @@
 import { Order, OrderItem } from '@/lib/types';
 import { escapeHtml, formatCurrency } from './sanitize';
 import { isFreeDeliveryArea } from '@/lib/constants';
+import { isFreeDeliveryReward } from '@/lib/spin/prizes';
 import {
   C,
   FONT,
@@ -18,6 +19,7 @@ import {
 /** How delivery is charged for this order, in words shared by the HTML and plain-text versions. */
 export function describeDelivery(order: Order): { label: string; isRider: boolean } {
   if (isFreeDeliveryArea(order.area_name)) return { label: 'FREE', isRider: false };
+  if (isFreeDeliveryReward(order.reward_label)) return { label: 'FREE (Spin & Win reward)', isRider: false };
   if (order.delivery_fee && order.delivery_fee > 0) return { label: formatCurrency(order.delivery_fee), isRider: false };
   return { label: 'Rider charges, paid to the rider', isRider: true };
 }
@@ -112,7 +114,21 @@ export function generateCustomerOrderConfirmationHtml(order: Order, items?: Orde
       <tr>
         <td style="padding: 12px 0 4px; font-family: ${FONT}; font-size: 14px; color: ${C.muted};">Subtotal</td>
         <td align="right" style="padding: 12px 0 4px; font-family: ${FONT}; font-size: 14px; color: ${C.ink};">${formatCurrency(order.subtotal)}</td>
-      </tr>
+      </tr>${
+        order.discount_amount
+          ? `
+      <tr>
+        <td style="padding: 4px 0; font-family: ${FONT}; font-size: 14px; color: ${C.green600};">Spin &amp; Win discount</td>
+        <td align="right" style="padding: 4px 0; font-family: ${FONT}; font-size: 14px; font-weight: 700; color: ${C.green600};">&minus; ${formatCurrency(order.discount_amount)}</td>
+      </tr>`
+          : order.reward_label && !isFreeDeliveryReward(order.reward_label)
+            ? `
+      <tr>
+        <td style="padding: 4px 0; font-family: ${FONT}; font-size: 14px; color: ${C.green600};">Spin &amp; Win reward</td>
+        <td align="right" style="padding: 4px 0; font-family: ${FONT}; font-size: 14px; font-weight: 700; color: ${C.green600};">${escapeHtml(order.reward_label)}</td>
+      </tr>`
+            : ''
+      }
       <tr>
         <td style="padding: 4px 0 12px; font-family: ${FONT}; font-size: 14px; color: ${C.muted};">Delivery</td>
         <td align="right" style="padding: 4px 0 12px; font-family: ${FONT}; font-size: 14px; font-weight: 700; color: ${delivery.isRider ? C.amberText : C.green600};">${escapeHtml(delivery.label)}</td>
@@ -172,6 +188,10 @@ export function generateCustomerOrderConfirmationText(order: Order, items?: Orde
     ...list.map((it) => `- ${it.product_name}: ${formatCurrency(it.product_price)} x ${it.quantity} = ${formatCurrency(it.subtotal || it.product_price * it.quantity)}`),
     '',
     `Subtotal: ${formatCurrency(order.subtotal)}`,
+    ...(order.discount_amount ? [`Spin & Win discount: -${formatCurrency(order.discount_amount)}`] : []),
+    ...(order.reward_label && !order.discount_amount && !isFreeDeliveryReward(order.reward_label)
+      ? [`Spin & Win reward: ${order.reward_label}`]
+      : []),
     `Delivery: ${delivery.label}`,
     `Total to pay: ${formatCurrency(order.total_amount)}${delivery.isRider ? ' + rider charges (paid to the rider)' : ''}`,
     '',

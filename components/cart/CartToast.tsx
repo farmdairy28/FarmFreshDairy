@@ -28,7 +28,7 @@ export function CartToast() {
   }, [lastAdded?.at, paused]);
 
   if (!lastAdded) return null;
-  const { product, quantity } = lastAdded;
+  const { product, quantity, size } = lastAdded;
 
   return (
     <div
@@ -57,6 +57,7 @@ export function CartToast() {
           <p className="font-serif font-bold text-sm text-earth-900 truncate">
             {quantity > 1 ? `${quantity} × ` : ''}
             {product.name}
+            {size ? ` (${size.label})` : ''}
           </p>
           <p className="text-xs text-earth-600">
             {cartCount} {cartCount === 1 ? 'item' : 'items'} · <span className="font-semibold text-farm-900">Rs. {cartSubtotal}</span>

@@ -26,6 +26,8 @@ import { uploadProductImageAction } from '@/app/actions/storage';
 import { saveProductAction } from '@/app/actions/products';
 import { saveCategoryAction } from '@/app/actions/categories';
 import { isAllowedImageUrl } from '@/lib/image-hosts';
+import { SizeDraft, SizeOptionsEditor, sizeDraftErrors, sizeDraftFromProduct, sizeDraftToConfig } from '@/components/admin/SizeOptionsEditor';
+import { defaultSize } from '@/lib/sizes';
 
 const UNIT_PRESETS = [
   { label: 'Litre', value: 'litre' },
@@ -104,6 +106,7 @@ interface FormState {
   primary_image: string;
   seo_title: string;
   seo_description: string;
+  sizes: SizeDraft;
 }
 
 function toFormState(p?: Product): FormState {
@@ -129,6 +132,7 @@ function toFormState(p?: Product): FormState {
     primary_image: p?.primary_image ?? '',
     seo_title: p?.seo_title ?? '',
     seo_description: p?.seo_description ?? '',
+    sizes: sizeDraftFromProduct(p),
   };
 }
 
@@ -192,7 +196,8 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
   const addAnotherRef = useRef(false);
 
   const [form, setForm] = useState<FormState>(() => toFormState(initialProduct));
-  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(toFormState(initialProduct)));
+  // From the same state object: size rows get random keys, so a second toFormState() would differ
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(form));
   const [slugTouched, setSlugTouched] = useState(Boolean(initialProduct?.id));
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
@@ -260,12 +265,19 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
   const imageUrlBad = Boolean(form.primary_image) && !isAllowedImageUrl(form.primary_image);
   const previewImage = localPreview || (form.primary_image && !imageUrlBad ? form.primary_image : '');
 
+  const sizeErrors = sizeDraftErrors(form.sizes, form.unit, form.name);
+  // Card preview: products with sizes show their default size, like the shop
+  const previewSize = form.sizes.enabled
+    ? defaultSize({ id: form.id || 'preview', name: form.name, price: price || 0, unit: form.unit, size_options: sizeDraftToConfig(form.sizes) })
+    : null;
+
   // Required before saving (mirrors saveProductAction)
   const readiness = [
     { ok: form.name.trim().length >= 2, label: 'Product name' },
     { ok: form.short_description.trim().length > 0, label: 'Short description' },
     { ok: priceOk, label: 'Selling price' },
     { ok: form.unit.trim().length > 0, label: 'Unit (litre, kg, dozen…)' },
+    ...(form.sizes.enabled ? [{ ok: sizeErrors.length === 0, label: 'Sizes and their prices' }] : []),
     { ok: Boolean(form.primary_image) && !imageUrlBad && !uploading, label: 'Product photo' },
   ];
   const ready = readiness.every((r) => r.ok) && !categoryMissing;
@@ -368,7 +380,8 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
       sku: form.sku.trim(),
       unit: form.unit.trim(),
       weight_volume: form.weight_volume.trim(),
-      stock: Math.max(0, Math.floor(stock || 0)),
+      stock: Math.max(0, Math.round((stock || 0) * 100) / 100),
+      size_options: sizeDraftToConfig(form.sizes) as Product['size_options'],
       category_id: form.category_id || null,
       is_active: form.is_active,
       is_featured: form.is_featured,
@@ -719,8 +732,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
                 <input
                   id="pf-stock"
                   type="number"
-                  inputMode="numeric"
+                  inputMode="decimal"
                   min={0}
+                  step="any"
                   value={form.stock}
                   onChange={(e) => set('stock', e.target.value)}
                   className={`${inputCls} font-mono`}
@@ -783,6 +797,19 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
                 <input id="pf-sku" type="text" value={form.sku} onChange={(e) => set('sku', e.target.value)} placeholder="Your own stock code" className={`${inputCls} font-mono`} />
               </div>
             </div>
+          </Section>
+
+          <Section
+            title="Sizes (optional)"
+            description={`Let customers choose ½ kg, 1 kg, 2 kg… or a custom amount. Stock is counted in ${form.unit || 'units'}.`}
+          >
+            <SizeOptionsEditor
+              value={form.sizes}
+              onChange={(next) => set('sizes', next)}
+              unit={form.unit}
+              productName={form.name}
+              basePrice={priceOk ? price : 0}
+            />
           </Section>
 
           <Section title="Search engines (optional)" description="Leave empty to use the product name and short description.">
@@ -886,7 +913,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
               </div>
               <div className="px-4 pt-3 pb-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wide text-earth-500 truncate">{form.weight_volume || `Per ${form.unit || 'unit'}`}</span>
+                  <span className="text-[10px] font-mono uppercase tracking-wide text-earth-500 truncate">
+                    {previewSize ? 'Sizes available' : form.weight_volume || `Per ${form.unit || 'unit'}`}
+                  </span>
                   <span
                     className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
                       stock > 0 ? 'text-farm-800 bg-farm-50 border-farm-200' : 'text-earth-600 bg-earth-100 border-earth-200'
@@ -899,9 +928,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
                 <p className="text-earth-600 text-xs line-clamp-2 min-h-[2rem]">{form.short_description || 'Short description appears here.'}</p>
                 <div className="flex items-baseline gap-1.5 pt-1">
                   <span className="text-xs font-bold text-farm-700">Rs.</span>
-                  <span className="font-serif text-2xl font-bold text-farm-950 tabular-nums">{priceOk ? price : '—'}</span>
-                  {hasDiscount && <span className="text-xs text-earth-400 line-through font-mono">Rs. {compareAt}</span>}
-                  <span className="text-[10px] text-earth-500 font-mono">/ {form.unit || 'unit'}</span>
+                  <span className="font-serif text-2xl font-bold text-farm-950 tabular-nums">{previewSize ? previewSize.price : priceOk ? price : '—'}</span>
+                  {hasDiscount && !previewSize && <span className="text-xs text-earth-400 line-through font-mono">Rs. {compareAt}</span>}
+                  <span className="text-[10px] text-earth-500 font-mono">/ {previewSize ? previewSize.label : form.unit || 'unit'}</span>
                 </div>
               </div>
             </div>

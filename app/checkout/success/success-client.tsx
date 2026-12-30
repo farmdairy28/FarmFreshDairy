@@ -98,7 +98,7 @@ Address: ${order.delivery_address}, ${order.area_name || order.city || 'Islamaba
 ${itemsSummary ? `Items:\n${itemsSummary}\n` : ''}
 Delivery: ${feeText}
 Payment Plan: ${paymentMethodDisplay}
-Total Payable: Rs. ${order.total_amount}
+${order.reward_label ? `Spin & Win reward: ${order.reward_label}\n` : ''}Total Payable: Rs. ${order.total_amount}
 Delivery Slot: ${slot}`;
 
     navigator.clipboard.writeText(text);
@@ -112,7 +112,7 @@ Delivery Slot: ${slot}`;
   const planTag = isPermanentMonthly ? '[Monthly Billing Plan]' : isPermanentWeekly ? '[Weekly Billing Plan]' : '[Daily COD]';
   const whatsappMessage = order
     ? encodeURIComponent(
-      `🥛 Hello Farm Fresh Dairy! I just placed order #${order.order_number} ${planTag} for ${slot.toLowerCase()} delivery to ${order.delivery_address}, ${order.area_name || ''}. Total: Rs. ${order.total_amount} (Delivery: ${feeLabel}, Payment: ${paymentMethodDisplay}). Please confirm delivery!`
+      `🥛 Hello Farm Fresh Dairy! I just placed order #${order.order_number} ${planTag} for ${slot.toLowerCase()} delivery to ${order.delivery_address}, ${order.area_name || ''}. Total: Rs. ${order.total_amount} (Delivery: ${feeLabel}, Payment: ${paymentMethodDisplay})${order.reward_label ? `. Spin & Win reward: ${order.reward_label}` : ''}. Please confirm delivery!`
     )
     : encodeURIComponent(`🥛 Hello Farm Fresh Dairy! Please confirm my milk delivery order #${orderNumberParam}.`);
 
@@ -269,6 +269,16 @@ Delivery Slot: ${slot}`;
                 <span className="font-bold">Rs. {it.subtotal || (it.product_price ? it.product_price * it.quantity : '')}</span>
               </div>
             ))}
+          </div>
+        )}
+
+        {order?.reward_label && (
+          <div className="pt-2 border-t border-farm-200 flex justify-between gap-3 text-[11px] text-amber-800">
+            <span className="font-bold">🎁 Spin &amp; Win reward</span>
+            <span className="font-bold text-right">
+              {order.reward_label}
+              {order.discount_amount ? ` (−Rs. ${order.discount_amount})` : ''}
+            </span>
           </div>
         )}
 

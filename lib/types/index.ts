@@ -1,3 +1,5 @@
+import type { CartSize, SizeConfig } from '@/lib/sizes';
+
 export interface Category {
   id: string;
   name: string;
@@ -35,6 +37,8 @@ export interface Product {
   sku?: string | null;
   unit: string; // e.g. 'litre', 'kg', 'pack'
   weight_volume?: string | null;
+  /** Sizes the shopper can choose (½ kg, 1 kg, custom...); see lib/sizes.ts. Null = sold per unit. */
+  size_options?: SizeConfig | null;
   stock: number;
   availability: boolean;
   is_active: boolean;
@@ -143,11 +147,18 @@ export interface Order {
   items?: OrderItem[];
   created_at: string;
   updated_at?: string;
+  /** Spin & Win discount taken off the total (not a database column; set on new orders). */
+  discount_amount?: number;
+  /** Spin & Win reward applied to the order, e.g. "FREE 6 desi eggs" (not a database column). */
+  reward_label?: string;
 }
 
 export interface CartItem {
   product: Product;
+  /** Packs of this size (whole number). */
   quantity: number;
+  /** Chosen size; absent for products sold per unit. */
+  size?: CartSize | null;
 }
 
 export interface HomepageHero {

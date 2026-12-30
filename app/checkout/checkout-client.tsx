@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
-import { useCart } from '@/lib/context/cart-context';
+import { CheckCircle2, ShieldCheck, ArrowRight, AlertCircle, Gift } from 'lucide-react';
+import { cartLineKey, useCart } from '@/lib/context/cart-context';
+import { linePrice } from '@/lib/sizes';
 import { DeliveryRegion, Order } from '@/lib/types';
 import { submitOrderAction } from '@/app/actions/orders';
+import { getActiveRewardAction } from '@/app/actions/spin';
+import type { ActiveReward } from '@/lib/spin/prizes';
 import { isFreeDeliveryArea } from '@/lib/constants';
 
 export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
@@ -29,7 +32,22 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
 
   const isFreeDelivery = isFreeDeliveryArea(formData.area_name);
   const currentDeliveryFee = isFreeDelivery ? 0 : 0; // Rider charges are collected by rider on delivery for other areas
-  const totalPayable = cartSubtotal;
+  // Spin & Win reward won on this browser; the order action checks it again (once per phone number).
+  const [reward, setReward] = useState<ActiveReward | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getActiveRewardAction()
+      .then((r) => {
+        if (!cancelled) setReward(r);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const rewardDiscount = reward?.kind === 'discount' ? Math.min(reward.amount || 0, cartSubtotal) : 0;
+  const rewardFreeDelivery = reward?.kind === 'free_delivery';
+  const totalPayable = cartSubtotal - rewardDiscount;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -50,9 +68,12 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
 
     try {
       const orderPayload = {
+        // Only ids, sizes and counts: the server looks every price up again
         items: items.map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
+          sizeId: item.size?.id ?? null,
+          amount: item.size?.amount ?? null,
         })),
         customer_name: formData.customer_name,
         customer_email: formData.customer_email,
@@ -438,8 +459,11 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
         </h2>
 
         <div className="space-y-4 max-h-72 overflow-y-auto pr-2">
-          {items.map(({ product, quantity }) => (
-            <div key={product.id} className="group flex items-center justify-between gap-4 py-2 border-b border-earth-200/60">
+          {items.map((item) => {
+            const { product, quantity, size } = item;
+            const price = linePrice(item);
+            return (
+            <div key={cartLineKey(item)} className="group flex items-center justify-between gap-4 py-2 border-b border-earth-200/60">
               <div className="flex items-center gap-3">
                 <div className="relative w-12 h-12 rounded-xl bg-earth-200 overflow-hidden shrink-0">
                   <Image src={product.primary_image || ''} alt={product.name} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
@@ -449,16 +473,18 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
                     {product.name}
                   </div>
                   <div className="text-xs text-earth-500 font-mono">
-                    {quantity} × {product.currency || 'Rs.'} {product.price}
+                    {size ? `${size.label} · ` : ''}
+                    {quantity} × {product.currency || 'Rs.'} {price}
                   </div>
                 </div>
               </div>
 
               <div className="font-serif font-bold text-sm text-farm-900">
-                {product.currency || 'Rs.'} {product.price * quantity}
+                {product.currency || 'Rs.'} {price * quantity}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="space-y-2 text-sm border-t border-earth-300/60 pt-4">
@@ -466,9 +492,15 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
             <span>Estimated Subtotal</span>
             <span className="font-mono font-semibold">Rs. {cartSubtotal}</span>
           </div>
+          {rewardDiscount > 0 && (
+            <div className="flex justify-between text-emerald-700">
+              <span>Spin &amp; Win discount</span>
+              <span className="font-mono font-semibold">− Rs. {rewardDiscount}</span>
+            </div>
+          )}
           <div className="flex justify-between text-earth-600 items-center">
             <span>Delivery</span>
-            {isFreeDelivery ? (
+            {isFreeDelivery || rewardFreeDelivery ? (
               <span key="free" className="animate-badge-pop font-mono font-bold text-emerald-600 uppercase text-xs bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
                 FREE Delivery
               </span>
@@ -480,9 +512,20 @@ export function CheckoutClient({ regions }: { regions: DeliveryRegion[] }) {
           </div>
           <div className="flex justify-between font-serif font-bold text-2xl text-earth-900 pt-3 border-t border-earth-300">
             <span>Total Payable</span>
-            <span className="text-farm-700">Rs. {cartSubtotal} {isFreeDelivery ? '' : '+ Rider Fee'}</span>
+            <span className="text-farm-700">Rs. {totalPayable} {isFreeDelivery || rewardFreeDelivery ? '' : '+ Rider Fee'}</span>
           </div>
         </div>
+
+        {reward && (
+          <div className="animate-badge-pop flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            <Gift className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <span>
+              <strong>Spin &amp; Win reward: {reward.orderText}</strong>
+              <br />
+              Applied to this order automatically. One reward per phone number.
+            </span>
+          </div>
+        )}
 
         <div className="space-y-2.5 pt-2">
           <button

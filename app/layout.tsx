@@ -13,6 +13,7 @@ import { BRAND, DEFAULT_OG_IMAGE, TITLE_BRAND } from '@/lib/seo/site';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { ScrollEffects } from '@/components/motion/ScrollEffects';
 import { PublicOnly } from '@/components/layout/PublicOnly';
+import { SpinWinGate } from '@/components/promo/SpinWinGate';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -113,6 +114,7 @@ export default function RootLayout({
             <FloatingContactWidget />
             <ScrollReveal />
             <ScrollEffects />
+            <SpinWinGate />
           </PublicOnly>
         </CartProvider>
         <GoogleAnalytics gaId={gaId} />

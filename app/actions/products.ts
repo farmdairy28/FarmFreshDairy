@@ -7,6 +7,10 @@ import { ProductSchema } from '@/lib/validations';
 import { upsertServerProduct, deleteServerProduct } from '@/lib/supabase/products-store';
 import { revalidatePath } from 'next/cache';
 import { isAllowedImageUrl } from '@/lib/image-hosts';
+import { checkSizeConfig } from '@/lib/sizes';
+
+const SIZES_MIGRATION_NOTE =
+  'The product was saved, but its sizes were not: the database needs one update first. In Supabase, open SQL Editor and run supabase/migrations/20261231_product_sizes.sql, then save this product again.';
 
 function isValidUUID(str?: string | null): boolean {
   if (!str || typeof str !== 'string') return false;
@@ -147,8 +151,14 @@ export async function saveProductAction(
 
     const stockVal =
       productData.stock !== undefined && !isNaN(Number(productData.stock))
-        ? Math.max(0, Math.floor(Number(productData.stock)))
+        ? Math.max(0, Math.round(Number(productData.stock) * 100) / 100)
         : 100;
+
+    // Sizes (½ kg, 1 kg, custom...): checked here too, never trusted from the form as sent
+    const sizeCheck = checkSizeConfig(productData.size_options, productData.unit, productData.name);
+    if (sizeCheck.errors.length > 0) return { success: false, error: sizeCheck.errors[0] };
+    const sizeConfig = sizeCheck.config;
+    let sizesDropped = false;
 
     const shortDesc = (productData.short_description || (productData as any).description || '').trim();
     // Saved exactly as typed, so it can be cleared (the shop shows the short description when empty)
@@ -182,6 +192,8 @@ export async function saveProductAction(
       seo_description: productData.seo_description?.trim() || null,
       updated_at: new Date().toISOString(),
     };
+    // Only written when the form sends sizes, so saving from an older form never clears them
+    if (productData.size_options !== undefined) basePayload.size_options = sizeConfig;
     // Only touch availability when the form sends it (a missing field must not reset it to true)
     if (typeof productData.availability === 'boolean') basePayload.availability = productData.availability;
 
@@ -230,6 +242,7 @@ export async function saveProductAction(
           updateError = res.error;
           const missingCol = extractMissingColumn(res.error?.message);
           if (missingCol && missingCol in updatePayload) {
+            if (missingCol === 'size_options' && sizeConfig) sizesDropped = true;
             delete updatePayload[missingCol];
             continue;
           }
@@ -282,6 +295,7 @@ export async function saveProductAction(
           insertError = res.error;
           const missingCol = extractMissingColumn(res.error?.message);
           if (missingCol && missingCol in insertPayload) {
+            if (missingCol === 'size_options' && sizeConfig) sizesDropped = true;
             delete insertPayload[missingCol];
             continue;
           }
@@ -341,6 +355,9 @@ export async function saveProductAction(
     } catch (revalidateErr) {
       console.warn('[revalidatePath Notice]:', revalidateErr);
     }
+
+    // Saved without its sizes (column missing): say so, instead of reporting success
+    if (sizesDropped) return { success: false, product: savedProductRecord ?? undefined, error: SIZES_MIGRATION_NOTE };
 
     return {
       success: true,

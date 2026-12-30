@@ -3,6 +3,7 @@ import { renderEmailHeader } from './EmailHeader';
 import { renderEmailFooter } from './EmailFooter';
 import { escapeHtml, formatCurrency } from './sanitize';
 import { isFreeDeliveryArea } from '@/lib/constants';
+import { isFreeDeliveryReward } from '@/lib/spin/prizes';
 
 export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[], warning?: string): string {
   const safeCustomerName = escapeHtml(order.customer_name);
@@ -137,11 +138,21 @@ export function generateAdminNewOrderHtml(order: Order, items?: OrderItem[], war
                       <td style="text-align: right; font-family: monospace; color: #2C3E35;">
                         ${formatCurrency(order.subtotal)}
                       </td>
-                    </tr>
+                    </tr>${
+                      order.reward_label
+                        ? `
+                    <tr>
+                      <td style="color: #B45309; font-weight: bold;">Spin &amp; Win reward:</td>
+                      <td style="text-align: right; font-family: monospace; color: #B45309; font-weight: bold;">
+                        ${escapeHtml(order.reward_label)}${order.discount_amount ? ` (&minus; ${formatCurrency(order.discount_amount)})` : ''}
+                      </td>
+                    </tr>`
+                        : ''
+                    }
                     <tr>
                       <td style="color: #61736A;">Delivery:</td>
                       <td style="text-align: right; font-family: monospace; color: #2C3E35;">
-                        ${isFreeDeliveryArea(order.area_name) ? 'Rs. 0 (Free Delivery)' : 'Via Rider (Rider charges apply)'}
+                        ${isFreeDeliveryArea(order.area_name) ? 'Rs. 0 (Free Delivery)' : isFreeDeliveryReward(order.reward_label) ? 'FREE (Spin & Win reward, no rider charges)' : 'Via Rider (Rider charges apply)'}
                       </td>
                     </tr>
                     <tr style="border-top: 2px solid #1B4D3E;">
@@ -198,7 +209,10 @@ export function generateAdminNewOrderText(order: Order, items?: OrderItem[], war
     ...list.map((it) => `- ${it.product_name}: ${formatCurrency(it.product_price)} x ${it.quantity} = ${formatCurrency(it.subtotal || it.product_price * it.quantity)}`),
     '',
     `Subtotal: ${formatCurrency(order.subtotal)}`,
-    `Delivery: ${isFreeDeliveryArea(order.area_name) ? 'Free' : 'Via rider (rider charges apply)'}`,
+    ...(order.reward_label
+      ? [`Spin & Win reward: ${order.reward_label}${order.discount_amount ? ` (-${formatCurrency(order.discount_amount)})` : ''}`]
+      : []),
+    `Delivery: ${isFreeDeliveryArea(order.area_name) ? 'Free' : isFreeDeliveryReward(order.reward_label) ? 'Free (Spin & Win reward)' : 'Via rider (rider charges apply)'}`,
     `Total: ${formatCurrency(order.total_amount)}`,
     '',
     `Open admin orders: ${appUrl}/admin/orders`,

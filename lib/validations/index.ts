@@ -11,7 +11,8 @@ export const ProductSchema = z.object({
   unit: z.string().min(1, 'Unit is required (e.g. litre, kg)'),
   weight_volume: z.string().optional().nullable(),
   category_id: z.string().optional().nullable().or(z.literal('')),
-  stock: z.coerce.number().int().nonnegative('Stock cannot be negative').default(100),
+  // Decimals allowed: products sold in sizes use part units (9.5 kg left after a ½ kg order)
+  stock: z.coerce.number().nonnegative('Stock cannot be negative').default(100),
   is_active: z.boolean().default(true),
   is_featured: z.boolean().default(false),
   show_on_homepage: z.boolean().default(true),

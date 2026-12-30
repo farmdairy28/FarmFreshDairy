@@ -6,10 +6,21 @@ import { Order, OrderItem, OrderStatus } from '@/lib/types';
 import { INITIAL_PRODUCTS, INITIAL_ORDERS } from '@/lib/supabase/mock-data';
 import { sendOrderEmails, sendStatusUpdateEmail } from '@/lib/email/order-emails';
 import { runAfterResponse } from '@/lib/run-after-response';
+import { claimReward, getActiveReward, releaseReward } from '@/lib/spin/server';
+import { ActiveReward, SPIN_NOTE_PREFIX } from '@/lib/spin/prizes';
 import { revalidatePath } from 'next/cache';
+import { lineName, MAX_LINE_QUANTITY, resolveLineSize } from '@/lib/sizes';
+
+/** Stock as a number (numeric columns may arrive as text), or null when not tracked. */
+function stockNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
 export interface CreateOrderInput {
-  items: Array<{ productId: string; quantity: number }>;
+  /** sizeId/amount: the chosen size (see lib/sizes.ts); its price is looked up here, never sent. */
+  items: Array<{ productId: string; quantity: number; sizeId?: string | null; amount?: number | null }>;
   customer_name: string;
   customer_email?: string;
   customer_phone: string;
@@ -164,18 +175,34 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
     return { success: false, error: 'All required contact and delivery fields must be completed.' };
   }
 
+  // Spin & Win reward claimed for this order; given back if the order cannot be saved.
+  let claimedReward: { entryId: string; orderNumber: string } | null = null;
+
   try {
     const adminClient = createAdminClient();
-    const productIds = input.items.map((i) => i.productId);
+    // Whole packs only, within limits (the browser's numbers are not trusted)
+    for (const item of input.items) {
+      const q = Number(item?.quantity);
+      if (!item?.productId || !Number.isInteger(q) || q < 1 || q > MAX_LINE_QUANTITY) {
+        return { success: false, error: 'Your cart has an invalid quantity. Please update the cart and try again.' };
+      }
+    }
+    const productIds = Array.from(new Set(input.items.map((i) => i.productId)));
 
     // 1. Fetch real products from DB by ID to strictly prevent client-side price tampering
     let dbProducts: any[] | null = null;
     if (adminClient) {
       try {
-        const { data, error } = await adminClient
+        // Sizes need products.size_options (supabase/migrations/20261231_product_sizes.sql); without
+        // that column, products are sold per unit as before.
+        let res: { data: any[] | null; error: { message?: string } | null } = await adminClient
           .from('products')
-          .select('id, name, price, stock, is_active')
+          .select('id, name, price, stock, is_active, unit, size_options')
           .in('id', productIds);
+        if (res.error && /size_options|unit/.test(res.error.message || '')) {
+          res = await adminClient.from('products').select('id, name, price, stock, is_active').in('id', productIds);
+        }
+        const { data, error } = res;
 
         if (!error && Array.isArray(data)) {
           dbProducts = data;
@@ -187,7 +214,15 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       }
     }
 
-    let verifiedProducts: Array<{ id: string; name: string; price: number; stock: number; is_active: boolean }> = [];
+    let verifiedProducts: Array<{
+      id: string;
+      name: string;
+      price: number;
+      stock: number;
+      is_active: boolean;
+      unit?: string | null;
+      size_options?: unknown;
+    }> = [];
 
     if (adminClient) {
       // Database configured: only real products can be ordered (a stale cart with demo items must not
@@ -208,32 +243,50 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       subtotal: number;
     }> = [];
 
+    // Amount used per product, in the product's unit (½ kg × 2 = 1 kg), for the stock check and update
+    const stockUse = new Map<string, number>();
+
     for (const cartItem of input.items) {
       const dbProd = verifiedProducts.find((p) => p.id === cartItem.productId);
       if (!dbProd || !dbProd.is_active) {
         return { success: false, error: `Product "${dbProd?.name || cartItem.productId}" is no longer available.` };
       }
 
-      // Check stock availability
-      if (typeof dbProd.stock === 'number' && dbProd.stock < cartItem.quantity) {
+      // Price of the chosen size, from the product as stored in the database
+      const resolved = resolveLineSize(dbProd, cartItem.sizeId, cartItem.amount);
+      if (!resolved.ok) {
         return {
           success: false,
-          error: `Insufficient stock for "${dbProd.name}". Available: ${dbProd.stock}, requested: ${cartItem.quantity}.`,
+          error: `The selected size of "${dbProd.name}" is no longer available. Please remove it from your cart and add it again.`,
         };
       }
-
-      const itemPrice = Number(dbProd.price);
-      const itemSubtotal = itemPrice * cartItem.quantity;
+      const size = resolved.size;
+      const itemPrice = size ? size.price : Number(dbProd.price);
+      const itemSubtotal = Math.round(itemPrice * cartItem.quantity * 100) / 100;
       calculatedSubtotal += itemSubtotal;
+      stockUse.set(dbProd.id, (stockUse.get(dbProd.id) || 0) + (size ? size.amount : 1) * cartItem.quantity);
 
       orderItemsSnapshot.push({
         product_id: dbProd.id,
-        product_name: dbProd.name,
+        product_name: lineName(dbProd.name, size),
         product_price: itemPrice,
         quantity: cartItem.quantity,
         subtotal: itemSubtotal,
       });
     }
+
+    // Check stock availability (all sizes of a product together)
+    for (const [productId, used] of Array.from(stockUse.entries())) {
+      const dbProd = verifiedProducts.find((p) => p.id === productId)!;
+      const stock = stockNumber(dbProd.stock);
+      if (stock !== null && stock < used - 1e-9) {
+        return {
+          success: false,
+          error: `Insufficient stock for "${dbProd.name}". Available: ${stock} ${dbProd.unit || ''}, requested: ${Math.round(used * 1000) / 1000}.`.replace(/\s+,/, ','),
+        };
+      }
+    }
+    calculatedSubtotal = Math.round(calculatedSubtotal * 100) / 100;
 
     // Authoritative server-side delivery calculation:
     // Shahzad Town is FREE (0.00); all other areas are handled via rider (rider delivery charges collected upon delivery)
@@ -241,8 +294,26 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
     const isShahzadTown = areaLower.includes('shahzad town') && !areaLower.includes('chak shahzad');
 
     const deliveryFee = 0.00;
-    const totalAmount = calculatedSubtotal;
+
     const orderNumber = generateOrderNumber();
+
+    // Spin & Win: the reward is read from the database (the browser only holds a signed pointer)
+    // and claimed atomically: once per reward and once per phone number, whatever the browser sends.
+    let appliedReward: ActiveReward | null = null;
+    const activeReward = adminClient ? await getActiveReward() : null;
+    if (activeReward) {
+      const claim = await claimReward(activeReward.entryId, input.customer_phone, orderNumber);
+      if (claim === 'ok') {
+        claimedReward = { entryId: activeReward.entryId, orderNumber };
+        appliedReward = activeReward;
+      } else {
+        console.log('[Spin & Win] Reward not applied:', claim);
+      }
+    }
+    const discountAmount =
+      appliedReward?.kind === 'discount' ? Math.min(Math.max(0, appliedReward.amount || 0), calculatedSubtotal) : 0;
+    const totalAmount = calculatedSubtotal - discountAmount;
+    const rewardNote = appliedReward ? `${SPIN_NOTE_PREFIX}: ${appliedReward.orderText}]` : '';
     let orderId = `ord-${Date.now()}`;
     let itemsSaveWarning: string | null = null;
 
@@ -255,8 +326,9 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       : isWeekly
       ? '[Permanent Customer - Weekly Billing]'
       : '';
-    const riderNote = isShahzadTown ? '' : '[Delivery via Rider - Rider charges apply on delivery]';
-    const combinedNotes = [planNote, input.delivery_notes?.trim(), riderNote].filter(Boolean).join(' | ');
+    const riderNote =
+      isShahzadTown || appliedReward?.kind === 'free_delivery' ? '' : '[Delivery via Rider - Rider charges apply on delivery]';
+    const combinedNotes = [rewardNote, planNote, input.delivery_notes?.trim(), riderNote].filter(Boolean).join(' | ');
 
     // 3. Insert order record into Supabase PostgreSQL
     if (adminClient) {
@@ -311,6 +383,7 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
 
       if (orderInsertError || !insertedOrder) {
         console.error('[DATABASE ORDER INSERT ERROR]:', orderInsertError);
+        if (claimedReward) await releaseReward(claimedReward.entryId, claimedReward.orderNumber);
         return {
           success: false,
           error: `Database order placement failed: ${orderInsertError?.message || 'Could not insert record into orders table.'}`,
@@ -319,6 +392,7 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
 
       if (insertedOrder) {
         orderId = insertedOrder.id;
+        claimedReward = null; // the order exists, so its reward stays used whatever happens next
         console.log(`[DATABASE SUCCESS] Created order in Supabase with ID: ${orderId} (#${orderNumber})`);
 
         const itemsToInsert = orderItemsSnapshot.map((it) => ({
@@ -350,18 +424,22 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
           console.log(`[DATABASE SUCCESS] Inserted ${itemsToInsert.length} order items for order ${orderId}`);
         }
 
-        // 3b. Decrement stock for purchased products in database (all lines in parallel)
+        // 3b. Decrement stock: one update per product (all its sizes together), products in parallel
         await Promise.all(
-          input.items.map(async (item) => {
-            if (!isValidUUID(item.productId)) return;
-            const dbProd = verifiedProducts.find((p) => p.id === item.productId);
-            if (!dbProd || typeof dbProd.stock !== 'number') return;
-            const newStock = Math.max(0, dbProd.stock - item.quantity);
-            const { error: stockError } = await adminClient
-              .from('products')
-              .update({ stock: newStock, updated_at: new Date().toISOString() })
-              .eq('id', item.productId);
-            if (stockError) console.error('[Stock update error]:', item.productId, stockError.message);
+          Array.from(stockUse.entries()).map(async ([productId, used]) => {
+            if (!isValidUUID(productId)) return;
+            const dbProd = verifiedProducts.find((p) => p.id === productId);
+            const stock = stockNumber(dbProd?.stock);
+            if (!dbProd || stock === null) return;
+            const newStock = Math.max(0, Math.round((stock - used) * 100) / 100);
+            const write = (value: number) =>
+              adminClient.from('products').update({ stock: value, updated_at: new Date().toISOString() }).eq('id', productId);
+            let { error: stockError } = await write(newStock);
+            // A whole-number stock column (before the sizes migration) cannot hold ½: round down
+            if (stockError && !Number.isInteger(newStock) && /integer/i.test(stockError.message || '')) {
+              ({ error: stockError } = await write(Math.floor(newStock)));
+            }
+            if (stockError) console.error('[Stock update error]:', productId, stockError.message);
           })
         );
       }
@@ -388,6 +466,8 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
       payment_status: 'Pending',
       items: orderItemsSnapshot,
       created_at: new Date().toISOString(),
+      discount_amount: discountAmount || undefined,
+      reward_label: appliedReward?.orderText,
     };
 
     // Revalidate admin orders page safely
@@ -436,6 +516,7 @@ export async function submitOrderAction(input: CreateOrderInput): Promise<OrderA
     };
   } catch (err: any) {
     console.error('Order creation server error:', err);
+    if (claimedReward) await releaseReward(claimedReward.entryId, claimedReward.orderNumber).catch(() => {});
     return { success: false, error: err?.message || 'Failed to submit order.' };
   }
 }

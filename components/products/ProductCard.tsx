@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Sparkles } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { AddToCartControl } from './AddToCartControl';
+import { defaultSize, getSizeConfig } from '@/lib/sizes';
 import { TiltCard } from '@/components/motion/TiltCard';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80';
@@ -48,6 +49,16 @@ export function ProductCard({
   const discountPct = hasDiscount ? Math.round((1 - product.price / compareAt) * 100) : 0;
   const inStock = product.stock > 0;
   const unit = product.unit || 'unit';
+  // Products with sizes show the default size (what "Add" puts in the cart) and how many sizes exist
+  const packSize = defaultSize(product);
+  const sizeConfig = getSizeConfig(product);
+  const sizeCount = sizeConfig?.options.length || 0;
+  const shownPrice = packSize ? packSize.price : product.price;
+  const perText = packSize ? packSize.label : unit;
+  const sizeHint =
+    packSize && (sizeCount > 1 || sizeConfig?.custom)
+      ? `${sizeCount > 1 ? `${sizeCount} sizes` : packSize.label}${sizeConfig?.custom ? ' + custom' : ''}`
+      : product.weight_volume || `Per ${unit}`;
   const href = `/products/${product.slug}`;
   const alt = `${product.name}${product.category?.name ? ` - ${product.category.name}` : ''} | Farm Fresh Islamabad`;
 
@@ -108,16 +119,16 @@ export function ProductCard({
                 aria-hidden="true"
               ></span>
               <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wide text-earth-500 truncate">
-                {product.weight_volume || `Per ${unit}`}
+                {sizeHint}
               </span>
             </div>
             <Link href={href} className="block group-hover:text-farm-800 transition-colors">
               <h3 className="font-semibold text-sm text-earth-900 leading-snug line-clamp-2 min-h-[2.5rem]">{product.name}</h3>
             </Link>
             <div className="mt-auto pt-1 flex items-baseline gap-1.5 flex-wrap">
-              <Price amount={product.price} size="sm" />
-              {hasDiscount && <span className="text-[11px] text-earth-400 line-through font-mono">Rs. {compareAt}</span>}
-              <span className="text-[10px] text-earth-500 font-mono">/ {unit}</span>
+              <Price amount={shownPrice} size="sm" />
+              {hasDiscount && !packSize && <span className="text-[11px] text-earth-400 line-through font-mono">Rs. {compareAt}</span>}
+              <span className="text-[10px] text-earth-500 font-mono">/ {perText}</span>
             </div>
           </div>
         </div>
@@ -160,7 +171,7 @@ export function ProductCard({
           <div className="px-5 sm:px-6 pt-4 pb-4 flex flex-col flex-1 gap-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono uppercase tracking-wide text-earth-500 truncate">
-                {product.weight_volume || `Per ${unit}`}
+                {sizeHint}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 border ${
@@ -188,10 +199,10 @@ export function ProductCard({
           <div className="px-5 sm:px-6 pt-3.5 pb-5 sm:pb-6 flex items-center justify-between gap-3">
             <div className="flex flex-col min-w-0">
               <div className="flex items-baseline gap-1.5 flex-wrap">
-                <Price amount={product.price} size="lg" />
-                {hasDiscount && <span className="text-xs text-earth-400 line-through font-mono">Rs. {compareAt}</span>}
+                <Price amount={shownPrice} size="lg" />
+                {hasDiscount && !packSize && <span className="text-xs text-earth-400 line-through font-mono">Rs. {compareAt}</span>}
               </div>
-              <span className="text-[10px] text-earth-500 font-mono">per {unit}</span>
+              <span className="text-[10px] text-earth-500 font-mono">per {perText}</span>
             </div>
 
             <AddToCartControl product={product} />

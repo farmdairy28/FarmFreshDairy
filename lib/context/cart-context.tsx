@@ -2,11 +2,33 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product, CartItem } from '../types';
+import { CartSize, lineKey, linePrice, MAX_LINE_QUANTITY } from '../sizes';
+
+/** Stable id of a cart line (product + size). Use it for updateQuantity / removeFromCart. */
+export function cartLineKey(item: Pick<CartItem, 'product' | 'size'>): string {
+  return lineKey(item.product.id, item.size);
+}
+
+/** Drops malformed lines from storage (old versions, hand-edited storage). */
+function sanitizeStoredCart(raw: unknown): CartItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((it: any) => {
+    if (!it?.product?.id || typeof it.product.price !== 'number') return [];
+    const quantity = Math.min(MAX_LINE_QUANTITY, Math.max(1, Math.floor(Number(it.quantity) || 1)));
+    const s = it.size;
+    const size: CartSize | null =
+      s && typeof s.id === 'string' && Number.isFinite(s.amount) && Number.isFinite(s.price) && typeof s.label === 'string'
+        ? { id: s.id, amount: s.amount, price: s.price, label: s.label }
+        : null;
+    return [{ product: it.product, quantity, ...(size ? { size } : {}) }];
+  });
+}
 
 /** The most recent add, shown by the "Added to cart" toast. */
 export interface LastAdded {
   product: Product;
   quantity: number;
+  size?: CartSize | null;
   /** Changes on every add, so the toast restarts even for the same product. */
   at: number;
 }
@@ -17,11 +39,12 @@ interface CartContextType {
    * Adds to the cart. By default the cart drawer opens; quick-add buttons pass
    * `{ openDrawer: false }` and get a toast instead, so shopping is not interrupted.
    */
-  addToCart: (product: Product, quantity?: number, options?: { openDrawer?: boolean }) => void;
+  addToCart: (product: Product, quantity?: number, options?: { openDrawer?: boolean; size?: CartSize | null }) => void;
   lastAdded: LastAdded | null;
   dismissLastAdded: () => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  /** `key` is cartLineKey(item) (the product id for products without sizes). */
+  removeFromCart: (key: string) => void;
+  updateQuantity: (key: string, quantity: number) => void;
   clearCart: () => void;
   cartCount: number;
   cartSubtotal: number;
@@ -42,7 +65,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const stored = localStorage.getItem('farm_fresh_cart') || localStorage.getItem('pure_pastures_cart');
       if (stored) {
-        setItems(JSON.parse(stored));
+        setItems(sanitizeStoredCart(JSON.parse(stored)));
       }
     } catch (e) {
       console.error('Failed to load cart from storage', e);
@@ -59,20 +82,28 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, isMounted]);
 
-  const addToCart = (product: Product, quantity: number = 1, options?: { openDrawer?: boolean }) => {
+  const addToCart = (
+    product: Product,
+    quantity: number = 1,
+    options?: { openDrawer?: boolean; size?: CartSize | null }
+  ) => {
+    const size = options?.size || null;
+    const key = lineKey(product.id, size);
     // Immutable update: the old code mutated the existing item, which counted the
     // quantity twice when React re-ran the updater (Strict Mode).
     setItems((prevItems) => {
-      const existing = prevItems.find((item) => item.product.id === product.id);
+      const existing = prevItems.find((item) => cartLineKey(item) === key);
       if (existing) {
         return prevItems.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+          cartLineKey(item) === key
+            ? { ...item, product, ...(size ? { size } : {}), quantity: Math.min(MAX_LINE_QUANTITY, item.quantity + quantity) }
+            : item
         );
       }
-      return [...prevItems, { product, quantity }];
+      return [...prevItems, { product, quantity: Math.min(MAX_LINE_QUANTITY, quantity), ...(size ? { size } : {}) }];
     });
     if (options?.openDrawer === false) {
-      setLastAdded({ product, quantity, at: Date.now() });
+      setLastAdded({ product, quantity, size, at: Date.now() });
     } else {
       setIsCartOpen(true);
     }
@@ -80,18 +111,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const dismissLastAdded = () => setLastAdded(null);
 
-  const removeFromCart = (productId: string) => {
-    setItems((prevItems) => prevItems.filter((item) => item.product.id !== productId));
+  const removeFromCart = (key: string) => {
+    setItems((prevItems) => prevItems.filter((item) => cartLineKey(item) !== key));
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (key: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(key);
       return;
     }
-    setItems((prevItems) =>
-      prevItems.map((item) => (item.product.id === productId ? { ...item, quantity } : item))
-    );
+    const capped = Math.min(MAX_LINE_QUANTITY, Math.floor(quantity));
+    setItems((prevItems) => prevItems.map((item) => (cartLineKey(item) === key ? { ...item, quantity: capped } : item)));
   };
 
   const clearCart = () => {
@@ -99,7 +129,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const cartSubtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const cartSubtotal = items.reduce((sum, item) => sum + linePrice(item) * item.quantity, 0);
 
   return (
     <CartContext.Provider

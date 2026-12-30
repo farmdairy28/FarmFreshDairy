@@ -8,6 +8,7 @@ import { CITY_LOCATIONS, CITY_SLUGS, cityHref } from '@/lib/seo/locations';
 import { SplitWords } from '@/components/motion/SplitWords';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { ProductDetailClient } from '@/app/products/[slug]/product-detail-client';
+import { getSizeConfig } from '@/lib/sizes';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=80';
 
@@ -21,8 +22,14 @@ const GUARANTEES = [
 export function ProductDetailHero({ product }: { product: Product }) {
   const category = product.category && product.category.slug ? product.category : null;
   const inStock = product.stock > 0;
+  // Products with sizes show "From Rs. X" (cheapest size) and the list of sizes
+  const sizes = getSizeConfig(product);
+  const fromPrice = sizes?.options.length ? Math.min(...sizes.options.map((o) => o.price)) : null;
+  const sizeSummary = sizes
+    ? [...sizes.options.map((o) => o.label), ...(sizes.custom ? [`Custom (Rs. ${product.price} per ${product.unit})`] : [])].join(' · ')
+    : '';
   const compareAt = product.compare_at_price ?? 0;
-  const hasDiscount = compareAt > product.price;
+  const hasDiscount = !sizes && compareAt > product.price;
   const discountDiff = hasDiscount ? compareAt - product.price : 0;
   const discountPct = hasDiscount ? Math.round((1 - product.price / compareAt) * 100) : 0;
 
@@ -105,16 +112,23 @@ export function ProductDetailHero({ product }: { product: Product }) {
               <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-earth-500 mb-1">Price</div>
               <div className="flex items-baseline gap-3 flex-wrap">
                 <span className="inline-flex items-baseline gap-1 text-farm-950">
+                  {fromPrice !== null && <span className="text-sm font-semibold text-earth-600 mr-1">From</span>}
                   <span className="text-base font-bold text-farm-700">Rs.</span>
-                  <span className="font-serif text-4xl sm:text-5xl font-bold tracking-tight tabular-nums">{product.price}</span>
+                  <span className="font-serif text-4xl sm:text-5xl font-bold tracking-tight tabular-nums">{fromPrice ?? product.price}</span>
                 </span>
                 {hasDiscount && (
                   <span className="text-base text-earth-400 line-through font-mono">Rs. {product.compare_at_price}</span>
                 )}
               </div>
               <div className="mt-1 text-xs text-earth-600 font-mono">
-                per {product.unit}
-                {product.weight_volume ? ` · ${product.weight_volume}` : ''}
+                {sizes ? (
+                  sizeSummary
+                ) : (
+                  <>
+                    per {product.unit}
+                    {product.weight_volume ? ` · ${product.weight_volume}` : ''}
+                  </>
+                )}
               </div>
             </div>
             {hasDiscount && (

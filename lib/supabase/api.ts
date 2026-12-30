@@ -1,3 +1,4 @@
+import { checkSizeConfig } from '@/lib/sizes';
 import { Product, ProductImage, Category, FarmValue, ProcessStep, DeliveryRegion, Testimonial, HomepagePromise } from '../types';
 import { INITIAL_VALUES, INITIAL_PROCESS, INITIAL_DELIVERY, INITIAL_PROMISE } from './mock-data';
 import { getServerProductsStore, upsertServerProduct, getServerCategoriesStore, getServerTestimonialsStore } from './products-store';
@@ -75,6 +76,7 @@ function normalizeProductRecord(p: any): Product {
     description: p.description || shortDesc || fullDesc,
     images: normalizedImages,
     primary_image: resolvedImage,
+    size_options: checkSizeConfig(p.size_options, p.unit, p.name).config,
   };
 }
 

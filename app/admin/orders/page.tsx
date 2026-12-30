@@ -347,6 +347,22 @@ export default function AdminOrdersPage() {
                   <span>Delivery fee:</span>
                   <span>Rs. {selectedOrder.delivery_fee}</span>
                 </div>
+                {(() => {
+                  // Spin & Win: the reward is written into the notes; a discount lowers the total.
+                  const reward = /\[Spin & Win: ([^\]]+)\]/.exec(selectedOrder.delivery_notes || '')?.[1];
+                  const discount =
+                    Number(selectedOrder.subtotal || 0) + Number(selectedOrder.delivery_fee || 0) - Number(selectedOrder.total_amount || 0);
+                  if (!reward && discount <= 0) return null;
+                  return (
+                    <div className="flex justify-between gap-3 text-amber-700 font-semibold">
+                      <span>Spin &amp; Win:</span>
+                      <span className="text-right">
+                        {reward || 'Discount'}
+                        {discount > 0 ? ` (−Rs. ${discount})` : ''}
+                      </span>
+                    </div>
+                  );
+                })()}
                 <div className="flex justify-between text-slate-900 font-bold text-sm pt-2 border-t border-slate-200">
                   <span>Total:</span>
                   <span className="text-emerald-600">Rs. {selectedOrder.total_amount}</span>

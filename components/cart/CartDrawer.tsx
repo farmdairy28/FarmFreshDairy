@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, MessageCircle } from 'lucide-react';
-import { useCart } from '@/lib/context/cart-context';
+import { cartLineKey, useCart } from '@/lib/context/cart-context';
+import { lineName, linePrice } from '@/lib/sizes';
 
 export function CartDrawer() {
   const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, cartSubtotal, cartCount } = useCart();
@@ -12,7 +13,7 @@ export function CartDrawer() {
   if (!isCartOpen) return null;
 
   const quickWhatsappUrl = `https://wa.me/923109361932?text=${encodeURIComponent(
-    `🥛 *QUICK ORDER - FARM FRESH DAIRY*\n━━━━━━━━━━━━━━━━━━━━\nI would like to order:\n${items.map((it, i) => `${i + 1}. *${it.product.name}* (Qty: ${it.quantity}) = Rs. ${it.product.price * it.quantity}`).join('\n')}\n━━━━━━━━━━━━━━━━━━━━\n💰 *Total:* Rs. ${cartSubtotal}\n🚚 *Delivery:* FREE (Shahzad Town & Islamabad)\n\nPlease confirm my delivery!`
+    `🥛 *QUICK ORDER - FARM FRESH DAIRY*\n━━━━━━━━━━━━━━━━━━━━\nI would like to order:\n${items.map((it, i) => `${i + 1}. *${lineName(it.product.name, it.size)}* (Qty: ${it.quantity}) = Rs. ${linePrice(it) * it.quantity}`).join('\n')}\n━━━━━━━━━━━━━━━━━━━━\n💰 *Total:* Rs. ${cartSubtotal}\n🚚 *Delivery:* FREE (Shahzad Town & Islamabad)\n\nPlease confirm my delivery!`
   )}`;
 
   return (
@@ -65,9 +66,13 @@ export function CartDrawer() {
                 </button>
               </div>
             ) : (
-              items.map(({ product, quantity }, i) => (
+              items.map((item, i) => {
+                const { product, quantity, size } = item;
+                const key = cartLineKey(item);
+                const price = linePrice(item);
+                return (
                 <div
-                  key={product.id}
+                  key={key}
                   className="drawer-item-in flex gap-4 p-4 rounded-2xl bg-farm-50/40 border border-farm-200/80 shadow-soft"
                   style={{ '--item-i': Math.min(i, 8) } as React.CSSProperties}
                 >
@@ -90,11 +95,13 @@ export function CartDrawer() {
                           {product.name}
                         </h3>
                         <span className="text-[10px] font-mono text-farm-700 font-bold uppercase">
-                          {product.currency || 'Rs.'} {product.price} / {product.unit}
+                          {size ? `${size.label} · ` : ''}
+                          {product.currency || 'Rs.'} {price}
+                          {size ? '' : ` / ${product.unit}`}
                         </span>
                       </div>
                       <button
-                        onClick={() => removeFromCart(product.id)}
+                        onClick={() => removeFromCart(key)}
                         className="text-earth-600 hover:text-red-600 transition-colors p-1"
                         aria-label="Remove product"
                       >
@@ -106,7 +113,7 @@ export function CartDrawer() {
                       {/* Quantity Controls */}
                       <div className="flex items-center border border-earth-300 rounded-full surface-pill">
                         <button
-                          onClick={() => updateQuantity(product.id, quantity - 1)}
+                          onClick={() => updateQuantity(key, quantity - 1)}
                           className="p-1.5 hover:text-farm-700 transition-colors"
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -115,7 +122,7 @@ export function CartDrawer() {
                           {quantity}
                         </span>
                         <button
-                          onClick={() => updateQuantity(product.id, quantity + 1)}
+                          onClick={() => updateQuantity(key, quantity + 1)}
                           className="p-1.5 hover:text-farm-700 transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -124,12 +131,13 @@ export function CartDrawer() {
 
                       {/* Subtotal */}
                       <span className="font-serif font-bold text-base text-farm-700">
-                        {product.currency || 'Rs.'} {product.price * quantity}
+                        {product.currency || 'Rs.'} {price * quantity}
                       </span>
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 

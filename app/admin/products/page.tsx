@@ -26,6 +26,14 @@ import { Category, Product } from '@/lib/types';
 import { adminLoad, useReloadOnReturn } from '@/lib/admin/load';
 import { bulkUpdateProductsAction, deleteProductAction, setProductFlagsAction, type ProductBulkPatch } from '@/app/actions/products';
 import { AdminNotice, useNotice } from '@/components/admin/AdminNotice';
+import { getSizeConfig } from '@/lib/sizes';
+
+/** "½ kg / 1 kg / 2 kg + custom" for products sold in sizes, else null. */
+function sizesSummary(p: Product): string | null {
+  const c = getSizeConfig(p);
+  if (!c) return null;
+  return [c.options.map((o) => o.label).join(' / '), c.custom ? 'custom' : ''].filter(Boolean).join(' + ');
+}
 
 type Status = 'all' | 'active' | 'disabled' | 'featured' | 'out-of-stock' | 'low-stock' | 'uncategorized';
 type Flag = 'is_active' | 'is_featured' | 'show_on_homepage';
@@ -545,7 +553,7 @@ export default function AdminProductsPage() {
                           <span className="min-w-0">
                             <span className="block font-semibold text-slate-900 group-hover:text-emerald-700 truncate max-w-[220px]">{p.name}</span>
                             <span className="block text-xs text-slate-500 truncate max-w-[220px]">
-                              {p.weight_volume || `Per ${p.unit}`}
+                              {sizesSummary(p) || p.weight_volume || `Per ${p.unit}`}
                               {p.sku ? ` · ${p.sku}` : ''}
                             </span>
                           </span>

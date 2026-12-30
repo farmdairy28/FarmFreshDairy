@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingBag, Trash2, Minus, Plus, ArrowRight } from 'lucide-react';
-import { useCart } from '@/lib/context/cart-context';
+import { cartLineKey, useCart } from '@/lib/context/cart-context';
+import { lineName, linePrice } from '@/lib/sizes';
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, cartSubtotal, cartCount } = useCart();
@@ -47,9 +48,13 @@ export default function CartPage() {
             
             {/* Cart Items List */}
             <div className="lg:col-span-8 space-y-4">
-              {items.map(({ product, quantity }, idx) => (
+              {items.map((item, idx) => {
+                const { product, quantity, size } = item;
+                const key = cartLineKey(item);
+                const price = linePrice(item);
+                return (
                 <div
-                  key={product.id}
+                  key={key}
                   className="hero-rise group p-6 rounded-3xl surface-card border border-earth-200 shadow-soft hover:border-farm-300 hover:shadow-[0_18px_40px_-14px_rgba(8,72,36,0.2)] transition-[border-color,background-color,box-shadow] duration-500 flex flex-col sm:flex-row items-center justify-between gap-6"
                   style={{ '--hero-delay': `${120 + Math.min(idx, 6) * 70}ms` } as React.CSSProperties}
                 >
@@ -67,7 +72,9 @@ export default function CartPage() {
                         {product.name}
                       </h3>
                       <div className="text-xs font-mono text-earth-700">
-                        {product.currency || 'Rs.'} {product.price} / {product.unit} ({product.weight_volume})
+                        {size
+                          ? `${size.label} · ${product.currency || 'Rs.'} ${price} each`
+                          : `${product.currency || 'Rs.'} ${price} / ${product.unit}${product.weight_volume ? ` (${product.weight_volume})` : ''}`}
                       </div>
                     </div>
                   </div>
@@ -75,7 +82,7 @@ export default function CartPage() {
                   <div className="flex items-center justify-between w-full sm:w-auto gap-6 border-t sm:border-t-0 pt-4 sm:pt-0 border-earth-200">
                     <div className="flex items-center border border-earth-300 rounded-full bg-cream-100">
                       <button
-                        onClick={() => updateQuantity(product.id, quantity - 1)}
+                        onClick={() => updateQuantity(key, quantity - 1)}
                         className="p-2 rounded-full hover:text-farm-700 hover:bg-farm-100 active:scale-90 transition-all duration-200"
                         aria-label="Decrease quantity"
                       >
@@ -85,7 +92,7 @@ export default function CartPage() {
                         {quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(product.id, quantity + 1)}
+                        onClick={() => updateQuantity(key, quantity + 1)}
                         className="p-2 rounded-full hover:text-farm-700 hover:bg-farm-100 active:scale-90 transition-all duration-200"
                         aria-label="Increase quantity"
                       >
@@ -95,20 +102,21 @@ export default function CartPage() {
 
                     <div className="text-right">
                       <div key={quantity} className="value-bump font-serif font-bold text-xl text-farm-900">
-                        {product.currency || 'Rs.'} {product.price * quantity}
+                        {product.currency || 'Rs.'} {price * quantity}
                       </div>
                     </div>
 
                     <button
-                      onClick={() => removeFromCart(product.id)}
+                      onClick={() => removeFromCart(key)}
                       className="p-2 rounded-full text-earth-600 hover:text-red-600 hover:bg-red-50 hover:rotate-12 active:scale-90 transition-all duration-200"
-                      aria-label={`Remove ${product.name} from cart`}
+                      aria-label={`Remove ${lineName(product.name, size)} from cart`}
                     >
                       <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Order Summary */}
@@ -145,7 +153,7 @@ export default function CartPage() {
 
                 <a
                   href={`https://wa.me/923109361932?text=${encodeURIComponent(
-                    `🥛 *FARM FRESH DAIRY ORDER*\n━━━━━━━━━━━━━━━━━━━━\nI would like to order:\n${items.map((it, i) => `${i + 1}. *${it.product.name}* (Qty: ${it.quantity}) = Rs. ${it.product.price * it.quantity}`).join('\n')}\n━━━━━━━━━━━━━━━━━━━━\n💰 *Total:* Rs. ${cartSubtotal}\n🚚 *Delivery:* FREE in Shahzad Town & Islamabad\n\nPlease confirm delivery!`
+                    `🥛 *FARM FRESH DAIRY ORDER*\n━━━━━━━━━━━━━━━━━━━━\nI would like to order:\n${items.map((it, i) => `${i + 1}. *${lineName(it.product.name, it.size)}* (Qty: ${it.quantity}) = Rs. ${linePrice(it) * it.quantity}`).join('\n')}\n━━━━━━━━━━━━━━━━━━━━\n💰 *Total:* Rs. ${cartSubtotal}\n🚚 *Delivery:* FREE in Shahzad Town & Islamabad\n\nPlease confirm delivery!`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
