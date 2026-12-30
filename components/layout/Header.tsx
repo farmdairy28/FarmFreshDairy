@@ -193,13 +193,6 @@ export function Header() {
                   {link.name}
                 </Link>
               ))}
-              <Link
-                href="/admin/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-xs uppercase tracking-widest text-earth-500 font-mono pt-4 border-t border-earth-200"
-              >
-                Admin CMS Portal
-              </Link>
             </nav>
 
             <div className="pt-6 border-t border-earth-200 flex flex-col gap-3">
