@@ -1,6 +1,6 @@
 export const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/share/19DER6kCLD/',
-  instagram: 'https://www.instagram.com/farmfresh.dairy?stkn=MTFvM3dyNno4bnV4cg==',
+  instagram: 'https://www.instagram.com/farmfresh.dairy_products/',
   whatsapp: 'https://wa.me/923109361932?text=Hello%20Farm%20Fresh%20Dairy%2C%20I%20would%20like%20to%20order%20pure%20cow%20milk.',
   googleMaps: 'https://maps.app.goo.gl/6py8ur9ibkQ2cSfWA?g_st=aw',
   openStreetMap: 'https://www.openstreetmap.org/?mlat=33.66913&mlon=73.13563#map=16/33.66913/73.13563',
